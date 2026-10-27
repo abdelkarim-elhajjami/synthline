@@ -2,19 +2,19 @@ from typing import Dict, Any
 from uuid import uuid4
 from fastapi import APIRouter, HTTPException, Depends
 
-from schemas import OptimizePromptRequest
+from schemas import PromptOptimizationRequest
 from dependencies import get_dependencies, Dependencies
 from services.optimization_service import run_optimization
 from utils.tasks import create_background_task
 
 router = APIRouter()
 
-@router.post("/optimize-prompt")
-async def start_optimize(
-    request: OptimizePromptRequest,
+@router.post("/optimize-prompts")
+async def start_optimization(
+    request: PromptOptimizationRequest,
     deps: Dependencies = Depends(get_dependencies)
 ) -> Dict[str, Any]:
-    """Start optimizing a prompt using PACE."""
+    """Start optimizing the prompts of all requests with PACE."""
     try:
         _ = deps.promptline
     except FileNotFoundError as exc:
@@ -30,12 +30,12 @@ async def start_optimize(
             detail="An optimization operation is already in progress for this connection.",
         )
 
-    # Copy because run_optimization augments features with runtime metadata.
-    features = request.features.copy()
+    # Copy because run_optimization augments the parameters with runtime metadata.
+    parameters = request.parameters.copy()
 
     create_background_task(
         run_optimization(
-            features,
+            parameters,
             request.connection_id,
             deps,
             operation_id=operation_id,

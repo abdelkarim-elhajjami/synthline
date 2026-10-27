@@ -56,22 +56,22 @@ class Logger:
                   prompt: str,
                   score: float,
                   event: str,
-                  config: Dict[str, Any]) -> None:
+                  request: Dict[str, Any]) -> None:
         if not self.debug_mode:
             return
 
         if event not in PACE_EVENTS:
             return
 
-        config_preview = {
-            k: v for k, v in config.items()
+        request_preview = {
+            k: v for k, v in request.items()
             if k not in OPERATING_FIELDS and not str(k).startswith("__")
         }
         self._log("INFO", "PACE", {
             "event": event,
             "score": score,
             "prompt_preview": prompt[:100] + "..." if len(prompt) > 100 else prompt,
-            "config": config_preview,
+            "request": request_preview,
         })
 
     def log_conversation(self,

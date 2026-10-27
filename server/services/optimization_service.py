@@ -1,4 +1,4 @@
-"""Thin WebSocket adapter for optimization — delegates to SDK."""
+"""Thin WebSocket adapter for prompt optimization (PACE) — delegates to the SDK."""
 from typing import Any, Dict, Optional
 
 from dependencies import Dependencies
@@ -10,13 +10,13 @@ from utils.websocket import send_to_connection
 
 
 async def run_optimization(
-    features: Dict[str, Any],
+    parameters: Dict[str, Any],
     connection_id: str,
     deps: Dependencies,
     operation_id: str,
     api_keys: Optional[Dict[str, str]] = None,
 ) -> None:
-    """Run optimization in the background and send results via WebSocket."""
+    """Optimize prompts with PACE in the background and send results via WebSocket."""
     if not operation_id:
         raise ValueError("operation_id is required for optimization runs.")
     if not deps.system_ctx.get_connection(connection_id):
@@ -32,9 +32,9 @@ async def run_optimization(
         runtime = runtime_from_deps(deps)
         sl = Synthline._from_runtime(
             runtime=runtime,
-            llm=str(features.get("llm", "")),
-            temperature=float(features.get("temperature", 1.0)),
-            top_p=float(features.get("top_p", 1.0)),
+            llm=str(parameters.get("llm", "")),
+            temperature=float(parameters.get("temperature", 1.0)),
+            top_p=float(parameters.get("top_p", 1.0)),
             api_keys=api_keys,
         )
 
@@ -53,13 +53,13 @@ async def run_optimization(
             failure_message="Failed to send progress",
         )
 
-        # Build prompts (Web UI sends fm_configuration in internal format)
-        prompts = sl.build_prompts(
-            label=str(features.get("classification_label", "")),
-            label_definition=str(features.get("classification_label_def", "")),
-            samples_per_prompt=int(features.get("samples_per_prompt", 1)),
-            features=features,
-            _raw_fm_configuration=True,
+        # Instantiate the initial prompts (the web interface sends the coverage selection keyed by node id)
+        prompts = sl.instantiate_prompts(
+            label=str(parameters.get("classification_label", "")),
+            label_definition=str(parameters.get("classification_label_def", "")),
+            samples_per_prompt=int(parameters.get("samples_per_prompt", 1)),
+            coverage_selection=parameters.get("coverage_selection") or {},
+            _parameters=parameters,
         )
 
         async def progress_callback(progress: float, message: str) -> None:
@@ -87,13 +87,13 @@ async def run_optimization(
                     "prompt": event.prompt,
                     "score": event.score,
                     "iteration": event.iteration,
-                    "atomic_config_index": event.config_index,
-                    "total_configs": event.total_configs,
+                    "request_index": event.request_index,
+                    "total_requests": event.total_requests,
                     "operation": "optimization",
                     "operation_id": operation_id,
                     "message": "Optimizing prompts",
                     "detail": (
-                        f"Config {(event.config_index or 0) + 1}/{event.total_configs}, "
+                        f"Request {(event.request_index or 0) + 1}/{event.total_requests}, "
                         f"iteration {event.iteration}/{event.total_iterations}, "
                         f"best score {event.score:.3f}"
                     ),
@@ -103,22 +103,22 @@ async def run_optimization(
                 failure_message="Failed to send prompt update",
             )
 
-        optimized = await sl.optimize(
+        optimized = await sl.optimize_prompts(
             prompts,
-            alpha=float(features.get("pace_alpha", 0.5)),
-            iterations=int(features.get("pace_iterations", 1)),
-            actors=int(features.get("pace_actors", 4)),
-            candidates=int(features.get("pace_candidates", 2)),
+            alpha=float(parameters.get("pace_alpha", 0.5)),
+            iterations=int(parameters.get("pace_iterations", 1)),
+            actor_critic_calls=int(parameters.get("pace_actor_critic_calls", 4)),
+            candidates=int(parameters.get("pace_candidates", 2)),
             on_progress=progress_callback,
             on_prompt_update=prompt_update_callback,
         )
 
-        # Send results in the same format the Web UI expects
-        serializable_results = [
+        # Send the optimized prompts in the format the web interface expects
+        optimized_prompts = [
             {
                 "prompt": entry.prompt,
                 "score": float(entry.score) if entry.score is not None else 0.0,
-                "atomic_config": entry.config,
+                "request": entry.request,
             }
             for entry in optimized
         ]
@@ -127,14 +127,14 @@ async def run_optimization(
             system_ctx=deps.system_ctx,
             connection_id=connection_id,
             payload={
-                "type": "optimize_complete_batch",
-                "optimized_results": serializable_results,
+                "type": "optimization_complete",
+                "optimized_prompts": optimized_prompts,
                 "operation": "optimization",
                 "operation_id": operation_id,
             },
             logger=deps.logger,
             component="websocket",
-            failure_message="Failed to send optimization batch completion",
+            failure_message="Failed to send optimization completion",
         )
 
     except Exception as e:

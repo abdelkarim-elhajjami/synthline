@@ -10,10 +10,10 @@ PACE_EVENT_FINAL = "FINAL OPTIMIZED PROMPT"
 PACE_EVENTS = frozenset({PACE_EVENT_NEW_BEST, PACE_EVENT_FINAL})
 
 # ---------------------------------------------------------------------------
-# Semantic field groups — each frozenset collects features dict keys that
+# Semantic field groups — each frozenset collects run-parameter keys that
 # belong to a single concern.  OPERATING_FIELDS is the union of all groups
 # and is the only set that downstream code (Promptline, Dataset, Logger)
-# should use to filter out non-FM-derived keys.
+# should use to filter out keys that are not FM-derived attributes.
 # ---------------------------------------------------------------------------
 
 LLM_FIELDS = frozenset({
@@ -24,20 +24,20 @@ LLM_FIELDS = frozenset({
 
 GENERATION_FIELDS = frozenset({
     "samples_per_prompt",
-    "total_samples",
+    "target_texts",
 })
 
 PACE_FIELDS = frozenset({
-    "prompt_approach",
+    "optimize_prompts",
     "pace_iterations",
-    "pace_actors",
+    "pace_actor_critic_calls",
     "pace_candidates",
     "pace_alpha",
 })
 
 ALIGNMENT_FIELDS = frozenset({
-    "align_verify",
-    "align_threshold",
+    "verify_alignment",
+    "verify_threshold",
 })
 
 LABEL_FIELDS = frozenset({
@@ -52,15 +52,15 @@ SESSION_FIELDS = frozenset({
 
 INTERNAL_FIELDS = frozenset({
     "optimized_prompt",
-    "optimized_atomic_prompts",
+    "optimized_prompts",
     "pace_score",
-    "fm_configuration",
+    "coverage_selection",
     "prompt",
-    "__fm_constraints__",
+    "__configuration__",
 })
 
 # Union of all groups — used by Promptline, Dataset, and Logger to separate
-# operational concerns from FM-derived feature data.
+# operational concerns from FM-derived attributes.
 OPERATING_FIELDS = (
     LLM_FIELDS
     | GENERATION_FIELDS
@@ -72,22 +72,22 @@ OPERATING_FIELDS = (
 )
 
 
-def extract_fm_constraints(features: Dict[str, Any]) -> List[Tuple[str, Any]]:
-    """Extract (label, raw_value) pairs from __fm_constraints__, skipping empty entries.
+def configuration_values(request: Dict[str, Any]) -> List[Tuple[str, Any]]:
+    """Extract (feature, value) pairs from a request's ``__configuration__``, skipping empty entries.
 
-    Shared by Promptline, PACE, and AlignScorer to ensure consistent
-    constraint filtering logic.
+    Shared by Promptline, PACE, and the Alignment Scorer to ensure consistent
+    filtering of the configuration values.
     """
-    raw_constraints = features.get("__fm_constraints__", [])
-    if not isinstance(raw_constraints, list):
+    raw_configuration = request.get("__configuration__", [])
+    if not isinstance(raw_configuration, list):
         return []
     results: List[Tuple[str, Any]] = []
-    for item in raw_constraints:
+    for item in raw_configuration:
         if not isinstance(item, dict):
             continue
-        label = str(item.get("label") or item.get("id") or "")
+        feature = str(item.get("feature") or item.get("id") or "")
         value = item.get("value")
-        if not label or value in (None, "", [], False):
+        if not feature or value in (None, "", [], False):
             continue
-        results.append((label, value))
+        results.append((feature, value))
     return results

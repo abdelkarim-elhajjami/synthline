@@ -1,45 +1,54 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Source+Code+Pro:wght@400;500&family=Source+Sans+3:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Université Paris 1 Panthéon-Sorbonne palette (optional mechanisms: ochre
+ * dashed border, warm fill).
+ * Text pairs meet WCAG AA: ink, muted and ochre reach at least 4.9:1 on paper,
+ * white, pale and warm; white on navy 11.7:1. Gold is never used for text on a
+ * light background (2.3:1); it marks focus next to navy, progress and highlights.
+ */
 :root {
-  --background: #e4eeee;
-  --background-alt: #d8e6e6;
-  --foreground: #130821;
-  --foreground-muted: #5a4a8a;
-  --purple: #7B00FF;
-  --purple-dark: #6800dd;
-  --purple-light: #9d4eff;
-  --accent: #2d1b69;
-  --accent-dark: #1a0f3d;
-  --highlight: #ff6b00;
-  --highlight-hover: #e55a00;
-  --card-bg: #ffffff;
-  --card-border: rgba(45, 27, 105, 0.15);
-  --input-bg: #f8fafa;
-  --input-border: rgba(45, 27, 105, 0.2);
-  --white: #ffffff;
-  --radius: 0.75rem;
+  --navy: #00386E;
+  --navy-hover: #002A54;
+  --gold: #ED9B27;
+  --gold-tint: #FDF1DF;
+  --ochre: #8F6326;
+  --warm: #FDF9F1;
+  --paper: #FBFAF6;
+  --surface: #FFFFFF;
+  --line: #DDE3EA;
+  --line-strong: #84929F;
+  --pale: #EEF3F8;
+  --ink: #1F2F3F;
+  --ink-muted: #5C6B78;
+  --error: #B5452F;
+  --error-tint: #FBEDEA;
+  --radius: 0.5rem;
 
-  --border: 260 30% 85%;
-  --input: 260 30% 95%;
-  --ring: 270 100% 50%;
-  --primary: 270 100% 50%;
+  /* shadcn/ui tokens (HSL triplets), mapped onto the palette */
+  --background: 48 38% 97%;
+  --foreground: 210 34% 18%;
+  --border: 212 24% 89%;
+  --input: 212 24% 89%;
+  --ring: 35 85% 54%;
+  --primary: 209 100% 22%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 260 30% 95%;
-  --secondary-foreground: 260 50% 15%;
-  --muted: 260 20% 90%;
-  --muted-foreground: 260 30% 40%;
+  --secondary: 210 42% 95%;
+  --secondary-foreground: 210 34% 18%;
+  --muted: 210 42% 95%;
+  --muted-foreground: 208 13% 42%;
+  --accent: 210 42% 95%;
+  --accent-foreground: 210 34% 18%;
   --popover: 0 0% 100%;
-  --popover-foreground: 260 50% 10%;
+  --popover-foreground: 210 34% 18%;
   --card: 0 0% 100%;
-  --card-foreground: 260 50% 10%;
-  --destructive: 0 65% 50%;
+  --card-foreground: 210 34% 18%;
+  --destructive: 10 59% 45%;
   --destructive-foreground: 0 0% 100%;
-  --accent: 260 40% 25%;
-  --accent-foreground: 0 0% 100%;
 }
 
 @layer base {
@@ -48,9 +57,9 @@
   }
 
   body {
-    background: var(--background);
-    color: var(--foreground);
-    font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Source Sans 3', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     min-height: 100vh;
@@ -58,128 +67,171 @@
 }
 
 .font-serif {
-  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
 }
 
-::-webkit-scrollbar {
-  width: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--purple);
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--purple-dark);
+.font-mono {
+  font-family: 'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 ::selection {
-  background: var(--purple);
-  color: white;
+  background: var(--gold-tint);
+  color: var(--ink);
 }
 
 .elegant-card {
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  box-shadow: 0 4px 20px rgba(45, 27, 105, 0.06);
-  transition: all 0.3s ease;
+  box-shadow: 0 1px 3px rgba(0, 56, 110, 0.06);
 }
 
-.elegant-card:hover {
-  box-shadow: 0 8px 30px rgba(45, 27, 105, 0.1);
+/* Optional mechanisms (PACE, AV): ochre dashed border and warm fill. */
+.optional-mechanism {
+  background: var(--warm);
+  border: 1.5px dashed var(--ochre);
+  border-radius: var(--radius);
+}
+
+.optional-badge {
+  color: var(--ochre);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .elegant-input {
-  background: var(--input-bg);
-  border: 1px solid var(--input-border);
+  background: var(--pale);
+  border: 1px solid var(--line);
   border-radius: calc(var(--radius) - 2px);
-  color: var(--foreground);
-  transition: all 0.2s ease;
+  color: var(--ink);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.elegant-input:focus {
-  border-color: var(--purple);
-  box-shadow: 0 0 0 3px rgba(123, 0, 255, 0.1);
+.elegant-input:focus,
+.elegant-input:focus-visible {
+  border-color: var(--navy);
+  box-shadow: 0 0 0 2px var(--gold);
   outline: none;
 }
 
 .elegant-input::placeholder {
-  color: var(--foreground-muted);
-  opacity: 0.6;
+  color: var(--ink-muted);
 }
 
 .elegant-tag {
-  background: var(--input-bg);
-  border: 1px solid var(--input-border);
-  color: var(--foreground);
+  background: var(--pale);
+  border: 1px solid var(--line);
+  color: var(--ink);
   border-radius: calc(var(--radius) - 2px);
-  transition: all 0.2s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .elegant-tag:hover {
-  border-color: var(--purple);
-  background: rgba(123, 0, 255, 0.05);
+  border-color: var(--navy);
+}
+
+.elegant-tag:focus-visible {
+  outline: none;
+  border-color: var(--navy);
+  box-shadow: 0 0 0 2px var(--gold);
 }
 
 .elegant-tag.selected {
-  background: var(--purple);
-  border-color: var(--purple);
-  color: white;
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #FFFFFF;
 }
 
 .elegant-button {
-  background: var(--purple);
-  color: white;
+  background: var(--navy);
+  color: #FFFFFF;
   border-radius: calc(var(--radius) - 2px);
-  font-weight: 500;
-  transition: all 0.2s ease;
+  font-weight: 600;
+  transition: background-color 0.15s ease;
 }
 
 .elegant-button:hover {
-  background: var(--purple-dark);
-  transform: translateY(-1px);
+  background: var(--navy-hover);
 }
 
-.elegant-button.secondary {
-  background: var(--highlight);
-}
-
-.elegant-button.secondary:hover {
-  background: var(--highlight-hover);
-}
-
-.elegant-button:active {
-  transform: translateY(0);
-}
-
-input[type="range"] {
-  accent-color: var(--purple) !important;
-}
-
-input[type="range"]::-webkit-slider-thumb {
-  background: var(--purple);
-}
-
-input[type="range"]::-moz-range-thumb {
-  background: var(--purple);
+.elegant-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--gold);
 }
 
 .section-heading {
-  font-family: 'Playfair Display', serif;
+  font-family: 'Newsreader', Georgia, serif;
   font-weight: 600;
-  font-size: 1.5rem;
-  color: var(--accent);
-  letter-spacing: -0.02em;
+  font-size: 1.6rem;
+  line-height: 1.2;
+  color: var(--navy);
+  letter-spacing: -0.01em;
+}
+
+.section-lead {
+  color: var(--ink-muted);
+  font-size: 0.95rem;
+}
+
+.field-help {
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.notice {
+  background: var(--pale);
+  border-left: 3px solid var(--gold);
+  color: var(--navy);
+  border-radius: calc(var(--radius) - 2px);
+}
+
+.notice-error {
+  background: var(--error-tint);
+  border-left: 3px solid var(--error);
+  color: var(--error);
+  border-radius: calc(var(--radius) - 2px);
 }
 
 .elegant-divider {
   height: 1px;
-  background: linear-gradient(to right, transparent, var(--card-border), transparent);
+  background: var(--line);
   margin: 1.5rem 0;
+}
+
+/* Values of a request or of a text: the label in gold tint, the configuration values in pale. */
+.chip,
+.chip-label {
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.chip {
+  background: var(--pale);
+  color: var(--ink);
+}
+
+.chip-label {
+  background: var(--gold-tint);
+  color: var(--navy);
+}
+
+/* Changes made by PACE to the initial prompt; the underline does not rely on color alone. */
+.prompt-added {
+  background: var(--gold-tint);
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.prompt-removed {
+  color: var(--error);
+  text-decoration: line-through;
 }

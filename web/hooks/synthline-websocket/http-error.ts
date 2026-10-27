@@ -1,4 +1,4 @@
-interface ValidationDetail {
+interface ErrorDetail {
     msg?: unknown;
 }
 
@@ -20,7 +20,7 @@ export async function responseErrorMessage(
             }
             if (Array.isArray(value)) {
                 const messages = value
-                    .map((item: ValidationDetail) => item?.msg)
+                    .map((item: ErrorDetail) => item?.msg)
                     .filter((message): message is string => (
                         typeof message === "string" && message.trim().length > 0
                     ));

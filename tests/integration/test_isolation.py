@@ -17,7 +17,7 @@ def cleanup_sessions():
         shutil.rmtree(sessions_dir)
 
 def test_fm_isolation():
-    """Verify that different sessions maintain separate FM states."""
+    """Check that different sessions keep separate feature models."""
     
     # 1. Prepare two distinct FMs
     fm_a = b"""<?xml version="1.0" encoding="UTF-8"?><extendedFeatureModel><struct><and name="SessionA"/></struct></extendedFeatureModel>"""
@@ -28,28 +28,28 @@ def test_fm_isolation():
     
     # 2. Upload FM A to Session A
     resp_a = client.post(
-        "/api/features/upload", 
+        "/api/feature-model/upload", 
         content=fm_a, 
         headers={"Content-Type": "application/xml", **headers_a}
     )
     assert resp_a.status_code == 200
-    assert resp_a.json()["artefact_type"] == "SessionA"
+    assert resp_a.json()["data_type"] == "SessionA"
 
     # 3. Upload FM B to Session B
     resp_b = client.post(
-        "/api/features/upload", 
+        "/api/feature-model/upload", 
         content=fm_b, 
         headers={"Content-Type": "application/xml", **headers_b}
     )
     assert resp_b.status_code == 200
-    assert resp_b.json()["artefact_type"] == "SessionB"
+    assert resp_b.json()["data_type"] == "SessionB"
     
-    # 4. Verify Session A still sees FM A, not B
-    get_a = client.get("/api/features", headers=headers_a)
+    # 4. Check that session A still sees FM A, not B
+    get_a = client.get("/api/feature-model", headers=headers_a)
     assert get_a.status_code == 200
     assert get_a.json()["root"]["name"] == "SessionA"
     
-    # 5. Verify Session B sees FM B
-    get_b = client.get("/api/features", headers=headers_b)
+    # 5. Check that session B sees FM B
+    get_b = client.get("/api/feature-model", headers=headers_b)
     assert get_b.status_code == 200
     assert get_b.json()["root"]["name"] == "SessionB"

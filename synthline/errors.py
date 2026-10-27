@@ -2,7 +2,7 @@
 
 
 class SynthlineError(Exception):
-    """Base class for actionable errors safe to show to SDK users."""
+    """Base exception for actionable errors safe to show to SDK users."""
 
 
 class StructuredOutputError(SynthlineError):
@@ -17,12 +17,12 @@ class StructuredOutputResponseError(StructuredOutputError):
     """Raised when a completion violates Synthline's required output schema."""
 
 
-class ProviderConfigurationError(SynthlineError):
-    """Raised when a selected LLM provider is not configured correctly."""
+class ProviderSetupError(SynthlineError):
+    """Raised when a selected LLM provider is not set up correctly."""
 
 
 class AlignmentVerificationError(SynthlineError):
-    """Raised when alignment verification cannot score generated samples."""
+    """Raised when alignment verification cannot score the generated texts."""
 
 
 def structured_output_response_error(

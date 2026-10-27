@@ -1,17 +1,18 @@
 """
-Shared NLI-based text-attribute alignment scorer for Synthline.
+Alignment Scorer: NLI-based estimate of whether a text expresses its request.
+Shared by PACE and the Alignment Verifier.
 """
 from __future__ import annotations
 
 import json
 from typing import Any, Dict, List, Tuple
 
-from synthline.core.constants import extract_fm_constraints
+from synthline.core.constants import configuration_values
 from synthline.utils.logger import Logger
 
 
-class AlignScorer:
-    """Compute average entailment probability between samples and verbalized attributes."""
+class AlignmentScorer:
+    """Compute entailment probabilities between texts and their verbalized request."""
 
     DEFAULT_MODEL_NAME = "MoritzLaurer/deberta-v3-base-zeroshot-v2.0"
     ENTAILMENT_CLASS_INDEX = 0
@@ -21,7 +22,7 @@ class AlignScorer:
         self._logger = logger
         self._model_name = (model_name or "").strip()
         if not self._model_name:
-            raise ValueError("AlignScorer requires a non-empty NLI model name.")
+            raise ValueError("The Alignment Scorer requires a non-empty NLI model name.")
 
         self._model = None
         self._tokenizer = None
@@ -29,15 +30,15 @@ class AlignScorer:
         self._model_load_attempted = False
         self._hypothesis_cache: Dict[str, str] = {}
 
-    def score_samples(self, samples: List[str], attributes: Dict[str, Any]) -> List[float]:
-        """Return per-sample entailment probabilities."""
-        non_empty_samples = [s for sample in samples if (s := str(sample).strip())]
-        if not non_empty_samples:
-            raise ValueError("AlignScorer received an empty sample batch.")
+    def score_texts(self, texts: List[str], request: Dict[str, Any]) -> List[float]:
+        """Return the entailment probability of each text given the request's hypothesis."""
+        non_empty_texts = [t for text in texts if (t := str(text).strip())]
+        if not non_empty_texts:
+            raise ValueError("The Alignment Scorer received an empty batch of texts.")
 
-        attribute_hypothesis = self._get_cached_hypothesis(attributes)
+        hypothesis = self._hypothesis(request)
         pairs: List[Tuple[str, str]] = [
-            (sample, attribute_hypothesis) for sample in non_empty_samples
+            (text, hypothesis) for text in non_empty_texts
         ]
 
         model, tokenizer, entailment_index = self._get_runtime_components()
@@ -60,55 +61,55 @@ class AlignScorer:
 
         return all_probs
 
-    def score_batch(self, samples: List[str], attributes: Dict[str, Any]) -> float:
+    def score_batch(self, texts: List[str], request: Dict[str, Any]) -> float:
         """
-        Return average NLI entailment probability over the batch.
+        Return Align(B): the mean NLI entailment probability over the batch.
 
-        Each generated sample is used as premise. The verbalized attribute statement
+        Each generated text is used as premise. The verbalized request
         is used as hypothesis.
         """
-        scores = self.score_samples(samples, attributes)
+        scores = self.score_texts(texts, request)
         return sum(scores) / len(scores)
 
-    def _build_attribute_hypothesis(self, constraint_statements: List[str]) -> str:
-        constraints_text = "; ".join(constraint_statements)
-        return f"The text satisfies all of the following constraints: {constraints_text}."
+    def _build_hypothesis(self, statements: List[str]) -> str:
+        statements_text = "; ".join(statements)
+        return f"The text satisfies all of the following constraints: {statements_text}."
 
-    def _get_cached_hypothesis(self, attributes: Dict[str, Any]) -> str:
-        constraint_statements = self._validate_and_extract_constraint_fragments(attributes)
-        cache_key = self._build_hypothesis_cache_key(constraint_statements)
+    def _hypothesis(self, request: Dict[str, Any]) -> str:
+        statements = self._verbalize_request(request)
+        cache_key = self._build_hypothesis_cache_key(statements)
         cached = self._hypothesis_cache.get(cache_key)
         if cached is not None:
             return cached
 
-        attribute_hypothesis = self._build_attribute_hypothesis(constraint_statements)
-        self._hypothesis_cache[cache_key] = attribute_hypothesis
-        return attribute_hypothesis
+        hypothesis = self._build_hypothesis(statements)
+        self._hypothesis_cache[cache_key] = hypothesis
+        return hypothesis
 
-    def _build_hypothesis_cache_key(self, constraint_statements: List[str]) -> str:
-        return json.dumps(sorted(constraint_statements), ensure_ascii=True)
+    def _build_hypothesis_cache_key(self, statements: List[str]) -> str:
+        return json.dumps(sorted(statements), ensure_ascii=True)
 
-    def _validate_and_extract_constraint_fragments(
+    def _verbalize_request(
         self,
-        attributes: Dict[str, Any],
+        request: Dict[str, Any],
     ) -> List[str]:
-        if not isinstance(attributes, dict):
-            raise ValueError("AlignScorer attributes must be a dictionary.")
+        if not isinstance(request, dict):
+            raise ValueError("The Alignment Scorer expects the request as a dictionary.")
 
-        constraint_statements = self._extract_constraint_fragments(attributes)
-        if not constraint_statements:
+        statements = self._request_statements(request)
+        if not statements:
             raise ValueError(
-                "AlignScorer requires non-empty constraints to verbalize alignment attributes."
+                "The Alignment Scorer requires a request with a label or configuration values to verbalize."
             )
-        return constraint_statements
+        return statements
 
-    def _extract_constraint_fragments(self, attributes: Dict[str, Any]) -> List[str]:
+    def _request_statements(self, request: Dict[str, Any]) -> List[str]:
         statements: List[str] = []
-        # Include classification label as the first constraint if present
-        cl = attributes.get("classification_label", "")
-        if cl:
-            statements.append(f"Label is {cl}")
-        for label, value in extract_fm_constraints(attributes):
+        # The label comes first when the request has one
+        label = request.get("classification_label", "")
+        if label:
+            statements.append(f"Label is {label}")
+        for feature, value in configuration_values(request):
             if isinstance(value, list):
                 values = [s for v in value if (s := str(v).strip())]
                 if not values:
@@ -118,13 +119,13 @@ class AlignScorer:
                 value_text = str(value).strip()
                 if not value_text:
                     continue
-            statements.append(f"{label} is {value_text}")
+            statements.append(f"{feature} is {value_text}")
         return statements
 
     def _get_runtime_components(self) -> Tuple[Any, Any, int]:
         if self._model_load_attempted:
             if self._model is None or self._tokenizer is None or self._entailment_index is None:
-                raise RuntimeError("AlignScorer runtime is not available after initialization failure.")
+                raise RuntimeError("The Alignment Scorer runtime is not available after initialization failure.")
             return self._model, self._tokenizer, self._entailment_index
 
         self._model_load_attempted = True
@@ -141,12 +142,12 @@ class AlignScorer:
             return self._model, self._tokenizer, self._entailment_index
         except Exception as exc:
             self._logger.log_error(
-                f"Failed to initialize AlignScorer model '{self._model_name}': {exc}",
-                "align_scorer",
+                f"Failed to initialize the Alignment Scorer model '{self._model_name}': {exc}",
+                "alignment_scorer",
             )
             self._model = None
             self._tokenizer = None
             self._entailment_index = None
             raise RuntimeError(
-                f"AlignScorer initialization failed for model '{self._model_name}'."
+                f"Alignment Scorer initialization failed for model '{self._model_name}'."
             ) from exc

@@ -1,21 +1,21 @@
-import { AtomicPrompt, GenerationOutput } from "@/app/types";
+import { RequestPrompt, GenerationResult } from "@/app/types";
 import { Dispatch, SetStateAction } from "react";
 
-import { OperationType, UiError } from "./types";
+import { OperationType, OperationError } from "./types";
 
 interface MessageHandlerDeps {
     setProgress: Dispatch<SetStateAction<number>>;
-    setAtomicPrompts: Dispatch<SetStateAction<AtomicPrompt[]>>;
+    setRevisedPrompts: Dispatch<SetStateAction<Record<number, string>>>;
     setCurrentPrompt: (value: string) => void;
-    setIsOptimizingPrompt: (value: boolean) => void;
-    setIsPromptOptimized: (value: boolean) => void;
+    setIsOptimizingPrompts: (value: boolean) => void;
+    setArePromptsOptimized: (value: boolean) => void;
     setOptimizationSuccess: (value: string | null) => void;
-    setOptimizedAtomicPrompts: (value: AtomicPrompt[]) => void;
+    setOptimizedPrompts: (value: RequestPrompt[]) => void;
     setCurrentPromptIndex: (value: number) => void;
     setIsGenerating: (value: boolean) => void;
-    setOutput: (value: GenerationOutput | null) => void;
+    setResult: (value: GenerationResult | null) => void;
     setStatus: (value: string) => void;
-    setUiError: (value: UiError | null) => void;
+    setOperationError: (value: OperationError | null) => void;
     toUserFriendlyError: (rawMessage: string) => string;
     getActiveOperationId: (operation: OperationType) => string | null;
     clearActiveOperationId: (operation: OperationType, operationId?: string) => void;
@@ -37,7 +37,7 @@ export function createMessageHandler(deps: MessageHandlerDeps) {
         if (data?.type === "verification_progress" || data?.type === "generation_complete" || data?.type === "complete") {
             return "generation";
         }
-        if (data?.type === "optimize_complete_batch" || data?.type === "prompt_update") {
+        if (data?.type === "optimization_complete" || data?.type === "prompt_update") {
             return "optimization";
         }
         return null;
@@ -69,20 +69,10 @@ export function createMessageHandler(deps: MessageHandlerDeps) {
                 break;
 
             case "prompt_update":
-                if (typeof data.atomic_config_index === "number") {
-                    const configIndex = data.atomic_config_index;
-                    deps.setAtomicPrompts((prevPrompts) => {
-                        if (configIndex < prevPrompts.length) {
-                            const updatedPrompts = [...prevPrompts];
-                            updatedPrompts[configIndex] = {
-                                ...updatedPrompts[configIndex],
-                                prompt: data.prompt,
-                                score: data.score
-                            };
-                            return updatedPrompts;
-                        }
-                        return prevPrompts;
-                    });
+                // Best revised prompt so far for this request, while PACE runs
+                if (typeof data.request_index === "number") {
+                    const requestIndex = data.request_index;
+                    deps.setRevisedPrompts((previous) => ({ ...previous, [requestIndex]: data.prompt }));
                 } else {
                     deps.setCurrentPrompt(data.prompt);
                 }
@@ -93,24 +83,25 @@ export function createMessageHandler(deps: MessageHandlerDeps) {
                 deps.setStatus(typeof data.message === "string" ? data.message : "Verifying alignment");
                 break;
 
-            case "optimize_complete_batch":
-                deps.setIsOptimizingPrompt(false);
+            case "optimization_complete":
+                deps.setIsOptimizingPrompts(false);
                 deps.setProgress(100);
                 deps.clearActiveOperationId("optimization", data.operation_id);
-                deps.setOptimizedAtomicPrompts(
-                    data.optimized_results.map((result: {
+                deps.setOptimizedPrompts(
+                    data.optimized_prompts.map((optimized: {
                         prompt: string;
                         score: number;
-                        atomic_config: Record<string, unknown>;
+                        request: Record<string, unknown>;
                     }) => ({
-                        config: result.atomic_config as AtomicPrompt["config"],
-                        prompt: result.prompt,
-                        score: result.score
+                        request: optimized.request,
+                        prompt: optimized.prompt,
+                        score: optimized.score
                     }))
                 );
-                deps.setIsPromptOptimized(true);
+                deps.setArePromptsOptimized(true);
+                deps.setRevisedPrompts({});
                 deps.setCurrentPromptIndex(0);
-                deps.setOptimizationSuccess("Optimization complete!");
+                deps.setOptimizationSuccess("Prompts optimized.");
                 deps.setStatus("Optimization complete");
                 setTimeout(() => deps.setOptimizationSuccess(null), 10000);
                 break;
@@ -119,12 +110,12 @@ export function createMessageHandler(deps: MessageHandlerDeps) {
                 deps.setIsGenerating(false);
                 deps.setProgress(100);
                 deps.clearActiveOperationId("generation", data.operation_id);
-                deps.setOutput({
-                    samples: data.samples,
+                deps.setResult({
+                    texts: data.texts,
                     output_content: data.output_content,
                     metadata: data.metadata,
                 });
-                deps.setStatus("Generation complete.");
+                deps.setStatus("Generation complete");
                 break;
 
             case "error": {
@@ -132,12 +123,12 @@ export function createMessageHandler(deps: MessageHandlerDeps) {
                 const operation: OperationType = typeof data.operation === "string"
                     ? data.operation
                     : (rawMessage.toLowerCase().includes("optimization error") ? "optimization" : "generation");
-                deps.setUiError({
+                deps.setOperationError({
                     operation,
                     message: deps.toUserFriendlyError(rawMessage),
                 });
                 if (operation === "optimization") {
-                    deps.setIsOptimizingPrompt(false);
+                    deps.setIsOptimizingPrompts(false);
                     deps.clearActiveOperationId("optimization", data.operation_id);
                 } else {
                     deps.setIsGenerating(false);

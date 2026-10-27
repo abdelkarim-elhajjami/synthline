@@ -1,6 +1,6 @@
 """Model compatibility rules shared by the SDK and Web API."""
 
-from synthline.errors import ProviderConfigurationError
+from synthline.errors import ProviderSetupError
 
 
 def is_reasoning_model(model: str) -> bool:
@@ -16,10 +16,10 @@ def is_reasoning_model(model: str) -> bool:
     )
 
 
-def validate_model_compatibility(model: str) -> None:
+def check_model_compatibility(model: str) -> None:
     """Reject models outside Synthline's generation contract."""
     if is_reasoning_model(model):
-        raise ProviderConfigurationError(
+        raise ProviderSetupError(
             f"Synthline does not support the reasoning-style model '{model}'. Reasoning models "
             "are slower, costlier, and often reject the sampling controls Synthline uses for "
             "synthetic data generation. Choose a standard chat or instruct model with strict "

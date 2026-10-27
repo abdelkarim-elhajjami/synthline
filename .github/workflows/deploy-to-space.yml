@@ -48,13 +48,13 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
 
-      - name: Verify frontend
+      - name: Check frontend
         run: |
           npm ci --prefix web
           npm audit --omit=dev --audit-level=high --prefix web
           npm run build --prefix web
 
-      - name: Verify production container
+      - name: Check production container
         run: |
           docker build -t synthline-release-check .
           docker run -d --name synthline-release-check -p 7861:7860 synthline-release-check
@@ -107,7 +107,7 @@ jobs:
             echo "---"
             echo "title: Synthline"
             echo "emoji: ⚡"
-            echo "colorFrom: purple"
+            echo "colorFrom: blue"
             echo "colorTo: yellow"
             echo "sdk: docker"
             echo "app_port: 7860"
@@ -116,9 +116,9 @@ jobs:
             echo
             echo "# Synthline"
             echo
-            echo "Feature Model–Guided Synthetic Data Generator."
+            echo "Constraint-driven synthetic data generation for text classification."
             echo
-            echo "Generate constrained synthetic text classification datasets whose structure is governed by a FeatureIDE feature model."
+            echo "Generate labeled texts from a feature model: generation requests are structurally valid by construction, and the optional Alignment Verifier verifies that each text expresses its request."
             echo
             echo "For documentation and the Python SDK, visit the [GitHub repository](https://github.com/abdelkarim-elhajjami/Synthline)."
           } > "$SPACE_DIR/README.md"

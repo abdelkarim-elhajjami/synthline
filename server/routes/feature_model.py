@@ -6,23 +6,23 @@ from utils.upload import parse_upload
 
 router = APIRouter()
 
-@router.get("/features")
-async def get_features(
+@router.get("/feature-model")
+async def get_feature_model(
     deps: Dependencies = Depends(get_dependencies)
 ) -> Dict[str, Any]:
-    """Return all available features and their metadata."""
+    """Return the active feature model: its tree, index, and cross-tree constraints."""
     try:
-        features = deps.features
+        fm_document = deps.fm_document
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
 
-    if not features:
-        raise HTTPException(status_code=503, detail="Features not initialized")
-    return features
+    if not fm_document:
+        raise HTTPException(status_code=503, detail="Feature model not initialized")
+    return fm_document
 
 
-@router.post("/features/upload")
-async def upload_features(
+@router.post("/feature-model/upload")
+async def upload_feature_model(
     request: Request,
     deps: Dependencies = Depends(get_dependencies),
 ) -> Dict[str, Any]:
@@ -33,13 +33,13 @@ async def upload_features(
         raise HTTPException(status_code=400, detail="Only .xml files are supported.")
 
     try:
-        features = deps.update_feature_model(payload)
+        fm_document = deps.update_feature_model(payload)
     except Exception as exc:
         raise HTTPException(status_code=400, detail=f"Invalid FM XML: {exc}")
 
     return {
         "status": "uploaded",
         "filename": filename,
-        "artefact_type": features.get("artefact_type"),
-        "source_path": features.get("source_path"),
+        "data_type": fm_document.get("data_type"),
+        "source_path": fm_document.get("source_path"),
     }

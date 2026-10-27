@@ -19,20 +19,20 @@ def _mock_deps():
 
 def test_websocket_race_condition():
     """
-    Validate that optimize endpoint accepts an immediate request
+    Check that the optimization endpoint accepts an immediate request
     after WS connection without returning 400.
     """
     connection_id = "test-race-id"
-    features = {
-        "fm_configuration": {
-            "selected_options": {},
-            "string_values": {},
+    parameters = {
+        "coverage_selection": {
+            "selected_values": {},
+            "free_entry_values": {},
             "selected_features": [],
             "or_group_mode": {},
         },
         "samples_per_prompt": 1,
         "pace_iterations": 1,
-        "pace_actors": 1,
+        "pace_actor_critic_calls": 1,
         "pace_candidates": 1,
         "llm": "openai/gpt-4o-mini",
     }
@@ -49,8 +49,8 @@ def test_websocket_race_condition():
 
                 mock_create_task.side_effect = _consume_task
                 response = client.post(
-                    "/api/optimize-prompt",
-                    json={"features": features, "connection_id": connection_id},
+                    "/api/optimize-prompts",
+                    json={"parameters": parameters, "connection_id": connection_id},
                 )
 
             assert response.status_code != 400, f"Got 400 Bad Request: {response.text}"

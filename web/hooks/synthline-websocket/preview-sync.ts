@@ -1,73 +1,77 @@
-import { FormData, AtomicPrompt } from "@/app/types";
+import { RunParameters, RequestPrompt } from "@/app/types";
 import { getSessionId } from "@/lib/session";
 import { useEffect } from "react";
 
 interface PreviewSyncParams {
-    formData: FormData;
-    validateForm: () => string;
+    parameters: RunParameters;
+    checkParameters: () => string;
     fmVersion: number;
     setCurrentPrompt: (value: string) => void;
-    setAtomicPrompts: (value: AtomicPrompt[]) => void;
+    setInitialPrompts: (value: RequestPrompt[]) => void;
     setCurrentPromptIndex: (value: number) => void;
-    setIsPromptOptimized: (value: boolean) => void;
-    setOptimizedAtomicPrompts: (value: AtomicPrompt[]) => void;
+    setArePromptsOptimized: (value: boolean) => void;
+    setOptimizedPrompts: (value: RequestPrompt[]) => void;
+    setRevisedPrompts: (value: Record<number, string>) => void;
 }
 
+/** Instantiate the initial prompts (one per request) whenever the run parameters change. */
 export function usePreviewSync(params: PreviewSyncParams): void {
     const {
-        formData,
-        validateForm,
+        parameters,
+        checkParameters,
         fmVersion,
         setCurrentPrompt,
-        setAtomicPrompts,
+        setInitialPrompts,
         setCurrentPromptIndex,
-        setIsPromptOptimized,
-        setOptimizedAtomicPrompts,
+        setArePromptsOptimized,
+        setOptimizedPrompts,
+        setRevisedPrompts,
     } = params;
 
     const fetchPreview = async () => {
-        const cfg = formData.fm_configuration;
+        const selection = parameters.coverage_selection;
         const hasSelections =
-            Object.values(cfg.selected_options || {}).some((value) => value && value.length > 0) ||
-            Object.values(cfg.string_values || {}).some((value) => value && value.length > 0) ||
-            (cfg.selected_features || []).length > 0;
+            Object.values(selection.selected_values || {}).some((value) => value && value.length > 0) ||
+            Object.values(selection.free_entry_values || {}).some((value) => value && value.length > 0) ||
+            (selection.selected_features || []).length > 0;
 
-        const validationError = validateForm();
+        const checkError = checkParameters();
 
-        if (!validationError && hasSelections) {
+        if (!checkError && hasSelections) {
             try {
-                const response = await fetch("/api/preview-prompt", {
+                const response = await fetch("/api/instantiate-prompts", {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
                         "X-Session-ID": getSessionId()
                     },
-                    body: JSON.stringify({ features: formData })
+                    body: JSON.stringify({ parameters })
                 });
 
                 if (response.ok) {
                     const data = await response.json();
-                    if (data.atomic_prompts?.length > 0) {
-                        setAtomicPrompts(data.atomic_prompts);
+                    if (data.prompts?.length > 0) {
+                        setInitialPrompts(data.prompts);
                         setCurrentPromptIndex(0);
                     } else {
-                        setAtomicPrompts([]);
-                        setCurrentPrompt(data.prompt);
+                        setInitialPrompts([]);
+                        setCurrentPrompt("");
                     }
                 }
             } catch (error) {
-                console.error("Preview generation failed:", error);
+                console.error("Prompt instantiation failed:", error);
             }
         } else {
             setCurrentPrompt("");
-            setAtomicPrompts([]);
+            setInitialPrompts([]);
         }
     };
 
     useEffect(() => {
         let cancelled = false;
-        setIsPromptOptimized(false);
-        setOptimizedAtomicPrompts([]);
+        setArePromptsOptimized(false);
+        setOptimizedPrompts([]);
+        setRevisedPrompts({});
 
         const run = async () => {
             if (!cancelled) {
@@ -80,15 +84,16 @@ export function usePreviewSync(params: PreviewSyncParams): void {
             cancelled = true;
         };
     }, [
-        JSON.stringify(formData.fm_configuration),
-        formData.classification_label,
-        formData.classification_label_def,
-        formData.samples_per_prompt,
-        formData.prompt_approach,
-        formData.llm,
-        validateForm,
+        JSON.stringify(parameters.coverage_selection),
+        parameters.classification_label,
+        parameters.classification_label_def,
+        parameters.samples_per_prompt,
+        parameters.optimize_prompts,
+        parameters.llm,
+        checkParameters,
         fmVersion,
-        setIsPromptOptimized,
-        setOptimizedAtomicPrompts,
+        setArePromptsOptimized,
+        setOptimizedPrompts,
+        setRevisedPrompts,
     ]);
 }

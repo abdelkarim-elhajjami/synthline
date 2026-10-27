@@ -1,4 +1,4 @@
-"""Synthline CLI — generate synthetic data from the command line."""
+"""Synthline CLI — the steps of Constrained Generation from the command line."""
 from __future__ import annotations
 
 import argparse
@@ -21,48 +21,59 @@ def _progress_bar(progress: float, message: str, *, width: int = 30) -> str:
 def main(argv: Optional[list] = None) -> None:
     parser = argparse.ArgumentParser(
         prog="synthline",
-        description="Synthline — Feature Model–Guided Synthetic Data Generator",
+        description="Synthline — constraint-driven synthetic data generation for text classification",
     )
     sub = parser.add_subparsers(dest="command")
 
-    # -- build-prompts ------------------------------------------------------
-    bp = sub.add_parser("build-prompts", help="Build atomic prompts (no LLM call)")
-    _add_common_args(bp)
+    # -- instantiate-prompts ------------------------------------------------
+    ip = sub.add_parser(
+        "instantiate-prompts",
+        help="Resolve the valid configurations and instantiate the initial prompts (no LLM call)",
+    )
+    _add_common_args(ip)
 
-    # -- optimize -----------------------------------------------------------
-    opt = sub.add_parser("optimize", help="Optimize prompts via PACE")
+    # -- optimize-prompts ---------------------------------------------------
+    opt = sub.add_parser("optimize-prompts", help="Optimize prompts with PACE")
     _add_common_args(opt)
     opt.add_argument(
         "--llm",
         required=True,
         help="LLM model identifier (must support strict JSON Schema structured outputs)",
     )
-    opt.add_argument("--temperature", type=float, default=1.0)
-    opt.add_argument("--top-p", type=float, default=1.0)
-    opt.add_argument("--alpha", type=float, default=0.5, help="PACE alpha")
-    opt.add_argument("--iterations", type=int, default=1, help="PACE iterations")
-    opt.add_argument("--actors", type=int, default=4, help="PACE actors")
-    opt.add_argument("--candidates", type=int, default=2, help="PACE candidates")
+    opt.add_argument("--temperature", type=float, help="Sampling temperature (default: 1.0)")
+    opt.add_argument("--top-p", type=float, help="Nucleus sampling probability (default: 1.0)")
+    opt.add_argument("--alpha", type=float, help="PACE weight α of alignment in the objective (default: 0.5)")
+    opt.add_argument("--iterations", type=int, help="PACE iterations (default: 1)")
+    opt.add_argument(
+        "--actor-critic-calls", type=int, help="Actor and Critic calls per iteration (default: 4)"
+    )
+    opt.add_argument("--candidates", type=int, help="Candidates per iteration (default: 2)")
     opt.add_argument("--output", "-o", required=True, help="Output directory")
 
-    # -- generate -----------------------------------------------------------
-    gen = sub.add_parser("generate", help="Generate synthetic data")
+    # -- generate-texts -----------------------------------------------------
+    gen = sub.add_parser("generate-texts", help="Generate texts, optionally verifying alignment")
     _add_common_args(gen)
-    gen.add_argument("--prompts", help="Path to saved PromptSet JSON (skip build)")
+    gen.add_argument("--prompts", help="Path to a saved PromptSet JSON (skip prompt instantiation)")
     gen.add_argument(
         "--llm",
         help="LLM model identifier (must support strict JSON Schema structured outputs)",
     )
-    gen.add_argument("--temperature", type=float, default=1.0)
-    gen.add_argument("--top-p", type=float, default=1.0)
-    gen.add_argument("--samples", type=int, help="Number of samples (required unless --verify-input)")
-    gen.add_argument("--verify", action="store_true", help="Enable alignment verification")
-    gen.add_argument("--verify-threshold", type=float, default=0.5)
-    gen.add_argument("--verify-input", help="Path to existing dataset to verify (skip generation)")
+    gen.add_argument("--temperature", type=float, help="Sampling temperature (default: 1.0)")
+    gen.add_argument("--top-p", type=float, help="Nucleus sampling probability (default: 1.0)")
+    gen.add_argument(
+        "--target-texts",
+        type=int,
+        help="Target number of texts N_y for the label (required unless --verify-input)",
+    )
+    gen.add_argument(
+        "--verify", action="store_true", default=None, help="Verify alignment with the Alignment Verifier (AV)"
+    )
+    gen.add_argument("--verify-threshold", type=float, help="AV threshold τ (default: 0.5)")
+    gen.add_argument("--verify-input", help="Path to an existing dataset to verify (skip generation)")
     gen.add_argument("--output", "-o", required=True, help="Output directory")
 
-    # -- validate -----------------------------------------------------------
-    sub.add_parser("validate", help="Validate a feature model").add_argument(
+    # -- check --------------------------------------------------------------
+    sub.add_parser("check", help="Check a feature model").add_argument(
         "--fm", required=True, help="Path to fm.xml"
     )
 
@@ -75,14 +86,14 @@ def main(argv: Optional[list] = None) -> None:
     from synthline.errors import SynthlineError
 
     try:
-        if args.command == "validate":
-            _cmd_validate(args)
-        elif args.command == "build-prompts":
-            _cmd_build_prompts(args)
-        elif args.command == "optimize":
-            _cmd_optimize(args)
-        elif args.command == "generate":
-            _cmd_generate(args)
+        if args.command == "check":
+            _cmd_check(args)
+        elif args.command == "instantiate-prompts":
+            _cmd_instantiate_prompts(args)
+        elif args.command == "optimize-prompts":
+            _cmd_optimize_prompts(args)
+        elif args.command == "generate-texts":
+            _cmd_generate_texts(args)
     except SynthlineError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         sys.exit(1)
@@ -94,66 +105,72 @@ def main(argv: Optional[list] = None) -> None:
 
 def _add_common_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--fm", help="Path to fm.xml")
-    parser.add_argument("--glossary", help="Path to glossary.yaml")
-    parser.add_argument("--label", help="Classification label")
-    parser.add_argument("--label-def", default="", help="Classification label definition")
-    parser.add_argument("--features", help="Path to features YAML")
-    parser.add_argument("--samples-per-prompt", type=int, default=50)
-    parser.add_argument("--config", help="Path to a YAML config file bundling all params")
-    parser.add_argument("--debug", action="store_true")
+    parser.add_argument("--glossary", help="Path to the contextual glossary (YAML)")
+    parser.add_argument("--label", help="Label y")
+    parser.add_argument("--label-definition", help="Label definition (default: empty)")
+    parser.add_argument(
+        "--coverage-selection",
+        help="Path to a coverage selection YAML (values to cover for each FM feature)",
+    )
+    parser.add_argument("--samples-per-prompt", type=int, help="Samples per prompt n (default: 50)")
+    parser.add_argument(
+        "--parameters",
+        help="Path to a YAML file bundling the run parameters; options given on the command line override it",
+    )
+    parser.add_argument("--debug", action="store_true", default=None)
 
 
 # ---------------------------------------------------------------------------
 # Commands
 # ---------------------------------------------------------------------------
 
-def _cmd_validate(args: argparse.Namespace) -> None:
+def _cmd_check(args: argparse.Namespace) -> None:
     from synthline.core.fm_parser import FM
 
     try:
         fm = FM(args.fm)
         index = fm.to_dict()["index"]
-        print(f"Valid feature model: {fm.artefact_type}")
+        print(f"Feature model checked: target data type {fm.data_type}")
         print(f"  Nodes: {len(index)}")
-        print(f"  Constraints: {len(fm.constraints)}")
+        print(f"  Cross-tree constraints: {len(fm.constraints)}")
     except Exception as exc:
-        print(f"Invalid feature model: {exc}", file=sys.stderr)
+        print(f"Feature model check failed: {exc}", file=sys.stderr)
         sys.exit(1)
 
 
-def _cmd_build_prompts(args: argparse.Namespace) -> None:
-    cfg = _resolve_config(args)
-    sl = _create_client(cfg)
-    prompts = sl.build_prompts(
-        label=cfg["label"],
-        label_definition=cfg.get("label_definition", ""),
-        samples_per_prompt=cfg.get("samples_per_prompt", 50),
-        features=cfg["features"],
+def _cmd_instantiate_prompts(args: argparse.Namespace) -> None:
+    parameters = _resolve_parameters(args)
+    sl = _create_client(parameters)
+    prompts = sl.instantiate_prompts(
+        label=parameters["label"],
+        label_definition=parameters.get("label_definition", ""),
+        samples_per_prompt=parameters.get("samples_per_prompt", 50),
+        coverage_selection=parameters["coverage_selection"],
     )
 
-    print(f"Built {len(prompts)} atomic prompt(s):")
+    print(f"Instantiated {len(prompts)} initial prompt(s), one per request:")
     for i, entry in enumerate(prompts):
-        print(f"\n--- Prompt {i + 1} ---")
+        print(f"\n--- Request {i + 1} ---")
         print(entry.prompt[:200] + ("..." if len(entry.prompt) > 200 else ""))
 
-    output = cfg.get("output")
+    output = parameters.get("output")
     if output:
         path = str(Path(output) / "prompts.json")
         prompts.save(path)
         print(f"\nSaved to {path}")
 
 
-def _cmd_optimize(args: argparse.Namespace) -> None:
-    cfg = _resolve_config(args)
-    sl = _create_client(cfg)
+def _cmd_optimize_prompts(args: argparse.Namespace) -> None:
+    parameters = _resolve_parameters(args)
+    sl = _create_client(parameters)
 
-    prompts = sl.build_prompts(
-        label=cfg["label"],
-        label_definition=cfg.get("label_definition", ""),
-        samples_per_prompt=cfg.get("samples_per_prompt", 50),
-        features=cfg["features"],
+    prompts = sl.instantiate_prompts(
+        label=parameters["label"],
+        label_definition=parameters.get("label_definition", ""),
+        samples_per_prompt=parameters.get("samples_per_prompt", 50),
+        coverage_selection=parameters["coverage_selection"],
     )
-    print(f"Built {len(prompts)} atomic prompt(s). Optimizing...")
+    print(f"Instantiated {len(prompts)} initial prompt(s). Optimizing with PACE...")
 
     last_pct = [-1]
 
@@ -165,28 +182,28 @@ def _cmd_optimize(args: argparse.Namespace) -> None:
         print(_progress_bar(progress, message), end="", flush=True)
 
     optimized = asyncio.run(
-        sl.optimize(
+        sl.optimize_prompts(
             prompts,
-            alpha=cfg.get("alpha", 0.5),
-            iterations=cfg.get("iterations", 1),
-            actors=cfg.get("actors", 4),
-            candidates=cfg.get("candidates", 2),
+            alpha=parameters.get("alpha", 0.5),
+            iterations=parameters.get("iterations", 1),
+            actor_critic_calls=parameters.get("actor_critic_calls", 4),
+            candidates=parameters.get("candidates", 2),
             on_progress=_on_progress,
         )
     )
     print()
 
-    out = Path(cfg["output"])
+    out = Path(parameters["output"])
     out.mkdir(parents=True, exist_ok=True)
     optimized.save(str(out / "prompts.json"))
     print(f"Saved {len(optimized)} optimized prompt(s) to {out / 'prompts.json'}")
     for i, entry in enumerate(optimized):
         score_str = f" (score: {entry.score:.4f})" if entry.score is not None else ""
-        print(f"  Prompt {i + 1}{score_str}")
+        print(f"  Request {i + 1}{score_str}")
 
 
-def _cmd_generate(args: argparse.Namespace) -> None:
-    cfg = _resolve_config(args)
+def _cmd_generate_texts(args: argparse.Namespace) -> None:
+    parameters = _resolve_parameters(args)
 
     last_pct = [-1]
 
@@ -198,119 +215,119 @@ def _cmd_generate(args: argparse.Namespace) -> None:
         print(_progress_bar(progress, message), end="", flush=True)
 
     # -- verify-input: shared-base workflow (skip generation) ---------------
-    if cfg.get("verify_input"):
+    if parameters.get("verify_input"):
         from synthline.types import Dataset
 
-        dataset = Dataset.load(cfg["verify_input"])
-        print(f"Loaded {len(dataset)} samples from {cfg['verify_input']}")
+        dataset = Dataset.load(parameters["verify_input"])
+        print(f"Loaded {len(dataset)} texts from {parameters['verify_input']}")
 
-        sl = _create_client(cfg)
+        sl = _create_client(parameters)
         output = asyncio.run(
-            sl.verify(
+            sl.verify_alignment(
                 dataset,
-                threshold=cfg.get("verify_threshold", 0.5),
-                samples_per_prompt=cfg.get("samples_per_prompt", 50),
+                threshold=parameters.get("verify_threshold", 0.5),
+                samples_per_prompt=parameters.get("samples_per_prompt", 50),
                 on_progress=_on_progress,
             )
         )
         print()
 
-        out = Path(cfg["output"])
+        out = Path(parameters["output"])
         output.save(str(out))
-        print(f"Verified {len(output)} samples → {out}/")
+        print(f"Retained {len(output)} texts after alignment verification → {out}/")
         return
 
     # -- standard generation path ------------------------------------------
-    if not cfg.get("samples"):
-        print("Error: --samples is required for generation", file=sys.stderr)
+    if not parameters.get("target_texts"):
+        print("Error: --target-texts is required to generate texts", file=sys.stderr)
         sys.exit(1)
 
-    if cfg.get("prompts"):
+    if parameters.get("prompts"):
         from synthline.types import PromptSet
 
-        prompts = PromptSet.load(cfg["prompts"])
-        print(f"Loaded {len(prompts)} prompt(s) from {cfg['prompts']}")
+        prompts = PromptSet.load(parameters["prompts"])
+        print(f"Loaded {len(prompts)} prompt(s) from {parameters['prompts']}")
     else:
-        sl = _create_client(cfg)
-        prompts = sl.build_prompts(
-            label=cfg["label"],
-            label_definition=cfg.get("label_definition", ""),
-            samples_per_prompt=cfg.get("samples_per_prompt", 50),
-            features=cfg["features"],
+        sl = _create_client(parameters)
+        prompts = sl.instantiate_prompts(
+            label=parameters["label"],
+            label_definition=parameters.get("label_definition", ""),
+            samples_per_prompt=parameters.get("samples_per_prompt", 50),
+            coverage_selection=parameters["coverage_selection"],
         )
-        print(f"Built {len(prompts)} atomic prompt(s)")
+        print(f"Instantiated {len(prompts)} initial prompt(s)")
 
-    sl = _create_client(cfg)
+    sl = _create_client(parameters)
 
     output = asyncio.run(
-        sl.generate(
+        sl.generate_texts(
             prompts,
-            samples=cfg["samples"],
-            verify=cfg.get("verify", False),
-            verify_threshold=cfg.get("verify_threshold", 0.5),
+            target_texts=parameters["target_texts"],
+            verify=parameters.get("verify", False),
+            verify_threshold=parameters.get("verify_threshold", 0.5),
             on_progress=_on_progress,
         )
     )
     print()
 
-    out = Path(cfg["output"])
+    out = Path(parameters["output"])
     output.save(str(out))
-    print(f"Generated {len(output)} samples → {out}/")
+    print(f"Retained {len(output)} texts → {out}/")
 
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
 
-def _resolve_config(args: argparse.Namespace) -> Dict[str, Any]:
-    """Merge CLI args with an optional --config YAML file."""
-    cfg: Dict[str, Any] = {}
+def _resolve_parameters(args: argparse.Namespace) -> Dict[str, Any]:
+    """Merge CLI args with an optional --parameters YAML file.
 
-    if getattr(args, "config", None):
-        data = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
+    Precedence: an option given on the command line, then the value in the file,
+    then the default that each command applies when the key is missing.
+    """
+    parameters: Dict[str, Any] = {}
+
+    if getattr(args, "parameters", None):
+        data = yaml.safe_load(Path(args.parameters).read_text(encoding="utf-8"))
         if isinstance(data, dict):
-            cfg.update(data)
+            parameters.update(data)
 
     # CLI args override YAML
     for key in (
-        "fm", "glossary", "label", "label_def", "features",
+        "fm", "glossary", "label", "label_definition", "coverage_selection",
         "samples_per_prompt", "llm", "temperature", "top_p",
-        "samples", "verify", "verify_threshold", "verify_input", "output",
-        "alpha", "iterations", "actors", "candidates",
+        "target_texts", "verify", "verify_threshold", "verify_input", "output",
+        "alpha", "iterations", "actor_critic_calls", "candidates",
         "prompts", "debug",
     ):
         val = getattr(args, key.replace("-", "_"), None)
         if val is not None:
-            cfg[key] = val
+            parameters[key] = val
 
-    # Rename label_def → label_definition
-    if "label_def" in cfg:
-        cfg.setdefault("label_definition", cfg.pop("label_def"))
+    # Load the coverage selection YAML if it's a file path
+    if isinstance(parameters.get("coverage_selection"), str):
+        selection_path = Path(parameters["coverage_selection"])
+        if selection_path.exists():
+            data = yaml.safe_load(selection_path.read_text(encoding="utf-8"))
+            parameters["coverage_selection"] = data if isinstance(data, dict) else {}
 
-    # Load features YAML if it's a file path
-    if isinstance(cfg.get("features"), str):
-        features_path = Path(cfg["features"])
-        if features_path.exists():
-            data = yaml.safe_load(features_path.read_text(encoding="utf-8"))
-            cfg["features"] = data if isinstance(data, dict) else {}
-
-    return cfg
+    return parameters
 
 
-def _create_client(cfg: Dict[str, Any]) -> "Synthline":
+def _create_client(parameters: Dict[str, Any]) -> "Synthline":
     from synthline.client import Synthline
 
-    if not cfg.get("fm"):
+    if not parameters.get("fm"):
         print("Error: --fm is required", file=sys.stderr)
         sys.exit(1)
 
     return Synthline(
-        fm=cfg["fm"],
-        llm=cfg.get("llm", ""),
-        glossary=cfg.get("glossary"),
-        temperature=float(cfg.get("temperature", 1.0)),
-        top_p=float(cfg.get("top_p", 1.0)),
-        debug=cfg.get("debug", False),
+        fm=parameters["fm"],
+        llm=parameters.get("llm", ""),
+        glossary=parameters.get("glossary"),
+        temperature=float(parameters.get("temperature", 1.0)),
+        top_p=float(parameters.get("top_p", 1.0)),
+        debug=parameters.get("debug", False),
     )
 
 

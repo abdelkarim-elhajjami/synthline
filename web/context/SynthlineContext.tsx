@@ -1,11 +1,11 @@
 "use client"
 
 import { createContext, useContext, ReactNode, useState, useCallback, useMemo } from 'react';
-import { useSynthlineForm } from '@/hooks/useSynthlineForm';
+import { useRunParameters } from '@/hooks/useRunParameters';
 import { useSynthlineWebSocket } from '@/hooks/useSynthlineWebSocket';
 import { useModelFetcher, GroupedModels } from '@/hooks/useModelFetcher';
-import { FormData, GenerationOutput, AtomicPrompt, FMDocument, FMNode } from '@/app/types';
-import { UiError } from '@/hooks/synthline-websocket/types';
+import { RunParameters, GenerationResult, RequestPrompt, FMDocument, FMNode } from '@/app/types';
+import { OperationError } from '@/hooks/synthline-websocket/types';
 import { useFM } from '@/hooks/useFM';
 
 export interface ApiKeys {
@@ -15,10 +15,9 @@ export interface ApiKeys {
 }
 
 interface SynthlineContextType {
-    formData: FormData;
-    handleInputChange: <K extends keyof FormData>(field: K, value: FormData[K]) => void;
-    hasValidValue: (field: keyof FormData) => boolean;
-    validateForm: () => string;
+    parameters: RunParameters;
+    setParameter: <K extends keyof RunParameters>(field: K, value: RunParameters[K]) => void;
+    checkParameters: () => string;
 
     fm: FMDocument | null;
     root: FMNode | null;
@@ -31,16 +30,17 @@ interface SynthlineContextType {
     wsReady: boolean;
     progress: number;
     status: string;
-    uiError: UiError | null;
+    operationError: OperationError | null;
     isGenerating: boolean;
-    output: GenerationOutput | null;
+    result: GenerationResult | null;
 
-    isOptimizingPrompt: boolean;
-    isPromptOptimized: boolean;
+    isOptimizingPrompts: boolean;
+    arePromptsOptimized: boolean;
     optimizationSuccess: string | null;
     currentPrompt: string;
-    atomicPrompts: AtomicPrompt[];
-    optimizedAtomicPrompts: AtomicPrompt[];
+    initialPrompts: RequestPrompt[];
+    optimizedPrompts: RequestPrompt[];
+    revisedPrompts: Record<number, string>;
     currentPromptIndex: number;
     setCurrentPromptIndex: (index: number) => void;
 
@@ -51,44 +51,45 @@ interface SynthlineContextType {
     loadingModels: boolean;
     refreshModels: () => Promise<void>;
 
-    handleOptimizePrompt: () => Promise<void>;
+    handleOptimizePrompts: () => Promise<void>;
     handleGenerate: () => Promise<void>;
 }
 
 const SynthlineContext = createContext<SynthlineContextType | undefined>(undefined);
 
 export function SynthlineProvider({ children }: { children: ReactNode }) {
-    const { formData, handleInputChange } = useSynthlineForm();
+    const { parameters, setParameter } = useRunParameters();
     const { fm, root, index, loadingFM, getNode, uploadFM, uploadGlossary: uploadGlossaryFile } = useFM();
     const [apiKeys, setApiKeys] = useState<ApiKeys>({});
     const [fmVersion, setFmVersion] = useState(0);
 
     const hasNodeSelection = useCallback((node: FMNode): boolean => {
-        const cfg = formData.fm_configuration;
-        const options = cfg.selected_options[node.id] || [];
-        const values = cfg.string_values[node.id] || [];
-        const selectedFeature = cfg.selected_features.includes(node.id);
+        const selection = parameters.coverage_selection;
+        const values = selection.selected_values[node.id] || [];
+        const freeEntryValues = selection.free_entry_values[node.id] || [];
+        const selectedFeature = selection.selected_features.includes(node.id);
 
-        if (options.length > 0 || values.length > 0 || selectedFeature) {
+        if (values.length > 0 || freeEntryValues.length > 0 || selectedFeature) {
             return true;
         }
 
         const prefix = `${node.id}.`;
-        const hasSelectedDescendant = Object.entries(cfg.selected_options).some(([key, vals]) => key.startsWith(prefix) && vals.length > 0);
-        const hasStringDescendant = Object.entries(cfg.string_values).some(([key, vals]) => key.startsWith(prefix) && vals.length > 0);
-        const hasFeatureDescendant = cfg.selected_features.some(key => key.startsWith(prefix));
+        const hasSelectedDescendant = Object.entries(selection.selected_values).some(([key, vals]) => key.startsWith(prefix) && vals.length > 0);
+        const hasFreeEntryDescendant = Object.entries(selection.free_entry_values).some(([key, vals]) => key.startsWith(prefix) && vals.length > 0);
+        const hasFeatureDescendant = selection.selected_features.some(key => key.startsWith(prefix));
 
-        return hasSelectedDescendant || hasStringDescendant || hasFeatureDescendant;
-    }, [formData.fm_configuration]);
+        return hasSelectedDescendant || hasFreeEntryDescendant || hasFeatureDescendant;
+    }, [parameters.coverage_selection]);
 
-    const validateFMConfiguration = useCallback((): string => {
+    /** Check that every mandatory group or free-entry feature has at least one value to cover. */
+    const checkCoverageSelection = useCallback((): string => {
         if (!root) return '';
 
-        const cfg = formData.fm_configuration;
+        const selection = parameters.coverage_selection;
 
         const walk = (node: FMNode): string | null => {
             if (node.node_type === 'alt' || node.node_type === 'or') {
-                const selected = cfg.selected_options[node.id] || [];
+                const selected = selection.selected_values[node.id] || [];
                 if (node.mandatory && selected.length === 0) {
                     return `${node.name} is required.`;
                 }
@@ -102,9 +103,9 @@ export function SynthlineProvider({ children }: { children: ReactNode }) {
                 return null;
             }
 
-            const isStringNode = node.attributes.some(attr => attr.type.toLowerCase() === 'string');
-            if (isStringNode) {
-                const values = cfg.string_values[node.id] || [];
+            const isFreeEntryNode = node.attributes.some(attr => attr.type.toLowerCase() === 'string');
+            if (isFreeEntryNode) {
+                const values = selection.free_entry_values[node.id] || [];
                 if (node.mandatory && values.length === 0) {
                     return `${node.name} is required.`;
                 }
@@ -122,19 +123,9 @@ export function SynthlineProvider({ children }: { children: ReactNode }) {
         };
 
         return walk(root) || '';
-    }, [formData.fm_configuration, getNode, hasNodeSelection, root]);
+    }, [parameters.coverage_selection, getNode, hasNodeSelection, root]);
 
-    const hasValidValue = useCallback((field: keyof FormData): boolean => {
-        const value = formData[field];
-        if (field === 'fm_configuration') {
-            return validateFMConfiguration() === '';
-        }
-        if (Array.isArray(value)) return value.length > 0;
-        if (typeof value === 'string') return value.trim() !== '';
-        return value !== undefined && value !== null;
-    }, [formData, validateFMConfiguration]);
-
-    const validateForm = validateFMConfiguration;
+    const checkParameters = checkCoverageSelection;
 
     const { availableModels, loadingModels, refreshModels } = useModelFetcher(apiKeys);
 
@@ -144,24 +135,24 @@ export function SynthlineProvider({ children }: { children: ReactNode }) {
     }, {} as Record<string, string>), [apiKeys]);
 
     const wsState = useSynthlineWebSocket({
-        formData,
-        validateForm,
+        parameters,
+        checkParameters,
         apiKeys: cleanApiKeys,
         fmVersion,
     });
 
     const uploadFeatureModel = useCallback(async (file: File) => {
         await uploadFM(file);
-        // Reset FM configuration to avoid stale node IDs from the previous model.
-        handleInputChange('fm_configuration', {
-            selected_options: {},
-            string_values: {},
+        // Reset the coverage selection to avoid stale node IDs from the previous model.
+        setParameter('coverage_selection', {
+            selected_values: {},
+            free_entry_values: {},
             selected_features: [],
             or_group_mode: {},
         });
         wsState.resetRuntimeState();
         setFmVersion(v => v + 1);
-    }, [handleInputChange, uploadFM, wsState]);
+    }, [setParameter, uploadFM, wsState]);
 
     const uploadGlossary = useCallback(async (file: File) => {
         const result = await uploadGlossaryFile(file);
@@ -170,10 +161,9 @@ export function SynthlineProvider({ children }: { children: ReactNode }) {
     }, [uploadGlossaryFile]);
 
     const value = {
-        formData,
-        handleInputChange,
-        hasValidValue,
-        validateForm,
+        parameters,
+        setParameter,
+        checkParameters,
         fm,
         root,
         index,

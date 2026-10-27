@@ -1,4 +1,4 @@
-"""Tests for the shared-base verification workflow (verify + Dataset persistence)."""
+"""Tests for the shared-base workflow (verify_alignment + Dataset persistence)."""
 
 import asyncio
 import json
@@ -17,40 +17,40 @@ from synthline.types import Dataset, GenerationResult
 # ======================================================================
 
 
-def _make_config(config_id: str) -> dict:
+def _make_request(request_id: str) -> dict:
     return {
         "llm": "test-model",
         "temperature": 0.7,
         "top_p": 1.0,
-        "__fm_constraints__": [{"label": f"Feat_{config_id}", "value": config_id}],
+        "__configuration__": [{"feature": f"Feat_{request_id}", "value": request_id}],
         "classification_label": "Test",
         "classification_label_def": "A test label",
-        "prompt": f"Generate data for config {config_id}",
-        # Top-level feature keys (as real configs have — format_sample uses these)
-        f"Feat_{config_id}": config_id,
+        "prompt": f"Generate data for request {request_id}",
+        # Top-level feature keys (as real requests have — format_row uses these)
+        f"Feat_{request_id}": request_id,
     }
 
 
-def _make_raw_sample(text: str, config: dict) -> dict:
-    return {"text": text, "config": config}
+def _make_generated_text(text: str, request: dict) -> dict:
+    return {"text": text, "request": request}
 
 
-def _scored(sample, score):
-    return (sample, score)
+def _scored(item, score):
+    return (item, score)
 
 
-def _make_dataset_with_metadata(samples_data, config_id="A"):
-    """Build a Dataset with formatted samples and prompts metadata."""
-    config = _make_config(config_id)
+def _make_dataset_with_metadata(generated, request_id="A"):
+    """Build a Dataset with formatted rows and prompts metadata."""
+    request = _make_request(request_id)
     formatted = [
-        Dataset.format_sample(s["text"], s["config"])
-        for s in samples_data
+        Dataset.format_row(s["text"], s["request"])
+        for s in generated
     ]
-    features = {k: v for k, v in formatted[0].items() if k not in ("Text", "Label")} if formatted else {}
+    configuration = {k: v for k, v in formatted[0].items() if k not in ("Text", "Label")} if formatted else {}
     prompts_meta = [{
-        "prompt": config["prompt"],
-        "features": features,
-        "samples_produced": len(formatted),
+        "prompt": request["prompt"],
+        "configuration": configuration,
+        "texts_retained": len(formatted),
         "optimized": False,
     }]
     metadata = {
@@ -58,15 +58,15 @@ def _make_dataset_with_metadata(samples_data, config_id="A"):
         "samples_per_prompt": 20,
         "prompts": prompts_meta,
     }
-    return Dataset(samples=formatted, metadata=metadata)
+    return Dataset(texts=formatted, metadata=metadata)
 
 
 class _FakeClient:
-    """Minimal stand-in for Synthline to call verify directly."""
+    """Minimal stand-in for Synthline to call verify_alignment directly."""
 
     def __init__(self, verifier, generator, api_keys=None):
         self._runtime = MagicMock()
-        self._runtime.align_verifier = verifier
+        self._runtime.alignment_verifier = verifier
         self._runtime.generator = generator
         self._llm = "test-model"
         self._temperature = 0.7
@@ -74,7 +74,7 @@ class _FakeClient:
         self._api_keys = api_keys or {}
 
     async def run_verify(self, dataset, threshold=0.5, samples_per_prompt=20):
-        return await Synthline.verify(self, dataset, threshold=threshold, samples_per_prompt=samples_per_prompt)
+        return await Synthline.verify_alignment(self, dataset, threshold=threshold, samples_per_prompt=samples_per_prompt)
 
 
 # ======================================================================
@@ -86,7 +86,7 @@ class TestDatasetPersistence:
     def test_save_writes_csv_and_metadata(self):
         """Dataset.save() writes data.csv and metadata.json (no raw_samples.json)."""
         ds = Dataset(
-            samples=[{"Text": "hello", "Label": "Test"}],
+            texts=[{"Text": "hello", "Label": "Test"}],
             metadata={"run_id": "test-123"},
         )
 
@@ -97,9 +97,9 @@ class TestDatasetPersistence:
             assert not os.path.exists(os.path.join(tmpdir, "raw_samples.json"))
 
     def test_load_round_trips(self):
-        """Dataset.load() restores samples and metadata."""
+        """Dataset.load() restores texts and metadata."""
         original = Dataset(
-            samples=[{"Text": "sample text", "Label": "Test"}],
+            texts=[{"Text": "a text", "Label": "Test"}],
             metadata={"run_id": "rt-789", "samples_per_prompt": 20},
         )
 
@@ -107,72 +107,72 @@ class TestDatasetPersistence:
             original.save(tmpdir)
             loaded = Dataset.load(tmpdir)
 
-            assert len(loaded.samples) == 1
-            assert loaded.samples[0]["Text"] == "sample text"
+            assert len(loaded.texts) == 1
+            assert loaded.texts[0]["Text"] == "a text"
             assert loaded.metadata["run_id"] == "rt-789"
             assert loaded.metadata["samples_per_prompt"] == 20
 
 
 # ======================================================================
-# unformat_sample tests
+# parse_row tests
 # ======================================================================
 
 
-class TestUnformatSample:
+class TestParseRow:
     def test_round_trip(self):
-        """format_sample → unformat_sample preserves text, label, and features."""
-        config = _make_config("A")
-        formatted = Dataset.format_sample("hello world", config)
-        raw = Dataset.unformat_sample(formatted, prompt_text="Generate data for config A")
+        """format_row → parse_row preserves text, label, and configuration values."""
+        request = _make_request("A")
+        formatted = Dataset.format_row("hello world", request)
+        raw = Dataset.parse_row(formatted, prompt="Generate data for request A")
 
         assert raw["text"] == "hello world"
-        assert raw["config"]["classification_label"] == "Test"
-        assert raw["config"]["prompt"] == "Generate data for config A"
-        constraints = raw["config"]["__fm_constraints__"]
-        labels = {c["label"] for c in constraints}
-        assert "Feat_A" in labels
+        assert raw["request"]["classification_label"] == "Test"
+        assert raw["request"]["prompt"] == "Generate data for request A"
+        configuration = raw["request"]["__configuration__"]
+        features = {c["feature"] for c in configuration}
+        assert "Feat_A" in features
 
     def test_without_prompt(self):
-        """unformat_sample works without prompt text."""
+        """parse_row works without prompt text."""
         formatted = {"Text": "hi", "Label": "X", "Domain": "D1"}
-        raw = Dataset.unformat_sample(formatted)
+        raw = Dataset.parse_row(formatted)
 
         assert raw["text"] == "hi"
-        assert raw["config"]["classification_label"] == "X"
-        assert "prompt" not in raw["config"]
-        assert raw["config"]["Domain"] == "D1"
+        assert raw["request"]["classification_label"] == "X"
+        assert "prompt" not in raw["request"]
+        assert raw["request"]["Domain"] == "D1"
 
-    def test_features_as_top_level_config_keys(self):
-        """Feature columns are preserved as top-level config keys."""
+    def test_features_as_top_level_request_keys(self):
+        """Feature columns are preserved as top-level request keys."""
         formatted = {"Text": "t", "Label": "L", "Domain": "D", "Context": "C"}
-        raw = Dataset.unformat_sample(formatted)
+        raw = Dataset.parse_row(formatted)
 
-        assert raw["config"]["Domain"] == "D"
-        assert raw["config"]["Context"] == "C"
-        constraints = {c["label"]: c["value"] for c in raw["config"]["__fm_constraints__"]}
-        assert constraints == {"Domain": "D", "Context": "C"}
+        assert raw["request"]["Domain"] == "D"
+        assert raw["request"]["Context"] == "C"
+        configuration = {c["feature"]: c["value"] for c in raw["request"]["__configuration__"]}
+        assert configuration == {"Domain": "D", "Context": "C"}
 
 
 # ======================================================================
-# verify tests
+# verify_alignment tests
 # ======================================================================
 
 
 class TestVerify:
     def test_verify_all_accepted(self):
-        """All samples pass verification → returned as-is."""
+        """All texts pass verification → returned as-is."""
 
         async def run():
-            config = _make_config("A")
+            request = _make_request("A")
             raw = [
-                _make_raw_sample("s1", config),
-                _make_raw_sample("s2", config),
+                _make_generated_text("s1", request),
+                _make_generated_text("s2", request),
             ]
             ds = _make_dataset_with_metadata(raw, "A")
 
             reconstructed = [
-                Dataset.unformat_sample(s, config["prompt"])
-                for s in ds.samples
+                Dataset.parse_row(s, request["prompt"])
+                for s in ds.texts
             ]
 
             verifier = MagicMock()
@@ -185,28 +185,28 @@ class TestVerify:
 
             dataset = await client.run_verify(ds, threshold=0.6)
 
-            assert len(dataset.samples) == 2
+            assert len(dataset.texts) == 2
             assert dataset.metadata["verify"] is True
             assert dataset.metadata["source_run_id"] == "test-run"
-            assert dataset.metadata["alignment_verification"]["termination_reason"] == "count_reached"
-            generator.generate_for_configs.assert_not_called()
+            assert dataset.metadata["alignment_verification"]["termination_reason"] == "target_reached"
+            generator.generate_for_requests.assert_not_called()
 
         asyncio.run(run())
 
     def test_verify_with_regeneration(self):
-        """Some samples rejected → regenerated from same config."""
+        """Some texts rejected → regenerated from the same request."""
 
         async def run():
-            config = _make_config("A")
+            request = _make_request("A")
             raw = [
-                _make_raw_sample("good", config),
-                _make_raw_sample("bad", config),
+                _make_generated_text("good", request),
+                _make_generated_text("bad", request),
             ]
             ds = _make_dataset_with_metadata(raw, "A")
 
-            recon_good = Dataset.unformat_sample(ds.samples[0], config["prompt"])
-            recon_bad = Dataset.unformat_sample(ds.samples[1], config["prompt"])
-            regen = _make_raw_sample("regen", config)
+            recon_good = Dataset.parse_row(ds.texts[0], request["prompt"])
+            recon_bad = Dataset.parse_row(ds.texts[1], request["prompt"])
+            regen = _make_generated_text("regen", request)
 
             verifier = MagicMock()
             verifier.verify.side_effect = [
@@ -215,16 +215,16 @@ class TestVerify:
             ]
 
             generator = AsyncMock()
-            generator.generate_for_configs.return_value = GenerationResult(
-                samples=[regen]
+            generator.generate_for_requests.return_value = GenerationResult(
+                texts=[regen]
             )
 
             client = _FakeClient(verifier, generator)
             dataset = await client.run_verify(ds, threshold=0.6)
 
-            assert len(dataset.samples) == 2
-            generator.generate_for_configs.assert_called_once()
-            call_kwargs = generator.generate_for_configs.call_args.kwargs
+            assert len(dataset.texts) == 2
+            generator.generate_for_requests.assert_called_once()
+            call_kwargs = generator.generate_for_requests.call_args.kwargs
             assert call_kwargs["samples_per_prompt"] == 20
 
         asyncio.run(run())
@@ -233,13 +233,13 @@ class TestVerify:
         """Original metadata fields are preserved in the output."""
 
         async def run():
-            config = _make_config("A")
-            raw = [_make_raw_sample("s1", config)]
+            request = _make_request("A")
+            raw = [_make_generated_text("s1", request)]
             ds = _make_dataset_with_metadata(raw, "A")
             ds.metadata["llm"] = "test-model"
             ds.metadata["optimized"] = False
 
-            reconstructed = Dataset.unformat_sample(ds.samples[0], config["prompt"])
+            reconstructed = Dataset.parse_row(ds.texts[0], request["prompt"])
 
             verifier = MagicMock()
             verifier.verify.return_value = ([_scored(reconstructed, 0.9)], [])
@@ -257,13 +257,13 @@ class TestVerify:
         asyncio.run(run())
 
     def test_verify_full_round_trip(self):
-        """Generate → save → load → verify → save → load: end-to-end."""
+        """Generate → save → load → verify_alignment → save → load: end-to-end."""
 
         async def run():
-            config = _make_config("A")
+            request = _make_request("A")
             raw = [
-                _make_raw_sample("good", config),
-                _make_raw_sample("bad", config),
+                _make_generated_text("good", request),
+                _make_generated_text("bad", request),
             ]
 
             c1 = _make_dataset_with_metadata(raw, "A")
@@ -274,11 +274,11 @@ class TestVerify:
                 c1.save(c1_path)
 
                 loaded_c1 = Dataset.load(c1_path)
-                assert len(loaded_c1.samples) == 2
+                assert len(loaded_c1.texts) == 2
 
-                recon_good = Dataset.unformat_sample(loaded_c1.samples[0], config["prompt"])
-                recon_bad = Dataset.unformat_sample(loaded_c1.samples[1], config["prompt"])
-                regen = _make_raw_sample("regen", config)
+                recon_good = Dataset.parse_row(loaded_c1.texts[0], request["prompt"])
+                recon_bad = Dataset.parse_row(loaded_c1.texts[1], request["prompt"])
+                regen = _make_generated_text("regen", request)
 
                 verifier = MagicMock()
                 verifier.verify.side_effect = [
@@ -286,8 +286,8 @@ class TestVerify:
                     ([_scored(regen, 0.9)], []),
                 ]
                 generator = AsyncMock()
-                generator.generate_for_configs.return_value = GenerationResult(
-                    samples=[regen]
+                generator.generate_for_requests.return_value = GenerationResult(
+                    texts=[regen]
                 )
                 client = _FakeClient(verifier, generator)
 
@@ -297,18 +297,18 @@ class TestVerify:
                 c3.save(c3_path)
 
                 loaded_c3 = Dataset.load(c3_path)
-                assert len(loaded_c3.samples) == 2
+                assert len(loaded_c3.texts) == 2
                 assert loaded_c3.metadata["source_run_id"] == "c1-run"
                 assert not os.path.exists(os.path.join(c3_path, "raw_samples.json"))
 
         asyncio.run(run())
 
     def test_verify_empty_dataset(self):
-        """verify() handles empty datasets gracefully."""
+        """verify_alignment() handles empty datasets gracefully."""
 
         async def run():
             ds = Dataset(
-                samples=[],
+                texts=[],
                 metadata={"samples_per_prompt": 1, "prompts": []},
             )
 
@@ -318,18 +318,18 @@ class TestVerify:
             client = _FakeClient(verifier, generator)
 
             dataset = await client.run_verify(ds, threshold=0.6)
-            assert len(dataset.samples) == 0
+            assert len(dataset.texts) == 0
 
         asyncio.run(run())
 
     def test_verify_after_csv_round_trip(self):
-        """save → load → verify works correctly despite CSV string coercion."""
+        """save → load → verify_alignment works correctly despite CSV string coercion."""
 
         async def run():
-            config = _make_config("A")
+            request = _make_request("A")
             raw = [
-                _make_raw_sample("s1", config),
-                _make_raw_sample("s2", config),
+                _make_generated_text("s1", request),
+                _make_generated_text("s2", request),
             ]
             ds = _make_dataset_with_metadata(raw, "A")
 
@@ -338,11 +338,11 @@ class TestVerify:
                 loaded = Dataset.load(tmpdir)
 
                 # After CSV round-trip, all values are strings
-                assert all(isinstance(v, str) for v in loaded.samples[0].values())
+                assert all(isinstance(v, str) for v in loaded.texts[0].values())
 
                 reconstructed = [
-                    Dataset.unformat_sample(s, config["prompt"])
-                    for s in loaded.samples
+                    Dataset.parse_row(s, request["prompt"])
+                    for s in loaded.texts
                 ]
 
                 verifier = MagicMock()
@@ -355,9 +355,9 @@ class TestVerify:
 
                 dataset = await client.run_verify(loaded, threshold=0.6)
 
-                assert len(dataset.samples) == 2
+                assert len(dataset.texts) == 2
                 assert dataset.metadata["verify"] is True
                 # Prompt lookup should still work after string coercion
-                assert dataset.metadata["alignment_verification"]["termination_reason"] == "count_reached"
+                assert dataset.metadata["alignment_verification"]["termination_reason"] == "target_reached"
 
         asyncio.run(run())

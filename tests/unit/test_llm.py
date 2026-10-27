@@ -7,8 +7,8 @@ import pytest
 from openai.resources.chat.completions import AsyncCompletions
 
 from synthline.core.llm import LLMClient
-from synthline.core.schemas import samples_schema
-from synthline.errors import ProviderConfigurationError, StructuredOutputCompatibilityError
+from synthline.core.schemas import structured_output_schema
+from synthline.errors import ProviderSetupError, StructuredOutputCompatibilityError
 from synthline.errors import StructuredOutputResponseError
 
 
@@ -35,10 +35,10 @@ def test_providers_use_shared_openai_compatible_response_format(model):
             return_value=_completion('{"samples": ["A"]}')
         )
         llm._get_client = MagicMock(return_value=client)
-        response_format = samples_schema(1)
+        response_format = structured_output_schema(1)
 
         result = await llm.get_completion(
-            prompt="Generate one sample",
+            prompt="Generate one text",
             model=model,
             temperature=0.0,
             top_p=1.0,
@@ -62,14 +62,14 @@ def test_namespaced_ollama_model_name_is_preserved():
 def test_ollama_requires_explicit_configuration():
     llm = LLMClient(logger=MagicMock())
 
-    with pytest.raises(ProviderConfigurationError, match="OLLAMA_BASE_URL"):
+    with pytest.raises(ProviderSetupError, match="OLLAMA_BASE_URL"):
         llm._get_client("ollama/test-model")
 
 
 def test_unknown_provider_prefix_is_rejected_before_openai_fallback():
     llm = LLMClient(logger=MagicMock())
 
-    with pytest.raises(ProviderConfigurationError, match="Unknown model provider prefix"):
+    with pytest.raises(ProviderSetupError, match="Unknown model provider prefix"):
         llm._get_client("unknown-provider/test-model")
 
 
@@ -109,13 +109,13 @@ def test_reasoning_models_are_rejected_before_provider_call(model):
         client.chat.completions.create = AsyncMock()
         llm._get_client = MagicMock(return_value=client)
 
-        with pytest.raises(ProviderConfigurationError, match="does not support the reasoning-style model"):
+        with pytest.raises(ProviderSetupError, match="does not support the reasoning-style model"):
             await llm.get_completion(
-                prompt="Generate one sample",
+                prompt="Generate one text",
                 model=model,
                 temperature=1.0,
                 top_p=1.0,
-                response_format=samples_schema(1),
+                response_format=structured_output_schema(1),
             )
 
         llm._get_client.assert_not_called()
@@ -145,11 +145,11 @@ def test_openrouter_requires_a_provider_that_supports_every_sent_parameter():
         llm._get_client = MagicMock(return_value=client)
 
         await llm.get_completion(
-            prompt="Generate one sample",
+            prompt="Generate one text",
             model="openrouter/google/test-model",
             temperature=0.0,
             top_p=1.0,
-            response_format=samples_schema(1),
+            response_format=structured_output_schema(1),
         )
 
         kwargs = client.chat.completions.create.call_args.kwargs
@@ -192,10 +192,10 @@ def test_anthropic_schema_normalization_preserves_shared_contract():
             return_value=_completion('{"samples": ["A"]}')
         )
         llm._get_client = MagicMock(return_value=client)
-        response_format = samples_schema(1)
+        response_format = structured_output_schema(1)
 
         await llm.get_completion(
-            prompt="Generate one sample",
+            prompt="Generate one text",
             model="openrouter/anthropic/claude-sonnet",
             temperature=0.0,
             top_p=1.0,
@@ -203,12 +203,12 @@ def test_anthropic_schema_normalization_preserves_shared_contract():
         )
 
         sent = client.chat.completions.create.call_args.kwargs["response_format"]
-        sent_samples = sent["json_schema"]["schema"]["properties"]["samples"]
-        original_samples = response_format["json_schema"]["schema"]["properties"]["samples"]
-        assert "minItems" not in sent_samples
-        assert "maxItems" not in sent_samples
-        assert original_samples["minItems"] == 1
-        assert original_samples["maxItems"] == 1
+        sent_texts = sent["json_schema"]["schema"]["properties"]["samples"]
+        original_texts = response_format["json_schema"]["schema"]["properties"]["samples"]
+        assert "minItems" not in sent_texts
+        assert "maxItems" not in sent_texts
+        assert original_texts["minItems"] == 1
+        assert original_texts["maxItems"] == 1
 
     asyncio.run(run())
 
@@ -227,11 +227,11 @@ def test_internal_client_argument_error_is_not_blame_shifted_to_model():
 
         with pytest.raises(TypeError, match="unexpected keyword argument 'format'"):
             await llm.get_completion(
-                prompt="Generate one sample",
+                prompt="Generate one text",
                 model="ollama/test-model",
                 temperature=0.0,
                 top_p=1.0,
-                response_format=samples_schema(1),
+                response_format=structured_output_schema(1),
             )
 
     asyncio.run(run())
@@ -249,11 +249,11 @@ def test_provider_structured_output_rejection_is_user_facing():
 
         with pytest.raises(StructuredOutputCompatibilityError) as exc_info:
             await llm.get_completion(
-                prompt="Generate one sample",
+                prompt="Generate one text",
                 model="openai/unsupported-model",
                 temperature=0.0,
                 top_p=1.0,
-                response_format=samples_schema(1),
+                response_format=structured_output_schema(1),
             )
 
         message = str(exc_info.value)
@@ -297,11 +297,11 @@ def test_empty_or_refused_structured_response_is_user_facing(response):
             match="did not return the structured output Synthline requires",
         ):
             await llm.get_completion(
-                prompt="Generate one sample",
+                prompt="Generate one text",
                 model="openai/test-model",
                 temperature=0.0,
                 top_p=1.0,
-                response_format=samples_schema(1),
+                response_format=structured_output_schema(1),
             )
 
     asyncio.run(run())
@@ -322,7 +322,7 @@ def test_empty_unstructured_response_is_user_facing():
         )
         llm._get_client = MagicMock(return_value=client)
 
-        with pytest.raises(ProviderConfigurationError, match="returned no usable completion"):
+        with pytest.raises(ProviderSetupError, match="returned no usable completion"):
             await llm.get_completion(
                 prompt="Critique this prompt",
                 model="openai/test-model",

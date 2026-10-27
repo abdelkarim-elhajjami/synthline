@@ -17,7 +17,7 @@ import { Key } from "lucide-react";
 import { useSynthline } from '@/context/SynthlineContext';
 
 export function ApiKeySettings() {
-    const { apiKeys, setApiKeys, isGenerating, isOptimizingPrompt } = useSynthline();
+    const { apiKeys, setApiKeys, isGenerating, isOptimizingPrompts } = useSynthline();
     const [isOpen, setIsOpen] = useState(false);
     const [localKeys, setLocalKeys] = useState(apiKeys);
 
@@ -38,27 +38,27 @@ export function ApiKeySettings() {
             <DialogTrigger asChild>
                 <Button
                     variant="outline"
-                    className="elegant-input text-[var(--foreground)] hover:border-[var(--purple)] gap-2"
-                    disabled={isGenerating || isOptimizingPrompt}
-                    title="Configure API Keys"
+                    className="elegant-input text-[var(--ink)] hover:border-[var(--navy)] hover:bg-[var(--pale)] gap-2"
+                    disabled={isGenerating || isOptimizingPrompts}
+                    title="Set API keys"
                 >
                     <Key className="h-4 w-4" />
-                    <span className="hidden sm:inline">API Keys</span>
+                    <span className="hidden sm:inline">API keys</span>
                 </Button>
             </DialogTrigger>
-            <DialogContent className="bg-white border-[var(--card-border)] sm:max-w-[425px]">
+            <DialogContent className="bg-white border-[var(--line)] sm:max-w-[425px]">
                 <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2 text-[var(--foreground)]">
-                        <Key className="h-5 w-5 text-[var(--purple)]" />
-                        API Key Configuration
+                    <DialogTitle className="flex items-center gap-2 text-[var(--ink)]">
+                        <Key className="h-5 w-5 text-[var(--navy)]" />
+                        API keys
                     </DialogTitle>
-                    <DialogDescription className="text-[var(--foreground-muted)]">
+                    <DialogDescription className="text-[var(--ink-muted)]">
                         Provide your own API keys. They are stored only in your browser&apos;s memory for this session.
                     </DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
                     <div className="space-y-2">
-                        <Label htmlFor="openai" className="text-[var(--foreground)]">
+                        <Label htmlFor="openai" className="text-[var(--ink)]">
                             OpenAI API Key
                         </Label>
                         <Input
@@ -72,7 +72,7 @@ export function ApiKeySettings() {
                     </div>
 
                     <div className="space-y-2">
-                        <Label htmlFor="openrouter" className="text-[var(--foreground)]">
+                        <Label htmlFor="openrouter" className="text-[var(--ink)]">
                             OpenRouter API Key
                         </Label>
                         <Input
@@ -87,8 +87,8 @@ export function ApiKeySettings() {
                 </div>
 
                 <DialogFooter>
-                    <Button variant="ghost" onClick={() => setIsOpen(false)} className="text-[var(--foreground-muted)]">Cancel</Button>
-                    <Button type="submit" onClick={handleSave} className="bg-[var(--purple)] hover:bg-[var(--purple-dark)] text-white">Save</Button>
+                    <Button variant="ghost" onClick={() => setIsOpen(false)} className="text-[var(--ink-muted)]">Cancel</Button>
+                    <Button type="submit" onClick={handleSave} className="elegant-button">Save</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>

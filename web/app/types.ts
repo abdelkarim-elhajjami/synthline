@@ -45,41 +45,44 @@ export interface FMConstraint {
 export interface FMDocument {
     source_path: string;
     root: FMNode;
-    artefact_type: string;
+    data_type: string;
     index: Record<string, FMIndexEntry>;
     constraints: FMConstraint[];
 }
 
-export interface FMConfiguration {
-    selected_options: Record<string, string[]>;
-    string_values: Record<string, string[]>;
+/** The values the user chooses to cover, possibly several per group (never a configuration). */
+export interface CoverageSelection {
+    selected_values: Record<string, string[]>;
+    free_entry_values: Record<string, string[]>;
     selected_features: string[];
     or_group_mode: Record<string, OrGroupMode>;
 }
 
-export interface FormData {
+/** The parameters of one generation run, sent as they are to the server. */
+export interface RunParameters {
     classification_label?: string;
     classification_label_def?: string;
 
-    fm_configuration: FMConfiguration;
+    coverage_selection: CoverageSelection;
 
     llm: string;
     temperature: number;
     top_p: number;
     samples_per_prompt: number;
-    prompt_approach: string;
+    optimize_prompts: boolean;
     pace_iterations: number;
-    pace_actors: number;
+    pace_actor_critic_calls: number;
     pace_candidates: number;
     pace_alpha: number;
 
-    align_verify: boolean;
-    align_threshold: number;
+    verify_alignment: boolean;
+    verify_threshold: number;
 
-    total_samples: number;
+    target_texts: number;
 }
 
-export interface Sample {
+/** One row of the synthetic dataset: the text, its label, and its configuration values. */
+export interface TextRow {
     [key: string]: unknown;
 }
 
@@ -90,37 +93,38 @@ export interface ScoreStats {
     max: number | null;
 }
 
-export interface PromptEntry {
+export interface PromptSummary {
     prompt: string;
-    features: Record<string, string | string[]>;
-    samples_produced: number;
+    configuration: Record<string, string | string[]>;
+    texts_retained: number;
     optimized: boolean;
     pace_score?: number;
     pace?: {
         iterations: number;
-        actors: number;
+        actor_critic_calls: number;
         candidates: number;
         alpha: number;
     };
 }
 
-export interface AlignmentVerificationBlock {
-    alignment_threshold: number;
-    max_retries: number;
+export interface AlignmentVerification {
+    threshold: number;
+    retry_budget: number;
     attempts_used: number;
-    requested_samples: number;
-    accepted_samples: number;
-    alignment_deficit: number;
+    texts_requested: number;
+    texts_accepted: number;
+    deficit: number;
     termination_reason: string;
     scores: { accepted: ScoreStats; rejected: ScoreStats };
-    total_generated_across_retries: number;
+    texts_generated: number;
     accepted_per_attempt: number[];
     attempt_trace: Array<{
         attempt: number;
-        pending_in: number;
+        texts_verified: number;
         accepted: number;
         rejected: number;
         accepted_added: number;
+        rejected_requests: number;
         duration_ms: number;
     }>;
 }
@@ -131,27 +135,28 @@ export interface GenerationMetadata {
     llm: string;
     temperature: number;
     top_p: number;
-    samples_requested: number;
-    samples_produced: number;
+    texts_requested: number;
+    texts_retained: number;
+    samples_per_prompt: number;
     verify: boolean;
     verify_threshold: number | null;
     optimized: boolean;
-    prompt_approach: string;
     duration_seconds: number;
-    alignment_verification: false | AlignmentVerificationBlock;
-    prompts: PromptEntry[];
+    alignment_verification: false | AlignmentVerification;
+    prompts: PromptSummary[];
     warnings?: string[];
 }
 
-export interface GenerationOutput {
-    samples: Sample[];
+export interface GenerationResult {
+    texts: TextRow[];
     output_path?: string;
     output_content: string;
     metadata: GenerationMetadata;
 }
 
-export interface AtomicPrompt {
-    config: Record<string, unknown>;
+/** The prompt of one generation request c = (y, v): initial (Promptline) or optimized (PACE). */
+export interface RequestPrompt {
+    request: Record<string, unknown>;
     prompt: string;
     score: number;
 }

@@ -13,7 +13,8 @@ export const RequiredLabel = ({ children, required, className, indicatorClassNam
     return (
         <span className={`flex items-center gap-1 ${className || ''}`}>
             {children}
-            <span className={indicatorClassName || "text-red-500 font-bold"}>*</span>
+            <span className={indicatorClassName || "text-[var(--error)] font-bold"} aria-hidden="true">*</span>
+            <span className="sr-only">(required)</span>
         </span>
     );
 };

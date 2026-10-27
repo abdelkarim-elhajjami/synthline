@@ -1,18 +1,18 @@
 """
-Prompt manager for Synthline.
-Builds parameterized prompts from FM-derived feature constraints.
+Promptline: instantiates the initial prompt of each generation request.
+A request pairs a label with a valid configuration of FM-derived attributes.
 """
 from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from synthline.core.constants import LABEL_FIELDS, OPERATING_FIELDS, extract_fm_constraints
+from synthline.core.constants import LABEL_FIELDS, OPERATING_FIELDS, configuration_values
 from synthline.core.fm_resolver import FMResolver
 from synthline.core.fm_parser import FM
 
 
 class Promptline:
-    """Builds parameterized prompts for data generation."""
+    """Instantiates attributed prompts from generation requests."""
 
     def __init__(
         self,
@@ -24,75 +24,76 @@ class Promptline:
         self._glossary = glossary or {}
         self._glossary_lookup = {str(key).lower(): str(value) for key, value in self._glossary.items()}
 
-    def get_atomic_configurations(self, features: Dict[str, Any]) -> List[Dict[str, Any]]:
-        fm_configuration = features.get("fm_configuration")
-        if not isinstance(fm_configuration, dict):
-            raise ValueError("fm_configuration is required and must be a dict")
+    def build_requests(self, parameters: Dict[str, Any]) -> List[Dict[str, Any]]:
+        """Pair the label with each valid configuration of the coverage selection."""
+        coverage_selection = parameters.get("coverage_selection")
+        if not isinstance(coverage_selection, dict):
+            raise ValueError("coverage_selection is required and must be a dict")
 
         base = {
             key: value
-            for key, value in features.items()
+            for key, value in parameters.items()
             if (key not in OPERATING_FIELDS or key in LABEL_FIELDS)
             and not str(key).startswith("__")
         }
-        expanded = self._resolver.resolve(fm_configuration)
-        configs = []
-        for variant in expanded:
-            config = dict(base)
-            config.update(variant)
-            configs.append(self._clean_config(config))
-        return configs or [self._clean_config(dict(base))]
+        configurations = self._resolver.resolve(coverage_selection)
+        requests = []
+        for configuration in configurations:
+            request = dict(base)
+            request.update(configuration)
+            requests.append(self._clean_request(request))
+        return requests or [self._clean_request(dict(base))]
 
-    def build(self, features: Dict[str, Any], *, samples_per_prompt: Optional[int] = None) -> str:
-        """Build a generic prompt based on FM-derived constraints."""
+    def instantiate(self, request: Dict[str, Any], *, samples_per_prompt: Optional[int] = None) -> str:
+        """Instantiate the initial prompt of a request."""
         if samples_per_prompt is None:
-            samples_per_prompt = max(1, int(features.get("samples_per_prompt") or 1))
+            samples_per_prompt = max(1, int(request.get("samples_per_prompt") or 1))
         plural = samples_per_prompt > 1
 
-        artefact_singular = self._fm.artefact_type.strip() or "artefact"
-        artefact_plural = self._pluralize(artefact_singular)
+        data_type_singular = self._fm.data_type.strip() or "artefact"
+        data_type_plural = self._pluralize(data_type_singular)
 
         if plural:
             lines = [
-                f"Generate {samples_per_prompt} diverse {artefact_plural.lower()} satisfying the following constraints:"
+                f"Generate {samples_per_prompt} diverse {data_type_plural.lower()} satisfying the following constraints:"
             ]
         else:
-            lines = [f"Generate one {artefact_singular.lower()} satisfying the following constraints:"]
+            lines = [f"Generate one {data_type_singular.lower()} satisfying the following constraints:"]
 
-        label = str(features.get("classification_label", "")).strip()
-        label_def = str(features.get("classification_label_def", "")).strip()
+        label = str(request.get("classification_label", "")).strip()
+        label_def = str(request.get("classification_label_def", "")).strip()
 
-        constraints = self._extract_constraints(features)
+        attribute_lines = self._configuration_lines(request)
 
         all_lines: List[Dict[str, Any]] = []
         if label:
             label_text = label
             if label_def:
                 label_text += f" — {label_def}"
-            all_lines.append({"label": "ClassificationLabel", "value": label_text, "raw_values": [label]})
+            all_lines.append({"name": "ClassificationLabel", "value": label_text, "raw_values": [label]})
 
-        all_lines.extend(constraints)
+        all_lines.extend(attribute_lines)
 
         if all_lines:
-            for idx, constraint in enumerate(all_lines, start=1):
-                label = constraint["label"]
-                value = constraint["value"]
-                definitions = self._lookup_definitions(constraint["raw_values"])
+            for idx, line in enumerate(all_lines, start=1):
+                name = line["name"]
+                value = line["value"]
+                definitions = self._lookup_definitions(line["raw_values"])
                 if definitions:
                     defs_text = "; ".join(definitions)
-                    lines.append(f"{idx}. {label}: {value} ({defs_text}).")
+                    lines.append(f"{idx}. {name}: {value} ({defs_text}).")
                 else:
-                    lines.append(f"{idx}. {label}: {value}.")
+                    lines.append(f"{idx}. {name}: {value}.")
 
         return "\n".join(lines)
 
-    def _extract_constraints(self, features: Dict[str, Any]) -> List[Dict[str, Any]]:
+    def _configuration_lines(self, request: Dict[str, Any]) -> List[Dict[str, Any]]:
         formatted = []
-        for label, raw_value in extract_fm_constraints(features):
+        for feature, raw_value in configuration_values(request):
             value = self._format_value(raw_value)
             if value:
                 raw_values = self._raw_values(raw_value)
-                formatted.append({"label": label, "value": value, "raw_values": raw_values})
+                formatted.append({"name": feature, "value": value, "raw_values": raw_values})
         return formatted
 
     def _format_value(self, value: Any) -> str:
@@ -136,18 +137,19 @@ class Promptline:
             return f"{clean[:-1]}ies"
         return f"{clean}s"
 
-    def _clean_config(self, config: Dict[str, Any]) -> Dict[str, Any]:
+    def _clean_request(self, request: Dict[str, Any]) -> Dict[str, Any]:
         return {
             key: value
-            for key, value in config.items()
+            for key, value in request.items()
             if value not in (None, "", [])
         }
 
-    def get_atomic_prompts(self, features: Dict[str, Any]) -> List[Dict[str, Any]]:
-        atomic_configs = self.get_atomic_configurations(features)
-        samples_per_prompt = max(1, int(features.get("samples_per_prompt") or 1))
-        atomic_prompts = []
-        for config in atomic_configs:
-            prompt = self.build(config, samples_per_prompt=samples_per_prompt)
-            atomic_prompts.append({"config": config, "prompt": prompt})
-        return atomic_prompts
+    def instantiate_prompts(self, parameters: Dict[str, Any]) -> List[Dict[str, Any]]:
+        """Instantiate one initial prompt per request: ``[{"request": ..., "prompt": ...}]``."""
+        requests = self.build_requests(parameters)
+        samples_per_prompt = max(1, int(parameters.get("samples_per_prompt") or 1))
+        prompts = []
+        for request in requests:
+            prompt = self.instantiate(request, samples_per_prompt=samples_per_prompt)
+            prompts.append({"request": request, "prompt": prompt})
+        return prompts

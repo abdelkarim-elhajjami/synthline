@@ -61,7 +61,7 @@ class FMDocument(BaseModel):
     """Canonical FM document used by backend and frontend."""
     source_path: str
     root: FMNode
-    artefact_type: str
+    data_type: str
     index: Dict[str, Dict[str, Any]]
     constraints: List[FMConstraint] = Field(default_factory=list)
 
@@ -81,8 +81,8 @@ class FM:
         return self._document.root
 
     @property
-    def artefact_type(self) -> str:
-        return self._document.artefact_type
+    def data_type(self) -> str:
+        return self._document.data_type
 
     @property
     def source_path(self) -> str:
@@ -129,14 +129,14 @@ class FM:
             parent_id=None,
             depth=0,
         )
-        artefact_type = self._derive_artefact_type(root_node)
+        data_type = self._derive_data_type(root_node)
         index = self._build_index(root_node)
         constraints = self._parse_constraints(xml_root)
 
         return FMDocument(
             source_path=str(self._xml_path),
             root=root_node,
-            artefact_type=artefact_type,
+            data_type=data_type,
             index=index,
             constraints=constraints,
         )
@@ -191,8 +191,8 @@ class FM:
             children=children,
         )
 
-    def _derive_artefact_type(self, root_node: FMNode) -> str:
-        """Convention: root is Artefact. First child is the artefact type."""
+    def _derive_data_type(self, root_node: FMNode) -> str:
+        """Convention: the first child of the root names the target data type."""
         if root_node.children:
             return root_node.children[0].name
         return root_node.name

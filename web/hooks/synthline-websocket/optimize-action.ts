@@ -1,51 +1,51 @@
-import { FormData, GenerationOutput } from "@/app/types";
+import { RunParameters, GenerationResult } from "@/app/types";
 import { getSessionId } from "@/lib/session";
 
 import { responseErrorMessage } from "./http-error";
-import { UiError } from "./types";
+import { OperationError } from "./types";
 
 interface OptimizeActionParams {
-    formData: FormData;
-    validateForm: () => string;
+    parameters: RunParameters;
+    checkParameters: () => string;
     apiKeys?: Record<string, string>;
     connectionId: string;
     wsReady: boolean;
     operationId: string;
-    setUiError: (value: UiError | null) => void;
-    setIsOptimizingPrompt: (value: boolean) => void;
-    setOutput: (value: GenerationOutput | null) => void;
+    setOperationError: (value: OperationError | null) => void;
+    setIsOptimizingPrompts: (value: boolean) => void;
+    setResult: (value: GenerationResult | null) => void;
     setProgress: (value: number) => void;
     setStatus: (value: string) => void;
     toUserFriendlyError: (raw: string) => string;
 }
 
 export async function runOptimizeAction(params: OptimizeActionParams): Promise<boolean> {
-    const errorMessage = params.validateForm();
+    const errorMessage = params.checkParameters();
     if (errorMessage) {
-        params.setUiError({ operation: "optimization", message: errorMessage });
+        params.setOperationError({ operation: "optimization", message: errorMessage });
         return false;
     }
 
     if (!params.wsReady) {
-        params.setUiError({ operation: "optimization", message: "Connecting to server, please wait..." });
+        params.setOperationError({ operation: "optimization", message: "Connecting to server, please wait..." });
         return false;
     }
 
-    params.setIsOptimizingPrompt(true);
-    params.setOutput(null);
-    params.setUiError(null);
+    params.setIsOptimizingPrompts(true);
+    params.setResult(null);
+    params.setOperationError(null);
     params.setProgress(0);
     params.setStatus("Optimizing prompts");
 
     try {
-        const response = await fetch("/api/optimize-prompt", {
+        const response = await fetch("/api/optimize-prompts", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
                 "X-Session-ID": getSessionId()
             },
             body: JSON.stringify({
-                features: params.formData,
+                parameters: params.parameters,
                 connection_id: params.connectionId,
                 operation_id: params.operationId,
                 api_keys: params.apiKeys
@@ -57,13 +57,13 @@ export async function runOptimizeAction(params: OptimizeActionParams): Promise<b
         }
         return true;
     } catch (err) {
-        params.setUiError({
+        params.setOperationError({
             operation: "optimization",
             message: params.toUserFriendlyError(
                 err instanceof Error ? err.message : "An error occurred during prompt optimization"
             ),
         });
-        params.setIsOptimizingPrompt(false);
+        params.setIsOptimizingPrompts(false);
         return false;
     }
 }

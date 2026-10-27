@@ -11,13 +11,13 @@ class Settings(BaseSettings):
     # API Keys
     OPENAI_API_KEY: Optional[str] = None
     OPENROUTER_API_KEY: Optional[str] = None
-    # LLM Configuration
+    # LLM settings
     OLLAMA_BASE_URL: Optional[str] = None
     # CORS
     ALLOWED_ORIGINS: list[str] = ["http://localhost:3000", "http://web:3000"]
     # Logging
     LOG_LEVEL: str = "info"
-    # Feature model configuration
+    # Feature model settings
     FM_XML_PATH: Optional[str] = "config/uploaded_fm.xml"
     GLOSSARY_PATH: Optional[str] = None
 

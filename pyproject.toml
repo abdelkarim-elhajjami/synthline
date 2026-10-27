@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "synthline"
-version = "1.0.0"
-description = "Feature Model–Guided Synthetic Data Generator"
+version = "2.0.0"
+description = "Constraint-driven synthetic data generation for text classification"
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.11"

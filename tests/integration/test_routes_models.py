@@ -5,7 +5,7 @@ from api import app
 client = TestClient(app)
 
 def test_fetch_models_invalid_provider():
-    """Test validation for invalid provider."""
+    """An invalid provider is rejected."""
     response = client.post(
         "/api/models/fetch",
         json={"provider": "invalid-provider", "api_key": "dummy"}

@@ -20,13 +20,13 @@ def mock_deps():
 
     # Setup Generator to return a GenerationResult
     deps.generator.generate = AsyncMock(return_value=GenerationResult(
-        samples=[{"text": "Sample", "config": {}}],
+        texts=[{"text": "A text", "request": {}}],
     ))
 
-    deps.promptline.get_atomic_prompts.return_value = [{"config": {}, "prompt": "Initial"}]
+    deps.promptline.instantiate_prompts.return_value = [{"request": {}, "prompt": "Initial"}]
     deps.pace = MagicMock()
-    deps.pace.optimize_batch = AsyncMock(return_value=[
-        OptimizedPrompt(prompt="Improved", score=0.8, config={"prompt": "Initial"})
+    deps.pace.optimize_prompts = AsyncMock(return_value=[
+        OptimizedPrompt(prompt="Improved", score=0.8, request={"prompt": "Initial"})
     ])
 
     active_operations = {}
@@ -64,7 +64,7 @@ def test_run_generation_flow(mock_deps):
     async def run():
         # Arrange
         connection_id = "test-ws-123"
-        features = {"total_samples": 10}
+        parameters = {"target_texts": 10}
         
         # Mock WebSocket
         mock_ws = AsyncMock()
@@ -74,7 +74,7 @@ def test_run_generation_flow(mock_deps):
         mock_deps.system_ctx.start_operation(connection_id, "generation", "op-1")
 
         # Act
-        await run_generation(features, connection_id, "op-1", mock_deps)
+        await run_generation(parameters, connection_id, "op-1", mock_deps)
         
         # Assert
         # 1. Check Generator called
@@ -84,13 +84,13 @@ def test_run_generation_flow(mock_deps):
         # Expect calls: progress(es) -> generation_complete -> complete
         assert mock_ws.send_json.call_count >= 2
 
-        # Verify completion message structure
+        # Check the structure of the completion message
         completion_call = mock_ws.send_json.call_args_list[-2] # Second to last should be results
         args = completion_call[0][0]
         assert args["type"] == "generation_complete"
         assert "output_content" in args
 
-        # Verify final complete message
+        # Check the final complete message
         final_call = mock_ws.send_json.call_args_list[-1]
         assert final_call[0][0]["type"] == "complete"
 
@@ -119,7 +119,7 @@ def test_verification_event_is_forwarded_to_websocket(mock_deps):
         assert payload["attempt"] == 2
         assert payload["max_attempts"] == 4
         assert payload["accepted_so_far"] == 7
-        assert payload["samples_needed"] == 10
+        assert payload["texts_needed"] == 10
         assert payload["progress"] == 88.0
 
     asyncio.run(run())
@@ -150,7 +150,7 @@ def test_run_generation_error_propagation(mock_deps):
         
         await run_generation({}, "id", "op-3", mock_deps)
         
-        # Verify error sent to WS
+        # Check that the error is sent to the WebSocket
         assert mock_ws.send_json.call_count >= 1
         payload = mock_ws.send_json.call_args[0][0]
         assert payload["type"] == "error"
@@ -213,17 +213,17 @@ def test_run_optimization_llm_error_payload(mock_deps):
     async def run():
         mock_ws = AsyncMock()
         mock_deps.system_ctx.get_connection.return_value = mock_ws
-        mock_deps.pace.optimize_batch.side_effect = Exception(
+        mock_deps.pace.optimize_prompts.side_effect = Exception(
             "LLM rate-limited: 429 Too Many Requests"
         )
 
-        features = {
-            "fm_configuration": {},
+        parameters = {
+            "coverage_selection": {},
             "pace_iterations": 1,
-            "pace_actors": 1,
+            "pace_actor_critic_calls": 1,
             "pace_candidates": 1,
         }
-        await run_optimization(features, "id", mock_deps, operation_id="op-5")
+        await run_optimization(parameters, "id", mock_deps, operation_id="op-5")
 
         assert mock_ws.send_json.call_count >= 1
         payload = mock_ws.send_json.call_args[0][0]
@@ -248,22 +248,22 @@ def test_prompt_update_event_is_forwarded_to_websocket(mock_deps):
                 score=0.8,
                 iteration=1,
                 total_iterations=2,
-                config_index=0,
-                total_configs=1,
+                request_index=0,
+                total_requests=1,
             ))
             return [OptimizedPrompt(
                 prompt="Improved",
                 score=0.8,
-                config={"prompt": "Initial"},
+                request={"prompt": "Initial"},
             )]
 
-        mock_deps.pace.optimize_batch.side_effect = optimize_with_update
+        mock_deps.pace.optimize_prompts.side_effect = optimize_with_update
         await run_optimization(
             {
-                "fm_configuration": {},
+                "coverage_selection": {},
                 "samples_per_prompt": 1,
                 "pace_iterations": 2,
-                "pace_actors": 1,
+                "pace_actor_critic_calls": 1,
                 "pace_candidates": 1,
             },
             "id",
@@ -276,8 +276,8 @@ def test_prompt_update_event_is_forwarded_to_websocket(mock_deps):
         assert update["prompt"] == "Improved"
         assert update["score"] == 0.8
         assert update["iteration"] == 1
-        assert update["atomic_config_index"] == 0
-        assert update["total_configs"] == 1
+        assert update["request_index"] == 0
+        assert update["total_requests"] == 1
         assert "iteration 1/2" in update["detail"]
 
     asyncio.run(run())

@@ -1,4 +1,4 @@
-"""Thin WebSocket adapter for generation — delegates to SDK."""
+"""Thin WebSocket adapter for text generation — delegates to the SDK."""
 from typing import Any, Dict, Optional
 
 from dependencies import Dependencies
@@ -10,15 +10,15 @@ from utils.websocket import send_to_connection
 
 
 async def run_generation(
-    features: Dict[str, Any],
+    parameters: Dict[str, Any],
     connection_id: str,
     operation_id: str,
     deps: Dependencies,
     *,
-    align_verify: bool = False,
+    verify_alignment: bool = False,
     api_keys: Optional[Dict[str, str]] = None,
 ) -> None:
-    """Run generation in the background and send results via WebSocket."""
+    """Generate texts in the background and send results via WebSocket."""
     if not deps.system_ctx.get_connection(connection_id):
         deps.logger.log_error(
             f"WebSocket connection lost: {connection_id}",
@@ -32,61 +32,61 @@ async def run_generation(
         runtime = runtime_from_deps(deps)
         sl = Synthline._from_runtime(
             runtime=runtime,
-            llm=str(features.get("llm", "")),
-            temperature=float(features.get("temperature", 1.0)),
-            top_p=float(features.get("top_p", 1.0)),
+            llm=str(parameters.get("llm", "")),
+            temperature=float(parameters.get("temperature", 1.0)),
+            top_p=float(parameters.get("top_p", 1.0)),
             api_keys=api_keys,
         )
 
-        if features.get("optimized_atomic_prompts"):
+        if parameters.get("optimized_prompts"):
             entries = [
                 PromptEntry(
-                    prompt=p["optimized_prompt"],
-                    config=p["config"],
+                    prompt=p["prompt"],
+                    request=p["request"],
                     score=p.get("pace_score"),
                 )
-                for p in features["optimized_atomic_prompts"]
+                for p in parameters["optimized_prompts"]
             ]
             prompts = PromptSet(
                 entries=entries,
-                label=str(features.get("classification_label", "")),
-                label_definition=str(features.get("classification_label_def", "")),
-                samples_per_prompt=int(features.get("samples_per_prompt", 1)),
+                label=str(parameters.get("classification_label", "")),
+                label_definition=str(parameters.get("classification_label_def", "")),
+                samples_per_prompt=int(parameters.get("samples_per_prompt", 1)),
                 optimized=True,
-                base_features={
-                    "fm_configuration": features.get("fm_configuration"),
-                    "classification_label": str(features.get("classification_label", "")),
-                    "classification_label_def": str(features.get("classification_label_def", "")),
-                    "samples_per_prompt": int(features.get("samples_per_prompt", 1)),
-                    "llm": str(features.get("llm", "")),
-                    "temperature": float(features.get("temperature", 1.0)),
-                    "top_p": float(features.get("top_p", 1.0)),
+                base_parameters={
+                    "coverage_selection": parameters.get("coverage_selection"),
+                    "classification_label": str(parameters.get("classification_label", "")),
+                    "classification_label_def": str(parameters.get("classification_label_def", "")),
+                    "samples_per_prompt": int(parameters.get("samples_per_prompt", 1)),
+                    "llm": str(parameters.get("llm", "")),
+                    "temperature": float(parameters.get("temperature", 1.0)),
+                    "top_p": float(parameters.get("top_p", 1.0)),
                 },
             )
         else:
-            prompts = sl.build_prompts(
-                label=str(features.get("classification_label", "")),
-                label_definition=str(features.get("classification_label_def", "")),
-                samples_per_prompt=int(features.get("samples_per_prompt", 1)),
-                features=features,
-                _raw_fm_configuration=True,
+            prompts = sl.instantiate_prompts(
+                label=str(parameters.get("classification_label", "")),
+                label_definition=str(parameters.get("classification_label_def", "")),
+                samples_per_prompt=int(parameters.get("samples_per_prompt", 1)),
+                coverage_selection=parameters.get("coverage_selection") or {},
+                _parameters=parameters,
             )
 
-            if str(features.get("prompt_approach", "")).upper() == "PACE":
-                prompts = await sl.optimize(
+            if parameters.get("optimize_prompts") is True:
+                prompts = await sl.optimize_prompts(
                     prompts,
-                    alpha=float(features.get("pace_alpha", 0.5)),
-                    iterations=int(features.get("pace_iterations", 1)),
-                    actors=int(features.get("pace_actors", 4)),
-                    candidates=int(features.get("pace_candidates", 2)),
+                    alpha=float(parameters.get("pace_alpha", 0.5)),
+                    iterations=int(parameters.get("pace_iterations", 1)),
+                    actor_critic_calls=int(parameters.get("pace_actor_critic_calls", 4)),
+                    candidates=int(parameters.get("pace_candidates", 2)),
                 )
 
-        total_samples = int(features.get("total_samples", 0))
-        dataset = await sl.generate(
+        target_texts = int(parameters.get("target_texts", 0))
+        dataset = await sl.generate_texts(
             prompts,
-            samples=total_samples,
-            verify=align_verify,
-            verify_threshold=float(features.get("align_threshold", 0.5)),
+            target_texts=target_texts,
+            verify=verify_alignment,
+            verify_threshold=float(parameters.get("verify_threshold", 0.5)),
             on_progress=_ws_progress_callback(deps, connection_id, operation_id),
             on_verification=_ws_verification_callback(deps, connection_id, operation_id),
         )
@@ -97,7 +97,7 @@ async def run_generation(
                 connection_id=connection_id,
                 payload={
                     "type": "generation_complete",
-                    "samples": dataset.samples,
+                    "texts": dataset.texts,
                     "output_content": dataset.to_csv(),
                     "metadata": dataset.metadata,
                     "operation": "generation",
@@ -189,7 +189,7 @@ def _ws_verification_callback(deps: Dependencies, connection_id: str, operation_
                 "attempt": event.attempt,
                 "max_attempts": event.max_attempts,
                 "accepted_so_far": event.accepted,
-                "samples_needed": event.needed,
+                "texts_needed": event.needed,
                 "progress": event.progress,
                 "message": "Verifying alignment",
             },

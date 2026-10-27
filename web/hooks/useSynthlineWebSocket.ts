@@ -1,40 +1,41 @@
 import { useRef, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 
-import { AtomicPrompt, GenerationOutput, FormData } from "@/app/types";
+import { RequestPrompt, GenerationResult, RunParameters } from "@/app/types";
 import { toUserFriendlyError } from "@/hooks/synthline-websocket/error-utils";
 import { runGenerateAction } from "@/hooks/synthline-websocket/generate-action";
 import { createMessageHandler } from "@/hooks/synthline-websocket/message-handler";
 import { runOptimizeAction } from "@/hooks/synthline-websocket/optimize-action";
 import { usePreviewSync } from "@/hooks/synthline-websocket/preview-sync";
 import { useSocketLifecycle } from "@/hooks/synthline-websocket/socket-lifecycle";
-import { OperationType, UiError } from "@/hooks/synthline-websocket/types";
+import { OperationType, OperationError } from "@/hooks/synthline-websocket/types";
 
 interface UseSynthlineWebSocketProps {
-    formData: FormData;
-    validateForm: () => string;
+    parameters: RunParameters;
+    checkParameters: () => string;
     apiKeys?: Record<string, string>;
     fmVersion?: number;
 }
 
-export function useSynthlineWebSocket({ formData, validateForm, apiKeys, fmVersion = 0 }: UseSynthlineWebSocketProps) {
+export function useSynthlineWebSocket({ parameters, checkParameters, apiKeys, fmVersion = 0 }: UseSynthlineWebSocketProps) {
     const [connectionId] = useState(() => uuidv4());
     const [progress, setProgress] = useState(0);
     const [status, setStatus] = useState("");
-    const [uiError, setUiError] = useState<UiError | null>(null);
+    const [operationError, setOperationError] = useState<OperationError | null>(null);
 
-    // Prompt Optimization State
-    const [isOptimizingPrompt, setIsOptimizingPrompt] = useState(false);
-    const [isPromptOptimized, setIsPromptOptimized] = useState(false);
+    // Prompts: initial prompts (Promptline), optimized prompts (PACE)
+    const [isOptimizingPrompts, setIsOptimizingPrompts] = useState(false);
+    const [arePromptsOptimized, setArePromptsOptimized] = useState(false);
     const [optimizationSuccess, setOptimizationSuccess] = useState<string | null>(null);
     const [currentPrompt, setCurrentPrompt] = useState("");
-    const [atomicPrompts, setAtomicPrompts] = useState<AtomicPrompt[]>([]);
-    const [optimizedAtomicPrompts, setOptimizedAtomicPrompts] = useState<AtomicPrompt[]>([]);
+    const [initialPrompts, setInitialPrompts] = useState<RequestPrompt[]>([]);
+    const [optimizedPrompts, setOptimizedPrompts] = useState<RequestPrompt[]>([]);
+    const [revisedPrompts, setRevisedPrompts] = useState<Record<number, string>>({});
     const [currentPromptIndex, setCurrentPromptIndex] = useState(0);
 
-    // Generation State
+    // Generation state
     const [isGenerating, setIsGenerating] = useState(false);
-    const [output, setOutput] = useState<GenerationOutput | null>(null);
+    const [result, setResult] = useState<GenerationResult | null>(null);
 
     const activeOperationIdsRef = useRef<Record<OperationType, string | null>>({
         generation: null,
@@ -59,33 +60,34 @@ export function useSynthlineWebSocket({ formData, validateForm, apiKeys, fmVersi
     const resetRuntimeState = () => {
         setProgress(0);
         setStatus("");
-        setUiError(null);
-        setIsOptimizingPrompt(false);
-        setIsPromptOptimized(false);
+        setOperationError(null);
+        setIsOptimizingPrompts(false);
+        setArePromptsOptimized(false);
         setOptimizationSuccess(null);
         setCurrentPrompt("");
-        setAtomicPrompts([]);
-        setOptimizedAtomicPrompts([]);
+        setInitialPrompts([]);
+        setOptimizedPrompts([]);
+        setRevisedPrompts({});
         setCurrentPromptIndex(0);
         setIsGenerating(false);
-        setOutput(null);
+        setResult(null);
         setActiveOperationId("generation", null);
         setActiveOperationId("optimization", null);
     };
 
     const socketMessageHandler = createMessageHandler({
         setProgress,
-        setAtomicPrompts,
+        setRevisedPrompts,
         setCurrentPrompt,
-        setIsOptimizingPrompt,
-        setIsPromptOptimized,
+        setIsOptimizingPrompts,
+        setArePromptsOptimized,
         setOptimizationSuccess,
-        setOptimizedAtomicPrompts,
+        setOptimizedPrompts,
         setCurrentPromptIndex,
         setIsGenerating,
-        setOutput,
+        setResult,
         setStatus,
-        setUiError,
+        setOperationError,
         toUserFriendlyError,
         getActiveOperationId,
         clearActiveOperationId,
@@ -97,29 +99,30 @@ export function useSynthlineWebSocket({ formData, validateForm, apiKeys, fmVersi
     });
 
     usePreviewSync({
-        formData,
-        validateForm,
+        parameters,
+        checkParameters,
         fmVersion,
         setCurrentPrompt,
-        setAtomicPrompts,
+        setInitialPrompts,
         setCurrentPromptIndex,
-        setIsPromptOptimized,
-        setOptimizedAtomicPrompts,
+        setArePromptsOptimized,
+        setOptimizedPrompts,
+        setRevisedPrompts,
     });
 
-    const handleOptimizePrompt = async () => {
+    const handleOptimizePrompts = async () => {
         const operationId = uuidv4();
         setActiveOperationId("optimization", operationId);
         const started = await runOptimizeAction({
-            formData,
-            validateForm,
+            parameters,
+            checkParameters,
             apiKeys,
             connectionId,
             operationId,
             wsReady,
-            setUiError,
-            setIsOptimizingPrompt,
-            setOutput,
+            setOperationError,
+            setIsOptimizingPrompts,
+            setResult,
             setProgress,
             setStatus,
             toUserFriendlyError,
@@ -133,20 +136,16 @@ export function useSynthlineWebSocket({ formData, validateForm, apiKeys, fmVersi
         const operationId = uuidv4();
         setActiveOperationId("generation", operationId);
         const started = await runGenerateAction({
-            formData,
-            validateForm,
+            parameters,
+            checkParameters,
             apiKeys,
             connectionId,
             operationId,
             wsReady,
-            isPromptOptimized,
-            optimizedAtomicPrompts: optimizedAtomicPrompts.map((promptData) => ({
-                config: promptData.config as Record<string, unknown>,
-                prompt: promptData.prompt,
-                score: promptData.score,
-            })),
-            setUiError,
-            setOutput,
+            arePromptsOptimized,
+            optimizedPrompts,
+            setOperationError,
+            setResult,
             setIsGenerating,
             setStatus,
             setProgress,
@@ -160,20 +159,21 @@ export function useSynthlineWebSocket({ formData, validateForm, apiKeys, fmVersi
     return {
         progress,
         status,
-        uiError,
+        operationError,
         currentPrompt,
         isGenerating,
-        isOptimizingPrompt,
-        output,
+        isOptimizingPrompts,
+        result,
         optimizationSuccess,
-        isPromptOptimized,
-        atomicPrompts,
-        optimizedAtomicPrompts,
+        arePromptsOptimized,
+        initialPrompts,
+        optimizedPrompts,
+        revisedPrompts,
         currentPromptIndex,
         setCurrentPromptIndex,
         wsReady,
         resetRuntimeState,
-        handleOptimizePrompt,
+        handleOptimizePrompts,
         handleGenerate
     };
 }

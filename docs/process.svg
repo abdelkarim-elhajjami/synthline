@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" font-family="'Source Sans 3', 'Helvetica Neue', Arial, sans-serif">
+  <title>The two-phase Synthline process</title>
+  <style>
+    .t { fill: #1F2F3F; font-size: 15px; }
+    .b { font-weight: 700; }
+    .phase { fill: #00386E; font-size: 12px; font-weight: 700; letter-spacing: 1.6px; }
+    .title { fill: #00386E; font-size: 21px; font-weight: 700; }
+    .mech { fill: #8F6326; font-size: 13px; font-weight: 700; }
+    .llm { fill: #5C6B78; font-size: 13px; }
+    .note { fill: #5C6B78; font-size: 13px; }
+    .panel { fill: #F5F8FB; stroke: #D3DDE8; stroke-width: 1.2; }
+    .action { fill: #FFFFFF; stroke: #809CB7; stroke-width: 1.3; }
+    .artifact { fill: #FFFFFF; stroke: #00386E; stroke-width: 1.7; }
+    .optional { fill: #FDF9F1; stroke: #8F6326; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .flow { stroke: #1F2F3F; stroke-width: 1.5; fill: none; }
+    .bypass { stroke: #5C6B78; stroke-width: 1.4; fill: none; stroke-dasharray: 6 4; }
+    .tag { fill: #F5F8FB; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1F2F3F"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5C6B78"/>
+    </marker>
+  </defs>
+
+  <!-- Phase 1 -->
+  <rect class="panel" x="10" y="10" width="980" height="200" rx="8"/>
+  <text class="phase" x="36" y="42">PHASE 1</text>
+  <text class="title" x="36" y="70">Domain Constraint Specification</text>
+
+  <rect class="artifact" x="50" y="104" width="260" height="72"/>
+  <text class="t b" x="180" y="134" text-anchor="middle">Domain knowledge</text>
+  <text class="t" x="180" y="156" text-anchor="middle">Standards, datasets, and expertise</text>
+
+  <rect class="action" x="370" y="104" width="260" height="72" rx="3"/>
+  <text class="t" x="500" y="134" text-anchor="middle">Define attributes</text>
+  <text class="t" x="500" y="156" text-anchor="middle">and domain rules</text>
+
+  <rect class="artifact" x="690" y="104" width="260" height="72"/>
+  <text class="t b" x="820" y="134" text-anchor="middle">FM</text>
+  <text class="t" x="820" y="156" text-anchor="middle">Contextual glossary (optional)</text>
+
+  <path class="flow" d="M310,140 L368,140" marker-end="url(#arrow)"/>
+  <path class="flow" d="M630,140 L688,140" marker-end="url(#arrow)"/>
+
+  <!-- Reuse -->
+  <path class="flow" d="M820,176 L820,248" marker-end="url(#arrow)"/>
+  <text class="note" x="808" y="220" text-anchor="end">Reusable specification</text>
+
+  <!-- Phase 2 -->
+  <rect class="panel" x="10" y="250" width="980" height="380" rx="8"/>
+  <text class="phase" x="36" y="282">PHASE 2</text>
+  <text class="title" x="36" y="310">Constrained Generation</text>
+
+  <rect class="action" x="45" y="372" width="160" height="84" rx="3"/>
+  <text class="t b" x="125" y="408" text-anchor="middle">Resolve</text>
+  <text class="t b" x="125" y="428" text-anchor="middle">configurations</text>
+
+  <rect class="action" x="235" y="372" width="160" height="84" rx="3"/>
+  <text class="t b" x="315" y="408" text-anchor="middle">Instantiate</text>
+  <text class="t b" x="315" y="428" text-anchor="middle">prompts</text>
+
+  <rect class="optional" x="425" y="372" width="160" height="84" rx="3"/>
+  <text class="t b" x="505" y="400" text-anchor="middle">Optimize</text>
+  <text class="t b" x="505" y="420" text-anchor="middle">prompts</text>
+  <text class="mech" x="505" y="442" text-anchor="middle">PACE</text>
+
+  <rect class="action" x="615" y="372" width="160" height="84" rx="3"/>
+  <text class="t b" x="695" y="400" text-anchor="middle">Generate</text>
+  <text class="t b" x="695" y="420" text-anchor="middle">texts</text>
+  <text class="llm" x="695" y="442" text-anchor="middle">LLM</text>
+
+  <rect class="optional" x="805" y="372" width="160" height="84" rx="3"/>
+  <text class="t b" x="885" y="400" text-anchor="middle">Verify</text>
+  <text class="t b" x="885" y="420" text-anchor="middle">alignment</text>
+  <text class="mech" x="885" y="442" text-anchor="middle">AV</text>
+
+  <path class="flow" d="M205,414 L233,414" marker-end="url(#arrow)"/>
+  <path class="flow" d="M395,414 L423,414" marker-end="url(#arrow)"/>
+  <path class="flow" d="M585,414 L613,414" marker-end="url(#arrow)"/>
+  <path class="flow" d="M775,414 L803,414" marker-end="url(#arrow)"/>
+
+  <!-- Rejected texts are regenerated from the same request -->
+  <path class="flow" d="M885,372 L885,346 L695,346 L695,370" marker-end="url(#arrow)"/>
+  <rect class="tag" x="766" y="335" width="48" height="20"/>
+  <text class="note" x="790" y="350" text-anchor="middle">Retry</text>
+
+  <!-- PACE off -->
+  <path class="bypass" d="M315,456 L315,496 L680,496 L680,458" marker-end="url(#arrow-muted)"/>
+  <rect class="tag" x="468" y="486" width="74" height="20"/>
+  <text class="note" x="505" y="501" text-anchor="middle">PACE off</text>
+
+  <!-- Dataset -->
+  <rect class="artifact" x="400" y="540" width="330" height="54"/>
+  <text class="t b" x="565" y="572" text-anchor="middle">Synthetic dataset</text>
+
+  <!-- AV off and accepted texts -->
+  <path class="bypass" d="M712,456 L712,538" marker-end="url(#arrow-muted)"/>
+  <text class="note" x="722" y="522">AV off</text>
+  <path class="flow" d="M885,456 L885,567 L732,567" marker-end="url(#arrow)"/>
+  <text class="note" x="875" y="522" text-anchor="end">Accepted</text>
+
+  <text class="note" x="36" y="616">Dashed boxes are optional steps, which dashed arrows bypass.</text>
+</svg>

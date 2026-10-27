@@ -1,13 +1,13 @@
-"""Tests for the config-aware verification engine."""
+"""Tests for alignment verification and regeneration from the same request."""
 
 import asyncio
 import pytest
 from unittest.mock import AsyncMock, MagicMock
 
 from synthline.core.verification import (
-    config_key,
-    run_verification_loop,
-    _group_rejected_by_config,
+    request_key,
+    run_alignment_verification,
+    _group_rejected_by_request,
 )
 from synthline.errors import AlignmentVerificationError
 from synthline.types import GenerationResult
@@ -18,62 +18,62 @@ from synthline.types import GenerationResult
 # ======================================================================
 
 
-def _make_config(config_id: str, *, optimized: bool = False) -> dict:
-    """Distinct config per ID — mirrors what generator.py produces."""
-    config = {
+def _make_request(request_id: str, *, optimized: bool = False) -> dict:
+    """Distinct request per ID — mirrors what generator.py produces."""
+    request = {
         "llm": "test-model",
         "temperature": 0.7,
         "top_p": 1.0,
-        "__fm_constraints__": [{"label": f"Feat_{config_id}", "value": config_id}],
+        "__configuration__": [{"feature": f"Feat_{request_id}", "value": request_id}],
         "classification_label": "Test",
         "classification_label_def": "A test label",
-        "prompt": f"Generate data for config {config_id}",
+        "prompt": f"Generate data for request {request_id}",
     }
     if optimized:
-        config["optimized_prompt"] = f"Optimized prompt for config {config_id}"
-    return config
+        request["optimized_prompt"] = f"Optimized prompt for request {request_id}"
+    return request
 
 
-def _make_sample(text: str, config: dict) -> dict:
-    return {"text": text, "config": config}
+def _make_text(text: str, request: dict) -> dict:
+    return {"text": text, "request": request}
 
 
-def _scored(sample: dict, score: float):
-    return (sample, score)
+def _scored(item: dict, score: float):
+    return (item, score)
 
 
-async def _run_loop(verifier, generator, raw_samples, features, threshold, samples_needed):
-    return await run_verification_loop(
-        raw_samples=raw_samples,
-        features=features,
+async def _run_loop(verifier, generator, generated, parameters, threshold, texts_needed):
+    return await run_alignment_verification(
+        generated=generated,
+        parameters=parameters,
         threshold=threshold,
-        samples_needed=samples_needed,
+        texts_needed=texts_needed,
         verifier=verifier,
         generator=generator,
     )
 
 
 # ======================================================================
-# _config_key tests
+# _request_key tests
 # ======================================================================
 
 
-class TestConfigKey:
+class TestRequestKey:
     def test_excludes_prompt(self):
-        config = {"llm": "model", "prompt": "hello", "temperature": 0.7}
-        key = config_key(config)
+        request = {"llm": "model", "prompt": "hello", "temperature": 0.7}
+        key = request_key(request)
         assert "prompt" not in key
         assert "llm" in key
 
-    def test_same_config_same_key(self):
+    def test_same_request_same_key(self):
         c1 = {"llm": "model", "temperature": 0.7, "prompt": "a"}
         c2 = {"llm": "model", "temperature": 0.7, "prompt": "b"}
-        assert config_key(c1) == config_key(c2)
+        assert request_key(c1) == request_key(c2)
 
-    def test_different_config_different_key(self):
+    def test_different_request_different_key(self):
         c1 = {"llm": "model-a", "temperature": 0.7, "prompt": "x"}
         c2 = {"llm": "model-b", "temperature": 0.7, "prompt": "x"}
-        assert config_key(c1) != config_key(c2)
+        assert request_key(c1) != request_key(c2)
 
     def test_excludes_optimized_prompt_and_pace_score(self):
         c1 = {"llm": "model", "temperature": 0.7, "prompt": "a"}
@@ -84,87 +84,87 @@ class TestConfigKey:
             "optimized_prompt": "better a",
             "pace_score": 0.85,
         }
-        assert config_key(c1) == config_key(c2)
+        assert request_key(c1) == request_key(c2)
 
 
 # ======================================================================
-# _group_rejected_by_config tests
+# _group_rejected_by_request tests
 # ======================================================================
 
 
-class TestGroupRejectedByConfig:
-    def test_single_config_multiple_rejections(self):
-        config = _make_config("A")
+class TestGroupRejectedByRequest:
+    def test_single_request_multiple_rejections(self):
+        request = _make_request("A")
         rejected = [
-            _scored(_make_sample("s1", config), 0.3),
-            _scored(_make_sample("s2", config), 0.4),
+            _scored(_make_text("s1", request), 0.3),
+            _scored(_make_text("s2", request), 0.4),
         ]
-        groups = _group_rejected_by_config(rejected)
+        groups = _group_rejected_by_request(rejected)
         assert len(groups) == 1
         _, count = list(groups.values())[0]
         assert count == 2
 
-    def test_multiple_configs(self):
-        config_a = _make_config("A")
-        config_b = _make_config("B")
+    def test_multiple_requests(self):
+        request_a = _make_request("A")
+        request_b = _make_request("B")
         rejected = [
-            _scored(_make_sample("a1", config_a), 0.3),
-            _scored(_make_sample("b1", config_b), 0.2),
-            _scored(_make_sample("a2", config_a), 0.4),
+            _scored(_make_text("a1", request_a), 0.3),
+            _scored(_make_text("b1", request_b), 0.2),
+            _scored(_make_text("a2", request_a), 0.4),
         ]
-        groups = _group_rejected_by_config(rejected)
+        groups = _group_rejected_by_request(rejected)
         assert len(groups) == 2
 
-        key_a = config_key(config_a)
-        key_b = config_key(config_b)
+        key_a = request_key(request_a)
+        key_b = request_key(request_b)
         assert groups[key_a][1] == 2
         assert groups[key_b][1] == 1
 
     def test_empty_rejected(self):
-        groups = _group_rejected_by_config([])
+        groups = _group_rejected_by_request([])
         assert groups == {}
 
 
 # ======================================================================
-# _run_verification_loop tests
+# _run_alignment_verification tests
 # ======================================================================
 
 
 class TestVerificationLoop:
-    """Tests for the config-aware verification loop."""
+    """Tests for the verification loop with regeneration from the same request."""
 
-    def _features(self, spp=20):
+    def _parameters(self, spp=20):
         return {"samples_per_prompt": spp, "llm": "test", "temperature": 0.7, "top_p": 1.0}
 
     def test_all_accepted_first_attempt(self):
-        """All samples pass → no regeneration, count_reached."""
+        """All texts pass → no regeneration, target_reached."""
 
         async def run():
-            config = _make_config("A")
-            samples = [_make_sample(f"s{i}", config) for i in range(3)]
+            request = _make_request("A")
+            texts = [_make_text(f"s{i}", request) for i in range(3)]
 
             verifier = MagicMock()
             verifier.verify.return_value = (
-                [_scored(s, 0.9) for s in samples],  # all accepted
+                [_scored(s, 0.9) for s in texts],  # all accepted
                 [],  # no rejected
             )
 
             generator = AsyncMock()
 
             accepted, meta, warnings = await _run_loop(verifier, generator,
-                samples, self._features(), threshold=0.6, samples_needed=3
+                texts, self._parameters(), threshold=0.6, texts_needed=3
             )
 
             assert len(accepted) == 3
-            assert meta["termination_reason"] == "count_reached"
-            generator.generate_for_configs.assert_not_called()
+            assert meta["termination_reason"] == "target_reached"
+            generator.generate_for_requests.assert_not_called()
 
         asyncio.run(run())
 
     def test_verifier_infrastructure_failure_aborts_without_regeneration(self):
         async def run():
-            config = _make_config("A")
-            sample = _make_sample("sample", config)
+            request = _make_request("A")
+            item = _make_text("item", request)
             verifier = MagicMock()
             verifier.verify.side_effect = AlignmentVerificationError("NLI unavailable")
             generator = AsyncMock()
@@ -173,210 +173,210 @@ class TestVerificationLoop:
                 await _run_loop(
                     verifier,
                     generator,
-                    [sample],
-                    self._features(),
+                    [item],
+                    self._parameters(),
                     threshold=0.6,
-                    samples_needed=1,
+                    texts_needed=1,
                 )
 
-            generator.generate_for_configs.assert_not_called()
+            generator.generate_for_requests.assert_not_called()
 
         asyncio.run(run())
 
-    def test_config_aware_regen_single_config(self):
-        """Rejected samples from one config → regeneration targets that config."""
+    def test_regeneration_from_single_request(self):
+        """Rejected texts of one request → regeneration from that request."""
 
         async def run():
-            config = _make_config("A")
-            s1 = _make_sample("good", config)
-            s2 = _make_sample("bad", config)
+            request = _make_request("A")
+            s1 = _make_text("good", request)
+            s2 = _make_text("bad", request)
 
             verifier = MagicMock()
             # Attempt 1: 1 accepted, 1 rejected
             # Attempt 2: 1 accepted (from regen)
             verifier.verify.side_effect = [
                 ([_scored(s1, 0.8)], [_scored(s2, 0.3)]),
-                ([_scored(_make_sample("regen1", config), 0.9)], []),
+                ([_scored(_make_text("regen1", request), 0.9)], []),
             ]
 
-            regen_result = GenerationResult(
-                samples=[_make_sample("regen1", config)],
+            regeneration = GenerationResult(
+                texts=[_make_text("regen1", request)],
             )
             generator = AsyncMock()
-            generator.generate_for_configs.return_value = regen_result
+            generator.generate_for_requests.return_value = regeneration
 
             accepted, meta, warnings = await _run_loop(verifier, generator,
-                [s1, s2], self._features(spp=20), threshold=0.6, samples_needed=2
+                [s1, s2], self._parameters(spp=20), threshold=0.6, texts_needed=2
             )
 
             assert len(accepted) == 2
-            # Verify generate_for_configs was called with the right config
-            call_args = generator.generate_for_configs.call_args
-            config_requests = call_args.kwargs["config_requests"]
-            assert len(config_requests) == 1
-            req_config, req_count = config_requests[0]
-            assert req_config == config
+            # generate_for_requests was called with the right request
+            call_args = generator.generate_for_requests.call_args
+            request_counts = call_args.kwargs["request_counts"]
+            assert len(request_counts) == 1
+            regenerated_request, req_count = request_counts[0]
+            assert regenerated_request == request
             assert req_count == 1  # 1 rejected → 1 needed
 
         asyncio.run(run())
 
-    def test_config_aware_regen_multi_config(self):
-        """Two configs, different rejection counts → both targeted."""
+    def test_regeneration_from_several_requests(self):
+        """Two requests, different rejection counts → both regenerated."""
 
         async def run():
-            config_a = _make_config("A")
-            config_b = _make_config("B")
+            request_a = _make_request("A")
+            request_b = _make_request("B")
 
-            accepted_samples = [_make_sample("a_ok", config_a)]
-            rejected_samples = [
-                _make_sample("a_bad", config_a),
-                _make_sample("b_bad1", config_b),
-                _make_sample("b_bad2", config_b),
+            texts_accepted = [_make_text("a_ok", request_a)]
+            rejected_texts = [
+                _make_text("a_bad", request_a),
+                _make_text("b_bad1", request_b),
+                _make_text("b_bad2", request_b),
             ]
 
             verifier = MagicMock()
             verifier.verify.side_effect = [
                 (
-                    [_scored(s, 0.8) for s in accepted_samples],
-                    [_scored(s, 0.3) for s in rejected_samples],
+                    [_scored(s, 0.8) for s in texts_accepted],
+                    [_scored(s, 0.3) for s in rejected_texts],
                 ),
                 (
                     [
-                        _scored(_make_sample("a_regen", config_a), 0.9),
-                        _scored(_make_sample("b_regen1", config_b), 0.8),
-                        _scored(_make_sample("b_regen2", config_b), 0.7),
+                        _scored(_make_text("a_regen", request_a), 0.9),
+                        _scored(_make_text("b_regen1", request_b), 0.8),
+                        _scored(_make_text("b_regen2", request_b), 0.7),
                     ],
                     [],
                 ),
             ]
 
-            regen_samples = [
-                _make_sample("a_regen", config_a),
-                _make_sample("b_regen1", config_b),
-                _make_sample("b_regen2", config_b),
+            regenerated_texts = [
+                _make_text("a_regen", request_a),
+                _make_text("b_regen1", request_b),
+                _make_text("b_regen2", request_b),
             ]
             generator = AsyncMock()
-            generator.generate_for_configs.return_value = GenerationResult(
-                samples=regen_samples
+            generator.generate_for_requests.return_value = GenerationResult(
+                texts=regenerated_texts
             )
 
             accepted, meta, warnings = await _run_loop(verifier, generator,
-                accepted_samples + rejected_samples,
-                self._features(spp=20),
+                texts_accepted + rejected_texts,
+                self._parameters(spp=20),
                 threshold=0.6,
-                samples_needed=4,
+                texts_needed=4,
             )
 
             assert len(accepted) == 4
-            # Check config_requests
-            call_args = generator.generate_for_configs.call_args
-            config_requests = call_args.kwargs["config_requests"]
-            counts = {config_key(c): n for c, n in config_requests}
-            assert counts[config_key(config_a)] == 1
-            assert counts[config_key(config_b)] == 2
+            # Check request_counts
+            call_args = generator.generate_for_requests.call_args
+            request_counts = call_args.kwargs["request_counts"]
+            counts = {request_key(c): n for c, n in request_counts}
+            assert counts[request_key(request_a)] == 1
+            assert counts[request_key(request_b)] == 2
 
         asyncio.run(run())
 
-    def test_max_retries_exhausted(self):
-        """Samples keep failing → terminates with max_retries_reached."""
+    def test_retry_budget_exhausted(self):
+        """Texts keep failing → terminates with retry_budget_exhausted."""
 
         async def run():
-            config = _make_config("A")
-            bad = _make_sample("bad", config)
+            request = _make_request("A")
+            bad = _make_text("bad", request)
 
             verifier = MagicMock()
             # All 4 attempts: always rejected
             verifier.verify.return_value = ([], [_scored(bad, 0.2)])
 
             generator = AsyncMock()
-            generator.generate_for_configs.return_value = GenerationResult(
-                samples=[_make_sample("still_bad", config)]
+            generator.generate_for_requests.return_value = GenerationResult(
+                texts=[_make_text("still_bad", request)]
             )
 
             accepted, meta, warnings = await _run_loop(verifier, generator,
-                [bad], self._features(spp=20), threshold=0.6, samples_needed=1
+                [bad], self._parameters(spp=20), threshold=0.6, texts_needed=1
             )
 
             assert len(accepted) == 0
-            assert meta["termination_reason"] == "max_retries_reached"
-            assert meta["alignment_deficit"] == 1
+            assert meta["termination_reason"] == "retry_budget_exhausted"
+            assert meta["deficit"] == 1
             assert "verification_deficit" in warnings
             # 3 regeneration calls (attempts 1→2, 2→3, 3→4; attempt 4 is final)
-            assert generator.generate_for_configs.call_count == 3
+            assert generator.generate_for_requests.call_count == 3
 
         asyncio.run(run())
 
     def test_deficit_capped_by_global_need(self):
-        """5 rejected across configs, but only 2 more samples needed globally."""
+        """5 rejected across requests, but only 2 more texts needed globally."""
 
         async def run():
-            config_a = _make_config("A")
-            config_b = _make_config("B")
+            request_a = _make_request("A")
+            request_b = _make_request("B")
 
             # 8 accepted, 5 rejected, but we only need 10 total
-            accepted_samples = [_make_sample(f"ok{i}", config_a) for i in range(8)]
-            rejected_samples = [
-                _make_sample("a_bad1", config_a),
-                _make_sample("a_bad2", config_a),
-                _make_sample("a_bad3", config_a),
-                _make_sample("b_bad1", config_b),
-                _make_sample("b_bad2", config_b),
+            texts_accepted = [_make_text(f"ok{i}", request_a) for i in range(8)]
+            rejected_texts = [
+                _make_text("a_bad1", request_a),
+                _make_text("a_bad2", request_a),
+                _make_text("a_bad3", request_a),
+                _make_text("b_bad1", request_b),
+                _make_text("b_bad2", request_b),
             ]
 
             verifier = MagicMock()
             verifier.verify.side_effect = [
                 (
-                    [_scored(s, 0.9) for s in accepted_samples],
-                    [_scored(s, 0.2) for s in rejected_samples],
+                    [_scored(s, 0.9) for s in texts_accepted],
+                    [_scored(s, 0.2) for s in rejected_texts],
                 ),
                 (
                     [
-                        _scored(_make_sample("regen1", config_a), 0.8),
-                        _scored(_make_sample("regen2", config_a), 0.8),
+                        _scored(_make_text("regen1", request_a), 0.8),
+                        _scored(_make_text("regen2", request_a), 0.8),
                     ],
                     [],
                 ),
             ]
 
             generator = AsyncMock()
-            generator.generate_for_configs.return_value = GenerationResult(
-                samples=[
-                    _make_sample("regen1", config_a),
-                    _make_sample("regen2", config_a),
+            generator.generate_for_requests.return_value = GenerationResult(
+                texts=[
+                    _make_text("regen1", request_a),
+                    _make_text("regen2", request_a),
                 ]
             )
 
             accepted, meta, warnings = await _run_loop(verifier, generator,
-                accepted_samples + rejected_samples,
-                self._features(spp=20),
+                texts_accepted + rejected_texts,
+                self._parameters(spp=20),
                 threshold=0.6,
-                samples_needed=10,
+                texts_needed=10,
             )
 
             assert len(accepted) == 10
-            # Deficit was 2, not 5 — config_requests should total at most 2
-            call_args = generator.generate_for_configs.call_args
-            config_requests = call_args.kwargs["config_requests"]
-            total_requested = sum(c for _, c in config_requests)
+            # Deficit was 2, not 5 — request_counts should total at most 2
+            call_args = generator.generate_for_requests.call_args
+            request_counts = call_args.kwargs["request_counts"]
+            total_requested = sum(c for _, c in request_counts)
             assert total_requested == 2
 
         asyncio.run(run())
 
     def test_empty_regeneration_terminates(self):
-        """Generator returns no samples → terminates."""
+        """Generator returns no texts → terminates."""
 
         async def run():
-            config = _make_config("A")
-            bad = _make_sample("bad", config)
+            request = _make_request("A")
+            bad = _make_text("bad", request)
 
             verifier = MagicMock()
             verifier.verify.return_value = ([], [_scored(bad, 0.2)])
 
             generator = AsyncMock()
-            generator.generate_for_configs.return_value = GenerationResult(samples=[])
+            generator.generate_for_requests.return_value = GenerationResult(texts=[])
 
             accepted, meta, warnings = await _run_loop(verifier, generator,
-                [bad], self._features(spp=20), threshold=0.6, samples_needed=1
+                [bad], self._parameters(spp=20), threshold=0.6, texts_needed=1
             )
 
             assert len(accepted) == 0
@@ -385,32 +385,32 @@ class TestVerificationLoop:
         asyncio.run(run())
 
     def test_prompt_preserved_in_regen_request(self):
-        """The config passed to generate_for_configs includes the original prompt."""
+        """The request passed to generate_for_requests includes the original prompt."""
 
         async def run():
-            config = _make_config("A")
-            bad = _make_sample("bad", config)
+            request = _make_request("A")
+            bad = _make_text("bad", request)
 
             verifier = MagicMock()
             verifier.verify.side_effect = [
                 ([], [_scored(bad, 0.2)]),
-                ([_scored(_make_sample("good", config), 0.9)], []),
+                ([_scored(_make_text("good", request), 0.9)], []),
             ]
 
             generator = AsyncMock()
-            generator.generate_for_configs.return_value = GenerationResult(
-                samples=[_make_sample("good", config)]
+            generator.generate_for_requests.return_value = GenerationResult(
+                texts=[_make_text("good", request)]
             )
 
             await _run_loop(verifier, generator,
-                [bad], self._features(spp=20), threshold=0.6, samples_needed=1
+                [bad], self._parameters(spp=20), threshold=0.6, texts_needed=1
             )
 
-            call_args = generator.generate_for_configs.call_args
-            config_requests = call_args.kwargs["config_requests"]
-            req_config, _ = config_requests[0]
-            # The original prompt is preserved in the config
-            assert req_config["prompt"] == "Generate data for config A"
+            call_args = generator.generate_for_requests.call_args
+            request_counts = call_args.kwargs["request_counts"]
+            regenerated_request, _ = request_counts[0]
+            # The original prompt is preserved in the request
+            assert regenerated_request["prompt"] == "Generate data for request A"
 
         asyncio.run(run())
 
@@ -418,87 +418,87 @@ class TestVerificationLoop:
         """PACE scenario: optimized_prompt flows through to regeneration."""
 
         async def run():
-            config = _make_config("A", optimized=True)
-            bad = _make_sample("bad", config)
+            request = _make_request("A", optimized=True)
+            bad = _make_text("bad", request)
 
             verifier = MagicMock()
             verifier.verify.side_effect = [
                 ([], [_scored(bad, 0.2)]),
-                ([_scored(_make_sample("good", config), 0.9)], []),
+                ([_scored(_make_text("good", request), 0.9)], []),
             ]
 
             generator = AsyncMock()
-            generator.generate_for_configs.return_value = GenerationResult(
-                samples=[_make_sample("good", config)]
+            generator.generate_for_requests.return_value = GenerationResult(
+                texts=[_make_text("good", request)]
             )
 
             await _run_loop(verifier, generator,
-                [bad], self._features(spp=20), threshold=0.6, samples_needed=1
+                [bad], self._parameters(spp=20), threshold=0.6, texts_needed=1
             )
 
-            call_args = generator.generate_for_configs.call_args
-            config_requests = call_args.kwargs["config_requests"]
-            req_config, _ = config_requests[0]
-            assert req_config.get("optimized_prompt") == "Optimized prompt for config A"
+            call_args = generator.generate_for_requests.call_args
+            request_counts = call_args.kwargs["request_counts"]
+            regenerated_request, _ = request_counts[0]
+            assert regenerated_request.get("optimized_prompt") == "Optimized prompt for request A"
 
         asyncio.run(run())
 
     def test_metadata_structure(self):
-        """Verify alignment_verification metadata has expected keys."""
+        """Check alignment_verification metadata has expected keys."""
 
         async def run():
-            config = _make_config("A")
-            samples = [_make_sample("s1", config)]
+            request = _make_request("A")
+            texts = [_make_text("s1", request)]
 
             verifier = MagicMock()
             verifier.verify.return_value = (
-                [_scored(samples[0], 0.9)],
+                [_scored(texts[0], 0.9)],
                 [],
             )
 
             generator = AsyncMock()
             _, meta, _ = await _run_loop(verifier, generator,
-                samples, self._features(), threshold=0.6, samples_needed=1
+                texts, self._parameters(), threshold=0.6, texts_needed=1
             )
 
-            assert "alignment_threshold" in meta
-            assert "max_retries" in meta
+            assert "threshold" in meta
+            assert "retry_budget" in meta
             assert "attempts_used" in meta
-            assert "requested_samples" in meta
-            assert "accepted_samples" in meta
-            assert "alignment_deficit" in meta
+            assert "texts_requested" in meta
+            assert "texts_accepted" in meta
+            assert "deficit" in meta
             assert "termination_reason" in meta
             assert "attempt_trace" in meta
-            assert "total_generated_across_retries" in meta
+            assert "texts_generated" in meta
 
         asyncio.run(run())
 
-    def test_attempt_trace_includes_rejected_configs(self):
-        """attempt_trace should include rejected_configs count."""
+    def test_attempt_trace_includes_rejected_requests(self):
+        """attempt_trace should include rejected_requests count."""
 
         async def run():
-            config_a = _make_config("A")
-            config_b = _make_config("B")
-            samples = [
-                _make_sample("a1", config_a),
-                _make_sample("b1", config_b),
+            request_a = _make_request("A")
+            request_b = _make_request("B")
+            texts = [
+                _make_text("a1", request_a),
+                _make_text("b1", request_b),
             ]
 
             verifier = MagicMock()
             verifier.verify.return_value = (
                 [],
-                [_scored(s, 0.2) for s in samples],
+                [_scored(s, 0.2) for s in texts],
             )
 
             generator = AsyncMock()
-            generator.generate_for_configs.return_value = GenerationResult(samples=[])
+            generator.generate_for_requests.return_value = GenerationResult(texts=[])
 
             _, meta, _ = await _run_loop(verifier, generator,
-                samples, self._features(spp=20), threshold=0.6, samples_needed=2
+                texts, self._parameters(spp=20), threshold=0.6, texts_needed=2
             )
 
-            # First attempt should show 2 rejected configs
+            # First attempt should show 2 rejected requests
             trace = meta["attempt_trace"][0]
-            assert trace["rejected_configs"] == 2
+            assert trace["rejected_requests"] == 2
 
         asyncio.run(run())

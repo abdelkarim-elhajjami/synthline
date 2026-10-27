@@ -13,7 +13,7 @@ async def upload_glossary(
     request: Request,
     deps: Dependencies = Depends(get_dependencies),
 ) -> Dict[str, Any]:
-    """Upload and activate a glossary YAML at runtime."""
+    """Upload and activate a contextual glossary YAML at runtime."""
     filename, payload = await parse_upload(request)
 
     if not (filename.lower().endswith(".yaml") or filename.lower().endswith(".yml")):
@@ -22,7 +22,7 @@ async def upload_glossary(
     try:
         result = deps.update_glossary(payload)
     except Exception as exc:
-        raise HTTPException(status_code=400, detail=f"Invalid glossary YAML: {exc}")
+        raise HTTPException(status_code=400, detail=f"Invalid contextual glossary YAML: {exc}")
 
     return {
         "status": "uploaded",

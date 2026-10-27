@@ -9,52 +9,52 @@ client = TestClient(app)
 
 def _mock_deps():
     deps = MagicMock()
-    deps.features = {
+    deps.fm_document = {
         "root": {"name": "Artefact"},
-        "artefact_type": "Requirement",
+        "data_type": "Requirement",
         "source_path": "config/fm.xml",
     }
-    deps.update_feature_model.return_value = deps.features
+    deps.update_feature_model.return_value = deps.fm_document
     deps.update_glossary.return_value = {"entries": 2, "replaced": False}
     return deps
 
 
-def test_get_features_success():
+def test_get_feature_model_success():
     mock_deps = _mock_deps()
     app.dependency_overrides[get_dependencies] = lambda: mock_deps
     try:
-        response = client.get("/api/features")
+        response = client.get("/api/feature-model")
         assert response.status_code == 200
-        assert response.json()["artefact_type"] == "Requirement"
+        assert response.json()["data_type"] == "Requirement"
     finally:
         app.dependency_overrides = {}
 
 
-def test_upload_features_success():
+def test_upload_feature_model_success():
     mock_deps = _mock_deps()
     app.dependency_overrides[get_dependencies] = lambda: mock_deps
     try:
         xml_payload = b"""<?xml version="1.0" encoding="UTF-8"?><extendedFeatureModel><struct><and name="Artefact"/></struct></extendedFeatureModel>"""
         response = client.post(
-            "/api/features/upload",
+            "/api/feature-model/upload",
             content=xml_payload,
             headers={"Content-Type": "application/xml", "x-filename": "fm.xml"},
         )
         assert response.status_code == 200
         data = response.json()
         assert data["status"] == "uploaded"
-        assert data["artefact_type"] == "Requirement"
+        assert data["data_type"] == "Requirement"
         mock_deps.update_feature_model.assert_called_once()
     finally:
         app.dependency_overrides = {}
 
 
-def test_upload_features_rejects_non_xml():
+def test_upload_feature_model_rejects_non_xml():
     mock_deps = _mock_deps()
     app.dependency_overrides[get_dependencies] = lambda: mock_deps
     try:
         response = client.post(
-            "/api/features/upload",
+            "/api/feature-model/upload",
             content=b"not xml",
             headers={"Content-Type": "text/plain", "x-filename": "fm.txt"},
         )

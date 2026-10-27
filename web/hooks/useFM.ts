@@ -8,7 +8,7 @@ export function useFM() {
 
     const fetchFM = useCallback(async () => {
         try {
-            const response = await fetch('/api/features', {
+            const response = await fetch('/api/feature-model', {
                 headers: {
                     'X-Session-ID': getSessionId(),
                 },
@@ -17,10 +17,10 @@ export function useFM() {
                 const data = await response.json();
                 setFm(data as FMDocument);
             } else {
-                console.error('Failed to fetch features:', response.statusText);
+                console.error('Failed to fetch the feature model:', response.statusText);
             }
         } catch (error) {
-            console.error('Error fetching features:', error);
+            console.error('Error fetching the feature model:', error);
         } finally {
             setLoadingFM(false);
         }
@@ -32,7 +32,7 @@ export function useFM() {
 
     const uploadFM = useCallback(async (file: File) => {
         const buffer = await file.arrayBuffer();
-        const response = await fetch('/api/features/upload', {
+        const response = await fetch('/api/feature-model/upload', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/xml',

@@ -18,92 +18,92 @@ def _resolver(fm_path: str = FM_FIXTURE) -> FMResolver:
     return FMResolver(FM(fm_path))
 
 
-def _resolve(fm_configuration: dict, fm_path: str = FM_FIXTURE) -> list:
-    return _resolver(fm_path).resolve(fm_configuration)
+def _resolve(coverage_selection: dict, fm_path: str = FM_FIXTURE) -> list:
+    return _resolver(fm_path).resolve(coverage_selection)
 
 
-def _base_config(**overrides) -> dict:
-    cfg = {
-        "selected_options": {
+def _base_selection(**overrides) -> dict:
+    selection = {
+        "selected_values": {
             "Artefact.Requirement.Description.DescriptionType": ["ProseNL"],
         },
-        "string_values": {
+        "free_entry_values": {
             "Artefact.Requirement.Description.Language": ["EN"],
         },
         "selected_features": [],
         "or_group_mode": {},
     }
 
-    selected_options = overrides.pop("selected_options", None)
-    if selected_options:
-        cfg["selected_options"].update(selected_options)
+    selected_values = overrides.pop("selected_values", None)
+    if selected_values:
+        selection["selected_values"].update(selected_values)
 
-    string_values = overrides.pop("string_values", None)
-    if string_values:
-        cfg["string_values"].update(string_values)
+    free_entry_values = overrides.pop("free_entry_values", None)
+    if free_entry_values:
+        selection["free_entry_values"].update(free_entry_values)
 
     or_group_mode = overrides.pop("or_group_mode", None)
     if or_group_mode:
-        cfg["or_group_mode"].update(or_group_mode)
+        selection["or_group_mode"].update(or_group_mode)
 
-    cfg.update(overrides)
-    return cfg
+    selection.update(overrides)
+    return selection
 
 
-def _constraint_config(
+def _constraint_selection(
     description_type: str,
     quality_profile: str,
     ears: str = "Ubiquitous",
     defect_children: Optional[List[str]] = None,
 ) -> dict:
-    """Build common config used by constraint-focused tests."""
+    """Build the common coverage selection used by constraint-focused tests."""
     desc_path = "Artefact.Requirement.Description.DescriptionType"
     qp_path = "Artefact.Requirement.QualityProfile"
     ears_path = "Artefact.Requirement.Description.DescriptionType.ControlledNL.EARS"
 
-    selected_options = {
+    selected_values = {
         desc_path: [description_type],
         qp_path: [quality_profile],
     }
     if description_type == "ControlledNL":
-        selected_options[ears_path] = [ears]
+        selected_values[ears_path] = [ears]
     if quality_profile == "DefectInjection" and defect_children:
-        selected_options[f"{qp_path}.{quality_profile}"] = defect_children
+        selected_values[f"{qp_path}.{quality_profile}"] = defect_children
 
-    return _base_config(selected_options=selected_options)
+    return _base_selection(selected_values=selected_values)
 
 
 # ─── ALT group semantics — each selected child produces a separate variant ───
 class TestAltGroupSemantics:
-    """Alt groups produce one atomic config per selected child (split)."""
+    """XOR (alt) groups produce one configuration per selected child."""
 
     def test_single_selection(self):
         """Selecting one child in an alt group → one variant."""
-        cfg = _base_config(selected_options={
+        selection = _base_selection(selected_values={
             "Artefact.Requirement.RequirementType": [
                 "Artefact.Requirement.RequirementType.Functional",
             ],
         })
-        configs = _resolve(cfg)
-        rt_values = [c.get("Artefact.Requirement.RequirementType") for c in configs]
+        configurations = _resolve(selection)
+        rt_values = [c.get("Artefact.Requirement.RequirementType") for c in configurations]
         assert rt_values.count("Functional") == 1
 
     def test_multiple_selections_split_into_variants(self):
         """Selecting multiple children → one separate variant per child."""
-        cfg = _base_config(selected_options={
+        selection = _base_selection(selected_values={
             "Artefact.Requirement.RequirementType": [
                 "Artefact.Requirement.RequirementType.Functional",
                 "Artefact.Requirement.RequirementType.Quality",
             ],
         })
-        configs = _resolve(cfg)
-        rt_values = {c.get("Artefact.Requirement.RequirementType") for c in configs}
+        configurations = _resolve(selection)
+        rt_values = {c.get("Artefact.Requirement.RequirementType") for c in configurations}
         assert "Functional" in rt_values
         assert "Quality" in rt_values
 
     def test_nested_alt_multiplies_variants(self):
         """Alt inside alt → cross-product of variants."""
-        cfg = _base_config(selected_options={
+        selection = _base_selection(selected_values={
             "Artefact.Requirement.RequirementType": [
                 "Artefact.Requirement.RequirementType.Functional",
             ],
@@ -112,9 +112,9 @@ class TestAltGroupSemantics:
                 "Artefact.Requirement.AbstractionLevel.DetailedLevel",
             ],
         })
-        configs = _resolve(cfg)
+        configurations = _resolve(selection)
         # Functional × (HighLevel, DetailedLevel) = 2 variants
-        assert len(configs) == 2
+        assert len(configurations) == 2
 
 
 # ─── OR group semantics — split vs combine modes ────────────────────────────
@@ -123,8 +123,8 @@ class TestOrGroupSemantics:
 
     def test_or_split_mode(self):
         """Or split → one variant per selected child."""
-        cfg = _base_config(
-            selected_options={
+        selection = _base_selection(
+            selected_values={
                 "Artefact.Requirement.QualityProfile": [
                     "Artefact.Requirement.QualityProfile.DefectInjection",
                 ],
@@ -137,10 +137,10 @@ class TestOrGroupSemantics:
                 "Artefact.Requirement.QualityProfile.DefectInjection": "split",
             },
         )
-        configs = _resolve(cfg)
+        configurations = _resolve(selection)
         di_values = [
             c.get("Artefact.Requirement.QualityProfile.DefectInjection")
-            for c in configs
+            for c in configurations
         ]
         # Each defect child is a separate string variant
         assert "Ambiguous" in di_values
@@ -149,8 +149,8 @@ class TestOrGroupSemantics:
 
     def test_or_combine_mode(self):
         """Or combine → all selected children in a single list value."""
-        cfg = _base_config(
-            selected_options={
+        selection = _base_selection(
+            selected_values={
                 "Artefact.Requirement.QualityProfile": [
                     "Artefact.Requirement.QualityProfile.DefectInjection",
                 ],
@@ -163,11 +163,11 @@ class TestOrGroupSemantics:
                 "Artefact.Requirement.QualityProfile.DefectInjection": "combine",
             },
         )
-        configs = _resolve(cfg)
-        # Should be a single config with a list value
+        configurations = _resolve(selection)
+        # Should be a single configuration with a list value
         di_values = [
             c.get("Artefact.Requirement.QualityProfile.DefectInjection")
-            for c in configs
+            for c in configurations
             if c.get("Artefact.Requirement.QualityProfile.DefectInjection") is not None
         ]
         assert len(di_values) >= 1
@@ -177,44 +177,44 @@ class TestOrGroupSemantics:
 
     def test_selected_or_group_without_children_is_invalid(self):
         """Selecting DefectInjection without picking any child is invalid."""
-        cfg = _base_config(
-            selected_options={
+        selection = _base_selection(
+            selected_values={
                 "Artefact.Requirement.QualityProfile": [
                     "Artefact.Requirement.QualityProfile.DefectInjection",
                 ],
             },
         )
         with pytest.raises(ValueError, match="No valid FM configurations"):
-            _resolve(cfg)
+            _resolve(selection)
 
 
-# ─── AND group semantics — combine via selected_options ───────────────────────
+# ─── AND group semantics — combine via selected_values ───────────────────────
 class TestAndGroupSemantics:
-    """And groups with selected_options use combine semantics."""
+    """And groups with selected_values use combine semantics."""
 
     def test_and_group_single_selection(self):
         """Selecting one child in an and group → value is a list with one name."""
         ctx_path = "Artefact.Requirement.Context"
-        cfg = _base_config(selected_options={
+        selection = _base_selection(selected_values={
             ctx_path: [f"{ctx_path}.Usage"],
         })
-        configs = _resolve(cfg, FM_FIXTURE)
-        ctx_values = [c.get(ctx_path) for c in configs if c.get(ctx_path) is not None]
+        configurations = _resolve(selection, FM_FIXTURE)
+        ctx_values = [c.get(ctx_path) for c in configurations if c.get(ctx_path) is not None]
         assert len(ctx_values) >= 1
         assert ctx_values[0] == ["Usage"]
 
     def test_and_group_multiple_selections_combine(self):
         """Selecting multiple children → all appear together in every variant."""
         ctx_path = "Artefact.Requirement.Context"
-        cfg = _base_config(selected_options={
+        selection = _base_selection(selected_values={
             ctx_path: [
                 f"{ctx_path}.Usage",
                 f"{ctx_path}.Business",
                 f"{ctx_path}.Technical",
             ],
         })
-        configs = _resolve(cfg, FM_FIXTURE)
-        ctx_values = [c.get(ctx_path) for c in configs if c.get(ctx_path) is not None]
+        configurations = _resolve(selection, FM_FIXTURE)
+        ctx_values = [c.get(ctx_path) for c in configurations if c.get(ctx_path) is not None]
         assert len(ctx_values) >= 1
         # All three appear together (combine, not split)
         assert set(ctx_values[0]) == {"Usage", "Business", "Technical"}
@@ -222,39 +222,39 @@ class TestAndGroupSemantics:
     def test_and_group_does_not_split(self):
         """And group with 3 selections → does NOT produce 3 separate variants."""
         ctx_path = "Artefact.Requirement.Context"
-        cfg = _base_config(selected_options={
+        selection = _base_selection(selected_values={
             ctx_path: [
                 f"{ctx_path}.Usage",
                 f"{ctx_path}.Business",
             ],
         })
-        configs = _resolve(cfg, FM_FIXTURE)
+        configurations = _resolve(selection, FM_FIXTURE)
         # Only 1 variant (combined), not 2 (split)
-        ctx_variants = [c for c in configs if c.get(ctx_path)]
+        ctx_variants = [c for c in configurations if c.get(ctx_path)]
         assert len(ctx_variants) == 1
 
     def test_and_group_empty_selection_is_valid_with_minimum_mandatory_defaults(self):
-        """Baseline config with mandatory defaults remains valid."""
-        cfg = _base_config()
-        configs = _resolve(cfg, FM_FIXTURE)
-        assert len(configs) >= 1
+        """Baseline selection with mandatory defaults yields a valid configuration."""
+        selection = _base_selection()
+        configurations = _resolve(selection, FM_FIXTURE)
+        assert len(configurations) >= 1
 
     def test_and_group_with_other_selections(self):
         """And group selections combine correctly with alt group selections."""
         ctx_path = "Artefact.Requirement.Context"
         abs_path = "Artefact.Requirement.AbstractionLevel"
-        cfg = _base_config(selected_options={
+        selection = _base_selection(selected_values={
             ctx_path: [f"{ctx_path}.Business"],
             abs_path: [
                 f"{abs_path}.HighLevel",
                 f"{abs_path}.DetailedLevel",
             ],
         })
-        configs = _resolve(cfg, FM_FIXTURE)
+        configurations = _resolve(selection, FM_FIXTURE)
         # Business context × (HighLevel, DetailedLevel) = 2 variants
-        configs_with_ctx = [c for c in configs if c.get(ctx_path)]
-        assert len(configs_with_ctx) == 2
-        for c in configs_with_ctx:
+        configurations_with_context = [c for c in configurations if c.get(ctx_path)]
+        assert len(configurations_with_context) == 2
+        for c in configurations_with_context:
             assert c[ctx_path] == ["Business"]
 
 
@@ -264,7 +264,7 @@ class TestAndGroupMandatoryChildren:
 
     def test_mandatory_children_included_in_and_resolution(self):
         """Build a minimal in-memory FM with an and group that has a
-        mandatory child + optional children selected via selected_options.
+        mandatory child + optional children selected via selected_values.
         The mandatory child must appear in the resolved variant."""
         import os
         import tempfile
@@ -291,16 +291,16 @@ class TestAndGroupMandatoryChildren:
             fm = FM(path)
             resolver = FMResolver(fm)
 
-            cfg = {
-                "selected_options": {
+            selection = {
+                "selected_values": {
                     "Root.Group": ["Root.Group.OptionalA"],
                 },
-                "string_values": {},
+                "free_entry_values": {},
                 "selected_features": [],
                 "or_group_mode": {},
             }
-            configs = resolver.resolve(cfg)
-            group_values = [c.get("Root.Group") for c in configs if c.get("Root.Group")]
+            configurations = resolver.resolve(selection)
+            group_values = [c.get("Root.Group") for c in configurations if c.get("Root.Group")]
             assert len(group_values) >= 1
             # Mandatory child must be included alongside selected optional
             assert "AlwaysOn" in group_values[0]
@@ -321,14 +321,14 @@ class TestAndWrapperInAlt:
         func_path = f"{rt_path}.Functional"
         subtype_path = f"{func_path}.FunctionalSubtype"
 
-        cfg = _base_config(selected_options={
+        selection = _base_selection(selected_values={
             rt_path: [func_path],
             subtype_path: [f"{subtype_path}.DataPerspective"],
         })
-        configs = _resolve(cfg, FM_FIXTURE)
-        rt_values = [c.get(rt_path) for c in configs if c.get(rt_path)]
+        configurations = _resolve(selection, FM_FIXTURE)
+        rt_values = [c.get(rt_path) for c in configurations if c.get(rt_path)]
         assert "Functional" in rt_values
-        sub_values = [c.get(subtype_path) for c in configs if c.get(subtype_path)]
+        sub_values = [c.get(subtype_path) for c in configurations if c.get(subtype_path)]
         assert "DataPerspective" in sub_values
 
     def test_and_wrapper_multiple_subtypes_split(self):
@@ -337,15 +337,15 @@ class TestAndWrapperInAlt:
         func_path = f"{rt_path}.Functional"
         subtype_path = f"{func_path}.FunctionalSubtype"
 
-        cfg = _base_config(selected_options={
+        selection = _base_selection(selected_values={
             rt_path: [func_path],
             subtype_path: [
                 f"{subtype_path}.DataPerspective",
                 f"{subtype_path}.BehavioralPerspective",
             ],
         })
-        configs = _resolve(cfg, FM_FIXTURE)
-        sub_values = [c.get(subtype_path) for c in configs if c.get(subtype_path)]
+        configurations = _resolve(selection, FM_FIXTURE)
+        sub_values = [c.get(subtype_path) for c in configurations if c.get(subtype_path)]
         assert "DataPerspective" in sub_values
         assert "BehavioralPerspective" in sub_values
         # Alt inside and → split = 2 variants
@@ -362,13 +362,13 @@ class TestConstraintEnforcementAcrossGroups:
         qp_path = "Artefact.Requirement.QualityProfile"
         ears_path = f"{desc_path}.ControlledNL.EARS"
 
-        cfg = _base_config(selected_options={
+        selection = _base_selection(selected_values={
             desc_path: ["ControlledNL"],
             ears_path: ["Ubiquitous"],
             qp_path: ["WellFormed"],
         })
-        configs = _resolve(cfg, FM_FIXTURE)
-        qp_values = [c.get(qp_path) for c in configs if c.get(qp_path)]
+        configurations = _resolve(selection, FM_FIXTURE)
+        qp_values = [c.get(qp_path) for c in configurations if c.get(qp_path)]
         assert "WellFormed" in qp_values
 
     def test_constraint_violation_pruned_with_and_groups(self):
@@ -378,15 +378,15 @@ class TestConstraintEnforcementAcrossGroups:
         ears_path = f"{desc_path}.ControlledNL.EARS"
         defective_path = f"{qp_path}.DefectInjection"
 
-        cfg = _base_config(selected_options={
+        selection = _base_selection(selected_values={
             desc_path: ["ControlledNL"],
             ears_path: ["Ubiquitous"],
             qp_path: ["DefectInjection"],
             defective_path: ["Ambiguous"],
         })
-        cfg["allow_empty_fallback"] = False
+        selection["allow_empty_fallback"] = False
         with pytest.raises(ValueError, match="No valid FM configurations"):
-            _resolve(cfg, FM_FIXTURE)
+            _resolve(selection, FM_FIXTURE)
 
     def test_constraint_violation_can_opt_into_empty_fallback(self):
         """When requested, fully pruned variants return explicit empty fallback."""
@@ -395,47 +395,47 @@ class TestConstraintEnforcementAcrossGroups:
         ears_path = f"{desc_path}.ControlledNL.EARS"
         defective_path = f"{qp_path}.DefectInjection"
 
-        cfg = _base_config(
-            selected_options={
+        selection = _base_selection(
+            selected_values={
                 desc_path: ["ControlledNL"],
                 ears_path: ["Ubiquitous"],
                 qp_path: ["DefectInjection"],
                 defective_path: ["Ambiguous"],
             },
         )
-        cfg["allow_empty_fallback"] = True
+        selection["allow_empty_fallback"] = True
 
-        configs = _resolve(cfg, FM_FIXTURE)
-        assert len(configs) == 1
-        assert set(configs[0].keys()) == {"__fm_constraints__"}
+        configurations = _resolve(selection, FM_FIXTURE)
+        assert len(configurations) == 1
+        assert set(configurations[0].keys()) == {"__configuration__"}
 
 
 class TestConstraintEnforcement:
     """Constraint pruning and implication behavior on the original FM fixture."""
 
     def test_controlled_nl_with_wellformed_is_valid(self):
-        configs = _resolve(_constraint_config("ControlledNL", "WellFormed"), FM_FIXTURE)
-        quality_values = [c.get("Artefact.Requirement.QualityProfile") for c in configs]
+        configurations = _resolve(_constraint_selection("ControlledNL", "WellFormed"), FM_FIXTURE)
+        quality_values = [c.get("Artefact.Requirement.QualityProfile") for c in configurations]
         assert "WellFormed" in quality_values
 
     def test_controlled_nl_with_defect_injection_is_pruned(self):
-        cfg = _constraint_config(
+        selection = _constraint_selection(
             "ControlledNL",
             "DefectInjection",
             defect_children=["Ambiguous"],
         )
-        cfg["allow_empty_fallback"] = False
+        selection["allow_empty_fallback"] = False
         with pytest.raises(ValueError, match="No valid FM configurations"):
-            _resolve(cfg, FM_FIXTURE)
+            _resolve(selection, FM_FIXTURE)
 
     def test_prose_nl_with_defect_injection_is_valid(self):
-        cfg = _constraint_config(
+        selection = _constraint_selection(
             "ProseNL",
             "DefectInjection",
             defect_children=["Ambiguous"],
         )
-        configs = _resolve(cfg, FM_FIXTURE)
-        quality_values = [c.get("Artefact.Requirement.QualityProfile") for c in configs]
+        configurations = _resolve(selection, FM_FIXTURE)
+        quality_values = [c.get("Artefact.Requirement.QualityProfile") for c in configurations]
         assert "DefectInjection" in quality_values
 
     def test_partial_pruning_mixed_description_types(self):
@@ -444,29 +444,29 @@ class TestConstraintEnforcement:
         ears_path = "Artefact.Requirement.Description.DescriptionType.ControlledNL.EARS"
         di_path = "Artefact.Requirement.QualityProfile.DefectInjection"
 
-        cfg = _base_config(
-            selected_options={
+        selection = _base_selection(
+            selected_values={
                 desc_path: ["ProseNL", "ControlledNL"],
                 ears_path: ["Ubiquitous"],
                 qp_path: ["WellFormed", "DefectInjection"],
                 di_path: ["Ambiguous"],
             },
         )
-        configs = _resolve(cfg, FM_FIXTURE)
-        assert len(configs) >= 1
+        configurations = _resolve(selection, FM_FIXTURE)
+        assert len(configurations) >= 1
 
-        for c in configs:
+        for c in configurations:
             desc = c.get(desc_path)
             qp = c.get(qp_path)
             if desc == "ControlledNL":
                 assert qp != "DefectInjection"
 
-        prose_qps = {c.get(qp_path) for c in configs if c.get(desc_path) == "ProseNL"}
+        prose_qps = {c.get(qp_path) for c in configurations if c.get(desc_path) == "ProseNL"}
         assert "WellFormed" in prose_qps
         assert "DefectInjection" in prose_qps
 
         ctrl_wf = [
-            c for c in configs
+            c for c in configurations
             if c.get(desc_path) == "ControlledNL" and c.get(qp_path) == "WellFormed"
         ]
         assert len(ctrl_wf) >= 1
@@ -476,7 +476,7 @@ class TestConstraintOperators:
     """Parser and resolver should support all implemented boolean operators."""
 
     @staticmethod
-    def _run(xml: str, cfg: dict):
+    def _run(xml: str, selection: dict):
         import os
         import tempfile
 
@@ -484,7 +484,7 @@ class TestConstraintOperators:
         try:
             with os.fdopen(fd, "w") as f:
                 f.write(xml)
-            return FMResolver(FM(path)).resolve(cfg)
+            return FMResolver(FM(path)).resolve(selection)
         finally:
             os.unlink(path)
 
@@ -503,14 +503,14 @@ class TestConstraintOperators:
     <rule><not><var>A</var></not></rule>
   </constraints>
 </extendedFeatureModel>"""
-        cfg = {
-            "selected_options": {"Root.Pick": ["A", "B"]},
-            "string_values": {},
+        selection = {
+            "selected_values": {"Root.Pick": ["A", "B"]},
+            "free_entry_values": {},
             "selected_features": [],
             "or_group_mode": {},
         }
-        configs = self._run(xml, cfg)
-        picked = {c.get("Root.Pick") for c in configs}
+        configurations = self._run(xml, selection)
+        picked = {c.get("Root.Pick") for c in configurations}
         assert picked == {"B"}
 
     def test_and_operator(self):
@@ -528,15 +528,15 @@ class TestConstraintOperators:
     <rule><and><var>A</var><var>B</var></and></rule>
   </constraints>
 </extendedFeatureModel>"""
-        cfg = {
-            "selected_options": {"Root.PickMany": ["A", "B"]},
-            "string_values": {},
+        selection = {
+            "selected_values": {"Root.PickMany": ["A", "B"]},
+            "free_entry_values": {},
             "selected_features": [],
             "or_group_mode": {"Root.PickMany": "combine"},
         }
-        configs = self._run(xml, cfg)
-        assert len(configs) == 1
-        assert set(configs[0]["Root.PickMany"]) == {"A", "B"}
+        configurations = self._run(xml, selection)
+        assert len(configurations) == 1
+        assert set(configurations[0]["Root.PickMany"]) == {"A", "B"}
 
     def test_or_operator(self):
         xml = """<?xml version="1.0" encoding="UTF-8" standalone="no"?>
@@ -553,15 +553,15 @@ class TestConstraintOperators:
     <rule><or><var>A</var><var>B</var></or></rule>
   </constraints>
 </extendedFeatureModel>"""
-        cfg = {
-            "selected_options": {"Root.PickOne": ["A"]},
-            "string_values": {},
+        selection = {
+            "selected_values": {"Root.PickOne": ["A"]},
+            "free_entry_values": {},
             "selected_features": [],
             "or_group_mode": {},
         }
-        configs = self._run(xml, cfg)
-        assert len(configs) == 1
-        assert configs[0]["Root.PickOne"] == "A"
+        configurations = self._run(xml, selection)
+        assert len(configurations) == 1
+        assert configurations[0]["Root.PickOne"] == "A"
 
     def test_eq_operator(self):
         xml = """<?xml version="1.0" encoding="UTF-8" standalone="no"?>
@@ -578,15 +578,15 @@ class TestConstraintOperators:
     <rule><eq><var>A</var><var>B</var></eq></rule>
   </constraints>
 </extendedFeatureModel>"""
-        cfg = {
-            "selected_options": {"Root.PickMany": ["A", "B"]},
-            "string_values": {},
+        selection = {
+            "selected_values": {"Root.PickMany": ["A", "B"]},
+            "free_entry_values": {},
             "selected_features": [],
             "or_group_mode": {"Root.PickMany": "combine"},
         }
-        configs = self._run(xml, cfg)
-        assert len(configs) == 1
-        assert set(configs[0]["Root.PickMany"]) == {"A", "B"}
+        configurations = self._run(xml, selection)
+        assert len(configurations) == 1
+        assert set(configurations[0]["Root.PickMany"]) == {"A", "B"}
 
     def test_nested_constraint_expression(self):
         xml = """<?xml version="1.0" encoding="UTF-8" standalone="no"?>
@@ -612,33 +612,33 @@ class TestConstraintOperators:
     </rule>
   </constraints>
 </extendedFeatureModel>"""
-        cfg = {
-            "selected_options": {
+        selection = {
+            "selected_values": {
                 "Root.Source": ["A", "B"],
                 "Root.Target": ["C", "D"],
             },
-            "string_values": {},
+            "free_entry_values": {},
             "selected_features": [],
             "or_group_mode": {},
             "allow_empty_fallback": False,
         }
         with pytest.raises(ValueError, match="No valid FM configurations"):
-            self._run(xml, cfg)
+            self._run(xml, selection)
 
 
 class TestMandatoryGroupEnforcement:
     """Mandatory group/string semantics should fail when unsatisfied."""
 
     def test_mandatory_alt_group_without_selection_is_invalid(self):
-        cfg = _base_config(
-            selected_options={
+        selection = _base_selection(
+            selected_values={
                 "Artefact.Requirement.Description.DescriptionType": [],
             },
         )
-        cfg["allow_empty_fallback"] = False
+        selection["allow_empty_fallback"] = False
 
         with pytest.raises(ValueError, match="No valid FM configurations"):
-            _resolve(cfg, FM_FIXTURE)
+            _resolve(selection, FM_FIXTURE)
 
     def test_mandatory_or_group_without_selection_is_invalid(self):
         xml = """<?xml version="1.0" encoding="UTF-8" standalone="no"?>
@@ -661,24 +661,24 @@ class TestMandatoryGroupEnforcement:
         try:
             with os.fdopen(fd, "w") as f:
                 f.write(xml)
-            cfg = _base_config()
-            cfg["allow_empty_fallback"] = False
+            selection = _base_selection()
+            selection["allow_empty_fallback"] = False
             with pytest.raises(ValueError, match="No valid FM configurations"):
-                _resolve(cfg, path)
+                _resolve(selection, path)
         finally:
             os.unlink(path)
 
     def test_mandatory_string_feature_without_value_is_invalid(self):
-        cfg = _base_config(
-            selected_options={
+        selection = _base_selection(
+            selected_values={
                 "Artefact.Requirement.Description.DescriptionType": ["ProseNL"],
             },
-            string_values={
+            free_entry_values={
                 "Artefact.Requirement.Description.Language": [],
             },
         )
-        cfg["allow_empty_fallback"] = False
+        selection["allow_empty_fallback"] = False
         with pytest.raises(ValueError, match="No valid FM configurations"):
-            _resolve(cfg, FM_FIXTURE)
+            _resolve(selection, FM_FIXTURE)
 
 

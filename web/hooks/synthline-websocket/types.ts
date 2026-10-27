@@ -1,6 +1,6 @@
 export type OperationType = "generation" | "optimization";
 
-export interface UiError {
+export interface OperationError {
     operation: OperationType;
     message: string;
 }

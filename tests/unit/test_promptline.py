@@ -39,11 +39,11 @@ def test_fm_parser_group_types_and_structure(fm_model):
     assert language.is_string_feature is True
 
 
-def test_get_atomic_configurations_or_split(promptline):
-    features = {
+def test_build_requests_or_split(promptline):
+    parameters = {
         "samples_per_prompt": 2,
-        "fm_configuration": {
-            "selected_options": {
+        "coverage_selection": {
+            "selected_values": {
                 "Artefact.Requirement.RequirementType": [
                     "Artefact.Requirement.RequirementType.Functional",
                     "Artefact.Requirement.RequirementType.Quality",
@@ -63,7 +63,7 @@ def test_get_atomic_configurations_or_split(promptline):
                     "Artefact.Requirement.QualityProfile.DefectInjection.Incomplete",
                 ],
             },
-            "string_values": {
+            "free_entry_values": {
                 "Artefact.Requirement.Description.Language": ["English"],
             },
             "selected_features": [],
@@ -73,22 +73,22 @@ def test_get_atomic_configurations_or_split(promptline):
         },
     }
 
-    configs = promptline.get_atomic_configurations(features)
-    assert len(configs) == 8
+    requests = promptline.build_requests(parameters)
+    assert len(requests) == 8
     assert all(
         isinstance(
-            config.get("Artefact.Requirement.QualityProfile.DefectInjection"),
+            request.get("Artefact.Requirement.QualityProfile.DefectInjection"),
             str,
         )
-        for config in configs
+        for request in requests
     )
 
 
-def test_get_atomic_configurations_or_combine(promptline):
-    features = {
+def test_build_requests_or_combine(promptline):
+    parameters = {
         "samples_per_prompt": 2,
-        "fm_configuration": {
-            "selected_options": {
+        "coverage_selection": {
+            "selected_values": {
                 "Artefact.Requirement.RequirementType": [
                     "Artefact.Requirement.RequirementType.Functional",
                     "Artefact.Requirement.RequirementType.Quality",
@@ -108,7 +108,7 @@ def test_get_atomic_configurations_or_combine(promptline):
                     "Artefact.Requirement.QualityProfile.DefectInjection.Incomplete",
                 ],
             },
-            "string_values": {
+            "free_entry_values": {
                 "Artefact.Requirement.Description.Language": ["English"],
             },
             "selected_features": [],
@@ -118,23 +118,23 @@ def test_get_atomic_configurations_or_combine(promptline):
         },
     }
 
-    configs = promptline.get_atomic_configurations(features)
-    assert len(configs) == 4
+    requests = promptline.build_requests(parameters)
+    assert len(requests) == 4
     assert all(
         isinstance(
-            config.get("Artefact.Requirement.QualityProfile.DefectInjection"),
+            request.get("Artefact.Requirement.QualityProfile.DefectInjection"),
             list,
         )
-        for config in configs
+        for request in requests
     )
 
 
-def test_build_prompt_uses_artefact_type_and_constraints(promptline):
-    prompt = promptline.build({
+def test_instantiate_uses_data_type_and_configuration(promptline):
+    prompt = promptline.instantiate({
         "samples_per_prompt": 3,
-        "__fm_constraints__": [
-            {"id": "g1", "label": "DescriptionType", "value": "ProseNL"},
-            {"id": "g2", "label": "Language", "value": "English"},
+        "__configuration__": [
+            {"id": "g1", "feature": "DescriptionType", "value": "ProseNL"},
+            {"id": "g2", "feature": "Language", "value": "English"},
         ],
     })
 

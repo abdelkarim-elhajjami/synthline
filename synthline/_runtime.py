@@ -8,8 +8,8 @@ from typing import Any, Dict, Optional
 
 import yaml
 
-from synthline.core.align_scorer import AlignScorer
-from synthline.core.align_verifier import AlignVerifier
+from synthline.core.alignment_scorer import AlignmentScorer
+from synthline.core.alignment_verifier import AlignmentVerifier
 from synthline.core.fm_parser import FM
 from synthline.core.generator import Generator
 from synthline.core.llm import LLMClient
@@ -28,8 +28,8 @@ class Runtime:
     promptline: Promptline
     generator: Generator
     pace: PACE
-    align_scorer: AlignScorer
-    align_verifier: AlignVerifier
+    alignment_scorer: AlignmentScorer
+    alignment_verifier: AlignmentVerifier
     logger: Logger
 
 
@@ -64,13 +64,13 @@ def create_runtime(
         ollama_base_url=keys.get("ollama_base_url") or os.environ.get("OLLAMA_BASE_URL"),
     )
 
-    # --- Scorer & Verifier ---
-    align_scorer = AlignScorer(
+    # --- Alignment Scorer & Alignment Verifier ---
+    alignment_scorer = AlignmentScorer(
         logger=logger,
-        model_name=AlignScorer.DEFAULT_MODEL_NAME,
+        model_name=AlignmentScorer.DEFAULT_MODEL_NAME,
     )
-    align_verifier = AlignVerifier(
-        align_scorer=align_scorer,
+    alignment_verifier = AlignmentVerifier(
+        alignment_scorer=alignment_scorer,
         logger=logger,
     )
 
@@ -90,16 +90,16 @@ def create_runtime(
         promptline=promptline,
         generator=generator,
         pace=pace,
-        align_scorer=align_scorer,
-        align_verifier=align_verifier,
+        alignment_scorer=alignment_scorer,
+        alignment_verifier=alignment_verifier,
         logger=logger,
     )
 
 
 def runtime_from_deps(deps: Any) -> Runtime:
-    """Create a Runtime by reusing objects from a Dependencies instance.
+    """Create a Runtime by reusing objects from a Dependencies container.
 
-    Used by Web UI service adapters to avoid re-initializing heavy objects
+    Used by web interface service adapters to avoid re-initializing heavy objects
     (FM parser, NLI model, LLM clients) that already live in the DI container.
     """
     return Runtime(
@@ -109,8 +109,8 @@ def runtime_from_deps(deps: Any) -> Runtime:
         promptline=deps.promptline,
         generator=deps.generator,
         pace=deps.pace,
-        align_scorer=deps.align_scorer,
-        align_verifier=deps.align_verifier,
+        alignment_scorer=deps.alignment_scorer,
+        alignment_verifier=deps.alignment_verifier,
         logger=deps.logger,
     )
 

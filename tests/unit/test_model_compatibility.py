@@ -2,7 +2,7 @@ import pytest
 
 from synthline.core.model_compatibility import (
     is_reasoning_model,
-    validate_model_compatibility,
+    check_model_compatibility,
 )
 
 
@@ -17,5 +17,5 @@ from synthline.core.model_compatibility import (
 )
 def test_standard_chat_models_are_allowed(model):
     assert is_reasoning_model(model) is False
-    validate_model_compatibility(model)
+    check_model_compatibility(model)
 

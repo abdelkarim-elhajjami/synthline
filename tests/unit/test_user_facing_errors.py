@@ -1,6 +1,6 @@
 from synthline.errors import (
     AlignmentVerificationError,
-    ProviderConfigurationError,
+    ProviderSetupError,
     StructuredOutputCompatibilityError,
     StructuredOutputError,
 )
@@ -9,14 +9,14 @@ from utils.errors import operation_error_message
 
 def test_structured_output_errors_are_returned_without_technical_prefix():
     compatibility = StructuredOutputCompatibilityError("Choose a compatible model.")
-    validation = StructuredOutputError("The model returned the wrong schema.")
+    schema_error = StructuredOutputError("The model returned the wrong schema.")
 
     assert operation_error_message("generation", compatibility) == str(compatibility)
-    assert operation_error_message("optimization", validation) == str(validation)
+    assert operation_error_message("optimization", schema_error) == str(schema_error)
 
 
 def test_provider_and_verification_errors_are_returned_without_technical_prefix():
-    provider = ProviderConfigurationError("Set OLLAMA_BASE_URL.")
+    provider = ProviderSetupError("Set OLLAMA_BASE_URL.")
     verification = AlignmentVerificationError("NLI model failed.")
 
     assert operation_error_message("generation", provider) == str(provider)

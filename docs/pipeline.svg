@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" font-family="'Source Sans 3', 'Helvetica Neue', Arial, sans-serif">
+  <title>Constrained Generation: inputs, steps, and the artifacts passed between them</title>
+  <style>
+    .t { fill: #1F2F3F; font-size: 15px; }
+    .b { font-weight: 700; }
+    .title { fill: #00386E; font-size: 21px; font-weight: 700; }
+    .note { fill: #5C6B78; font-size: 13px; }
+    .panel { fill: #F5F8FB; stroke: #D3DDE8; stroke-width: 1.2; }
+    .action { fill: #FFFFFF; stroke: #809CB7; stroke-width: 1.3; }
+    .artifact { fill: #FFFFFF; stroke: #00386E; stroke-width: 1.7; }
+    .optional { fill: #FDF9F1; stroke: #8F6326; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .flow { stroke: #1F2F3F; stroke-width: 1.5; fill: none; }
+    .score { stroke: #00386E; stroke-width: 1.8; fill: none; }
+    .bypass { stroke: #5C6B78; stroke-width: 1.4; fill: none; stroke-dasharray: 6 4; }
+    .tag { fill: #F5F8FB; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1F2F3F"/>
+    </marker>
+    <marker id="arrow-score" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#00386E"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5C6B78"/>
+    </marker>
+  </defs>
+
+  <rect class="panel" x="10" y="10" width="980" height="680" rx="8"/>
+  <text class="title" x="36" y="48">Phase 2: Constrained Generation</text>
+
+  <!-- Steps -->
+  <rect class="action" x="400" y="90" width="320" height="50" rx="3"/>
+  <text class="t b" x="560" y="120" text-anchor="middle">1. Resolve configurations</text>
+
+  <rect class="action" x="400" y="190" width="320" height="50" rx="3"/>
+  <text class="t b" x="560" y="220" text-anchor="middle">2. Instantiate prompts</text>
+
+  <rect class="optional" x="400" y="290" width="320" height="50" rx="3"/>
+  <text class="t b" x="560" y="320" text-anchor="middle">3. Optimize prompts (PACE)</text>
+
+  <rect class="action" x="400" y="390" width="320" height="50" rx="3"/>
+  <text class="t b" x="560" y="420" text-anchor="middle">4. Generate texts (LLM)</text>
+
+  <rect class="optional" x="400" y="490" width="320" height="50" rx="3"/>
+  <text class="t b" x="560" y="520" text-anchor="middle">5. Verify alignment (AV)</text>
+
+  <rect class="artifact" x="400" y="600" width="320" height="50"/>
+  <text class="t b" x="560" y="630" text-anchor="middle">Synthetic dataset</text>
+
+  <!-- Inputs -->
+  <rect class="artifact" x="45" y="87" width="250" height="56"/>
+  <text class="t b" x="170" y="111" text-anchor="middle">FM + coverage</text>
+  <text class="t b" x="170" y="131" text-anchor="middle">selection</text>
+
+  <rect class="artifact" x="45" y="187" width="250" height="56"/>
+  <text class="t b" x="170" y="211" text-anchor="middle">Labels and definitions</text>
+  <text class="t" x="170" y="231" text-anchor="middle">Contextual glossary (optional)</text>
+
+  <rect class="artifact" x="45" y="387" width="250" height="56"/>
+  <text class="t b" x="170" y="411" text-anchor="middle">Alignment Scorer</text>
+  <text class="t" x="170" y="431" text-anchor="middle">NLI</text>
+
+  <path class="flow" d="M295,115 L398,115" marker-end="url(#arrow)"/>
+  <path class="flow" d="M295,215 L398,215" marker-end="url(#arrow)"/>
+
+  <!-- Main flow and the artifacts passed between steps -->
+  <path class="flow" d="M560,140 L560,188" marker-end="url(#arrow)"/>
+  <text class="note" x="572" y="170">Valid configurations</text>
+  <path class="flow" d="M560,240 L560,288" marker-end="url(#arrow)"/>
+  <text class="note" x="572" y="270">Attributed prompts</text>
+  <path class="flow" d="M560,340 L560,388" marker-end="url(#arrow)"/>
+  <text class="note" x="572" y="370">Selected prompts</text>
+  <path class="flow" d="M560,440 L560,488" marker-end="url(#arrow)"/>
+  <text class="note" x="572" y="470">Texts + requests</text>
+  <path class="flow" d="M560,540 L560,598" marker-end="url(#arrow)"/>
+  <text class="note" x="572" y="575">Accepted texts</text>
+
+  <!-- The Alignment Scorer serves PACE and the AV (entailment scores) -->
+  <path class="score" d="M170,387 L170,315 L398,315" marker-end="url(#arrow-score)"/>
+  <path class="score" d="M170,443 L170,515 L398,515" marker-end="url(#arrow-score)"/>
+
+  <!-- Rejected texts are regenerated from the same request -->
+  <path class="flow" d="M720,515 L800,515 L800,430 L722,430" marker-end="url(#arrow)"/>
+  <text class="note" x="810" y="476">Retry</text>
+
+  <!-- Bypasses of the optional steps -->
+  <path class="bypass" d="M720,215 L880,215 L880,400 L722,400" marker-end="url(#arrow-muted)"/>
+  <rect class="tag" x="845" y="300" width="70" height="20"/>
+  <text class="note" x="880" y="315" text-anchor="middle">PACE off</text>
+  <path class="bypass" d="M720,415 L950,415 L950,625 L722,625" marker-end="url(#arrow-muted)"/>
+  <rect class="tag" x="921" y="545" width="58" height="20"/>
+  <text class="note" x="950" y="560" text-anchor="middle">AV off</text>
+
+  <text class="note" x="36" y="676">Dashed boxes are optional steps, which dashed arrows bypass. Navy arrows carry entailment scores.</text>
+</svg>

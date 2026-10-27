@@ -2,8 +2,8 @@ from typing import Optional
 from pathlib import Path
 import yaml
 
-from synthline.core.align_scorer import AlignScorer
-from synthline.core.align_verifier import AlignVerifier
+from synthline.core.alignment_scorer import AlignmentScorer
+from synthline.core.alignment_verifier import AlignmentVerifier
 from synthline.core.fm_parser import FM
 from synthline.core.generator import Generator
 from synthline.core.llm import LLMClient
@@ -24,13 +24,13 @@ class Dependencies:
         self._logger: Optional[Logger] = None
         self._fm: Optional[FM] = None
         self._glossary = None
-        self._features = None
+        self._fm_document = None
         self._llm_client: Optional[LLMClient] = None
         self._promptline: Optional[Promptline] = None
         self._generator: Optional[Generator] = None
         self._pace: Optional[PACE] = None
-        self._align_scorer: Optional[AlignScorer] = None
-        self._align_verifier: Optional[AlignVerifier] = None
+        self._alignment_scorer: Optional[AlignmentScorer] = None
+        self._alignment_verifier: Optional[AlignmentVerifier] = None
         self._system_ctx = _global_system_ctx
         
     @property
@@ -40,10 +40,10 @@ class Dependencies:
         return self._logger
         
     @property
-    def features(self):
-        if not self._features:
-            self._features = self.fm.to_dict()
-        return self._features
+    def fm_document(self):
+        if not self._fm_document:
+            self._fm_document = self.fm.to_dict()
+        return self._fm_document
 
     @property
     def fm(self) -> FM:
@@ -54,15 +54,15 @@ class Dependencies:
                 if not global_path.exists():
                     raise FileNotFoundError(
                         f"No active feature model found for session {self.session_id}. "
-                        "Upload an fm.xml via /api/features/upload."
+                        "Upload an fm.xml via /api/feature-model/upload."
                     )
                 fm_path = global_path
             self._fm = FM(str(fm_path))
         return self._fm
 
     def _resolve_global_fm_path(self) -> Path:
-        configured = settings.FM_XML_PATH or "config/uploaded_fm.xml"
-        path = Path(configured)
+        path_setting = settings.FM_XML_PATH or "config/uploaded_fm.xml"
+        path = Path(path_setting)
         if path.is_absolute():
             return path
         cwd = Path.cwd() / path
@@ -76,8 +76,8 @@ class Dependencies:
         return self._resolve_global_fm_path()
 
     def _resolve_global_glossary_path(self) -> Path:
-        configured = settings.GLOSSARY_PATH or "config/glossary.yaml"
-        path = Path(configured)
+        path_setting = settings.GLOSSARY_PATH or "config/glossary.yaml"
+        path = Path(path_setting)
         if path.is_absolute():
             return path
         cwd = Path.cwd() / path
@@ -91,7 +91,7 @@ class Dependencies:
 
     def reload_feature_model(self) -> None:
         self._fm = None
-        self._features = None
+        self._fm_document = None
         self._promptline = None
         self._generator = None
 
@@ -112,7 +112,7 @@ class Dependencies:
                 tmp_path.unlink()
 
         self.reload_feature_model()
-        return self.features
+        return self.fm_document
 
     def update_glossary(self, yaml_content: bytes) -> dict:
         if not yaml_content:
@@ -202,22 +202,22 @@ class Dependencies:
         return self._generator
 
     @property
-    def align_scorer(self) -> AlignScorer:
-        if not self._align_scorer:
-            self._align_scorer = AlignScorer(
+    def alignment_scorer(self) -> AlignmentScorer:
+        if not self._alignment_scorer:
+            self._alignment_scorer = AlignmentScorer(
                 logger=self.logger,
-                model_name=AlignScorer.DEFAULT_MODEL_NAME,
+                model_name=AlignmentScorer.DEFAULT_MODEL_NAME,
             )
-        return self._align_scorer
+        return self._alignment_scorer
 
     @property
-    def align_verifier(self) -> AlignVerifier:
-        if not self._align_verifier:
-            self._align_verifier = AlignVerifier(
-                align_scorer=self.align_scorer,
+    def alignment_verifier(self) -> AlignmentVerifier:
+        if not self._alignment_verifier:
+            self._alignment_verifier = AlignmentVerifier(
+                alignment_scorer=self.alignment_scorer,
                 logger=self.logger,
             )
-        return self._align_verifier
+        return self._alignment_verifier
 
     @property
     def system_ctx(self) -> SystemContext:

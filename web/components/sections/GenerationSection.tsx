@@ -28,21 +28,25 @@ import { ApiKeySettings } from "@/components/ApiKeySettings"
 import { useSynthline } from "@/context/SynthlineContext"
 import { RequiredLabel } from "@/components/RequiredLabel"
 
+// Retry budget r of the Alignment Verifier (AlignmentVerifier.RETRY_BUDGET in the SDK).
+const AV_RETRY_BUDGET = 3
+
 export function GenerationSection() {
     const {
-        formData,
-        handleInputChange,
+        parameters,
+        setParameter,
         isGenerating,
-        isOptimizingPrompt,
+        isOptimizingPrompts,
         progress,
         status,
         optimizationSuccess,
-        handleOptimizePrompt,
+        handleOptimizePrompts,
         currentPrompt,
-        atomicPrompts,
-        optimizedAtomicPrompts,
+        initialPrompts,
+        optimizedPrompts,
+        revisedPrompts,
         currentPromptIndex,
-        isPromptOptimized,
+        arePromptsOptimized,
         setCurrentPromptIndex,
         availableModels,
         loadingModels,
@@ -51,14 +55,15 @@ export function GenerationSection() {
 
     const [open, setOpen] = React.useState(false)
     const [searchValue, setSearchValue] = React.useState("")
+    const isBusy = isGenerating || isOptimizingPrompts
 
     const selectedModelLabel = React.useMemo(() => {
         for (const group of availableModels) {
-            const found = group.items.find(item => item.value === formData.llm);
+            const found = group.items.find(item => item.value === parameters.llm);
             if (found) return found.label;
         }
-        return formData.llm || "Select Model";
-    }, [availableModels, formData.llm]);
+        return parameters.llm || "Select a model";
+    }, [availableModels, parameters.llm]);
 
     // Helper to get group heading with key status badge (only show when key is missing)
     const getGroupHeading = (label: string) => {
@@ -66,7 +71,7 @@ export function GenerationSection() {
             return (
                 <span className="flex items-center gap-2">
                     {label}
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-red-100 text-red-600">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--error-tint)] text-[var(--error)]">
                         Key required
                     </span>
                 </span>
@@ -76,7 +81,7 @@ export function GenerationSection() {
             return (
                 <span className="flex items-center gap-2">
                     {label}
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-red-100 text-red-600">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--error-tint)] text-[var(--error)]">
                         Key required
                     </span>
                 </span>
@@ -91,10 +96,13 @@ export function GenerationSection() {
                 <h2 className="section-heading">Generation</h2>
                 <ApiKeySettings />
             </div>
+            <p className="section-lead -mt-2">
+                Instantiate prompts, optimize prompts with PACE (optional), generate texts, and verify alignment with the AV (optional).
+            </p>
 
             <div className="elegant-card p-6">
-                <Label className="text-[var(--foreground)] mb-4 block text-sm font-medium">
-                    <RequiredLabel required indicatorClassName="text-orange-500">LLM Settings</RequiredLabel>
+                <Label className="text-[var(--ink)] mb-4 block text-base font-semibold">
+                    <RequiredLabel required>Generator (LLM)</RequiredLabel>
                 </Label>
 
                 <div className="mb-6">
@@ -104,22 +112,23 @@ export function GenerationSection() {
                                 variant="outline"
                                 role="combobox"
                                 aria-expanded={open}
-                                className="w-full justify-between elegant-input text-[var(--foreground)] hover:border-[var(--purple)]"
-                                disabled={isGenerating || isOptimizingPrompt || loadingModels}
+                                aria-label="Generator model"
+                                className="w-full justify-between elegant-input text-[var(--ink)] hover:border-[var(--navy)] hover:bg-[var(--pale)]"
+                                disabled={isBusy || loadingModels}
                             >
-                                {loadingModels ? "Loading models..." : selectedModelLabel}
-                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                {loadingModels ? "Loading models…" : selectedModelLabel}
+                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-60" />
                             </Button>
                         </PopoverTrigger>
-                        <PopoverContent className="w-[--radix-popover-trigger-width] p-0 bg-white border-[var(--card-border)]">
+                        <PopoverContent className="w-[--radix-popover-trigger-width] p-0 bg-white border-[var(--line)]">
                             <Command className="bg-white">
-                                <CommandInput placeholder="Search model..." value={searchValue} onValueChange={setSearchValue} />
+                                <CommandInput placeholder="Search models…" value={searchValue} onValueChange={setSearchValue} />
                                 <CommandList>
                                     <CommandEmpty>No model found.</CommandEmpty>
                                     {availableModels.map((group, index) => {
                                         if (group.label.includes("Models via")) {
                                             return (
-                                                <CommandGroup key={index} heading={getGroupHeading(group.label)} className="text-[var(--foreground-muted)]">
+                                                <CommandGroup key={index} heading={getGroupHeading(group.label)} className="text-[var(--ink-muted)]">
                                                     {!searchValue ? (
                                                         <CommandItem disabled className="hidden" value="placeholder">placeholder</CommandItem>
                                                     ) : (
@@ -128,12 +137,12 @@ export function GenerationSection() {
                                                                 key={option.value}
                                                                 value={option.label}
                                                                 onSelect={() => {
-                                                                    handleInputChange('llm', option.value);
+                                                                    setParameter('llm', option.value);
                                                                     setOpen(false);
                                                                 }}
-                                                                className="cursor-pointer aria-selected:bg-[var(--purple)] aria-selected:text-white"
+                                                                className="cursor-pointer text-[var(--ink)] aria-selected:bg-[var(--navy)] aria-selected:text-white"
                                                             >
-                                                                <Check className={cn("mr-2 h-4 w-4", formData.llm === option.value ? "opacity-100" : "opacity-0")} />
+                                                                <Check className={cn("mr-2 h-4 w-4", parameters.llm === option.value ? "opacity-100" : "opacity-0")} />
                                                                 {option.label}
                                                             </CommandItem>
                                                         ))
@@ -143,18 +152,18 @@ export function GenerationSection() {
                                         }
 
                                         return (
-                                            <CommandGroup key={index} heading={getGroupHeading(group.label)} className="text-[var(--foreground-muted)]">
+                                            <CommandGroup key={index} heading={getGroupHeading(group.label)} className="text-[var(--ink-muted)]">
                                                 {group.items.map((option) => (
                                                     <CommandItem
                                                         key={option.value}
                                                         value={option.label}
                                                         onSelect={() => {
-                                                            handleInputChange('llm', option.value);
+                                                            setParameter('llm', option.value);
                                                             setOpen(false);
                                                         }}
-                                                        className="cursor-pointer aria-selected:bg-[var(--purple)] aria-selected:text-white"
+                                                        className="cursor-pointer text-[var(--ink)] aria-selected:bg-[var(--navy)] aria-selected:text-white"
                                                     >
-                                                        <Check className={cn("mr-2 h-4 w-4", formData.llm === option.value ? "opacity-100" : "opacity-0")} />
+                                                        <Check className={cn("mr-2 h-4 w-4", parameters.llm === option.value ? "opacity-100" : "opacity-0")} />
                                                         {option.label}
                                                     </CommandItem>
                                                 ))}
@@ -165,7 +174,7 @@ export function GenerationSection() {
                             </Command>
                         </PopoverContent>
                     </Popover>
-                    <p className="text-xs text-[var(--foreground-muted)] opacity-70 mt-2">
+                    <p className="field-help mt-2">
                         Synthline requires strict JSON Schema structured outputs.
                     </p>
                 </div>
@@ -173,167 +182,175 @@ export function GenerationSection() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                         <div className="flex justify-between mb-2">
-                            <Label className="text-[var(--foreground)] text-sm">Temperature</Label>
-                            <span className="text-[var(--foreground-muted)] text-sm">{formData.temperature.toFixed(1)}</span>
+                            <Label className="text-[var(--ink)] text-sm font-medium">Temperature</Label>
+                            <span className="text-[var(--ink-muted)] text-sm tabular-nums">{parameters.temperature.toFixed(1)}</span>
                         </div>
                         <Slider
-                            value={[formData.temperature]}
-                            onValueChange={(values) => handleInputChange('temperature', values[0])}
+                            value={[parameters.temperature]}
+                            onValueChange={(values) => setParameter('temperature', values[0])}
                             max={2}
                             step={0.1}
                             className="py-2"
-                            disabled={isGenerating || isOptimizingPrompt}
+                            disabled={isBusy}
+                            aria-label="Temperature"
                         />
-                        <p className="text-xs text-[var(--foreground-muted)] opacity-70 mt-1.5">Controls randomness (0=deterministic, 2=random)</p>
+                        <p className="field-help mt-1.5">Sampling temperature (0 = deterministic, 2 = most random)</p>
                     </div>
 
                     <div>
                         <div className="flex justify-between mb-2">
-                            <Label className="text-[var(--foreground)] text-sm">Top P</Label>
-                            <span className="text-[var(--foreground-muted)] text-sm">{formData.top_p.toFixed(1)}</span>
+                            <Label className="text-[var(--ink)] text-sm font-medium">Top-p</Label>
+                            <span className="text-[var(--ink-muted)] text-sm tabular-nums">{parameters.top_p.toFixed(1)}</span>
                         </div>
                         <Slider
-                            value={[formData.top_p]}
-                            onValueChange={(values) => handleInputChange('top_p', values[0])}
+                            value={[parameters.top_p]}
+                            onValueChange={(values) => setParameter('top_p', values[0])}
                             max={1}
                             step={0.1}
                             className="py-2"
-                            disabled={isGenerating || isOptimizingPrompt}
+                            disabled={isBusy}
+                            aria-label="Top-p"
                         />
-                        <p className="text-xs text-[var(--foreground-muted)] opacity-70 mt-1.5">Controls diversity (0=focused, 1=diverse)</p>
+                        <p className="field-help mt-1.5">Nucleus sampling (1 = no truncation)</p>
                     </div>
                 </div>
             </div>
 
             <div className="elegant-card p-6">
-                <Label className="text-[var(--foreground)] mb-4 block text-sm font-medium">Prompt Settings</Label>
+                <Label id="prompts-heading" className="text-[var(--ink)] mb-4 block text-base font-semibold">Prompts</Label>
                 <div className="space-y-6">
                     <div>
-                        <Label className="text-[var(--foreground)] text-sm">Samples Per Prompt</Label>
+                        <Label htmlFor="samples-per-prompt" className="text-[var(--ink)] text-sm font-medium">
+                            Samples per prompt (<i className="font-serif">n</i>)
+                        </Label>
                         <Input
+                            id="samples-per-prompt"
                             type="number"
                             className="elegant-input mt-2"
-                            value={formData.samples_per_prompt}
-                            onChange={(e) => handleInputChange('samples_per_prompt', Math.max(1, Number(e.target.value)))}
+                            value={parameters.samples_per_prompt}
+                            onChange={(e) => setParameter('samples_per_prompt', Math.max(1, Number(e.target.value)))}
                             min={1}
                             required
-                            disabled={isGenerating || isOptimizingPrompt}
+                            disabled={isBusy}
                         />
-                        <p className="text-xs text-[var(--foreground-muted)] opacity-70 mt-1.5">Number of samples the LLM generates per call</p>
+                        <p className="field-help mt-1.5">Texts requested in one call (multi-sample prompting).</p>
                     </div>
 
-                    <div className="elegant-divider"></div>
-
-                    <div className="space-y-3">
-                        <Label className="text-[var(--foreground)] text-sm">Prompt Approach</Label>
-                        <div className="bg-[var(--input-bg)] border border-[var(--input-border)] rounded-lg p-4">
-                            <RadioGroup
-                                value={formData.prompt_approach}
-                                onValueChange={(value) => handleInputChange('prompt_approach', value)}
-                                className="space-y-2"
-                                disabled={isGenerating || isOptimizingPrompt}
-                            >
-                                <div className="flex items-center space-x-2">
-                                    <RadioGroupItem value="Default" id="default" className="text-[var(--purple)]" />
-                                    <Label htmlFor="default" className="text-[var(--foreground)]">Default</Label>
-                                </div>
-                                <div className="flex items-center space-x-2">
-                                    <RadioGroupItem value="PACE" id="pace" className="text-[var(--purple)]" />
-                                    <Label htmlFor="pace" className="text-[var(--foreground)]">PACE Optimization</Label>
-                                </div>
-                            </RadioGroup>
+                    <RadioGroup
+                        value={parameters.optimize_prompts ? "optimized" : "initial"}
+                        onValueChange={(value) => setParameter('optimize_prompts', value === "optimized")}
+                        className="space-y-2"
+                        disabled={isBusy}
+                        aria-labelledby="prompts-heading"
+                    >
+                        <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="initial" id="prompts-initial" />
+                            <Label htmlFor="prompts-initial" className="text-[var(--ink)]">Initial prompts</Label>
                         </div>
-                    </div>
+                        <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="optimized" id="prompts-optimized" />
+                            <Label htmlFor="prompts-optimized" className="text-[var(--ink)]">Optimize prompts with PACE</Label>
+                        </div>
+                    </RadioGroup>
 
-                    {formData.prompt_approach === "PACE" && (
-                        <div className="space-y-4">
+                    {parameters.optimize_prompts && (
+                        <div className="optional-mechanism p-5 space-y-4">
+                            <div className="flex items-baseline gap-3">
+                                <span className="text-[var(--ink)] text-base font-semibold">PACE</span>
+                                <span className="optional-badge">Optional</span>
+                            </div>
+
                             <div>
                                 <div className="flex justify-between mb-2">
-                                    <Label className="text-[var(--foreground)] text-sm">Iterations</Label>
-                                    <span className="text-[var(--foreground-muted)] text-sm">{formData.pace_iterations}</span>
+                                    <Label className="text-[var(--ink)] text-sm font-medium">PACE iterations</Label>
+                                    <span className="text-[var(--ink-muted)] text-sm tabular-nums">{parameters.pace_iterations}</span>
                                 </div>
                                 <Slider
-                                    value={[formData.pace_iterations]}
-                                    onValueChange={(values) => handleInputChange('pace_iterations', values[0])}
+                                    value={[parameters.pace_iterations]}
+                                    onValueChange={(values) => setParameter('pace_iterations', values[0])}
                                     min={1}
                                     max={10}
                                     step={1}
                                     className="py-2"
-                                    disabled={isGenerating || isOptimizingPrompt}
+                                    disabled={isBusy}
+                                    aria-label="PACE iterations"
                                 />
                             </div>
 
                             <div>
                                 <div className="flex justify-between mb-2">
-                                    <Label className="text-[var(--foreground)] text-sm">Actor-Critic Pairs</Label>
-                                    <span className="text-[var(--foreground-muted)] text-sm">{formData.pace_actors}</span>
+                                    <Label className="text-[var(--ink)] text-sm font-medium">Actor and Critic calls per iteration</Label>
+                                    <span className="text-[var(--ink-muted)] text-sm tabular-nums">{parameters.pace_actor_critic_calls}</span>
                                 </div>
                                 <Slider
-                                    value={[formData.pace_actors]}
-                                    onValueChange={(values) => handleInputChange('pace_actors', values[0])}
+                                    value={[parameters.pace_actor_critic_calls]}
+                                    onValueChange={(values) => setParameter('pace_actor_critic_calls', values[0])}
                                     min={1}
                                     max={10}
                                     step={1}
                                     className="py-2"
-                                    disabled={isGenerating || isOptimizingPrompt}
+                                    disabled={isBusy}
+                                    aria-label="Actor and Critic calls per iteration"
                                 />
                             </div>
 
                             <div>
                                 <div className="flex justify-between mb-2">
-                                    <Label className="text-[var(--foreground)] text-sm">Candidates Per Iteration</Label>
-                                    <span className="text-[var(--foreground-muted)] text-sm">{formData.pace_candidates}</span>
+                                    <Label className="text-[var(--ink)] text-sm font-medium">Candidates per iteration</Label>
+                                    <span className="text-[var(--ink-muted)] text-sm tabular-nums">{parameters.pace_candidates}</span>
                                 </div>
                                 <Slider
-                                    value={[formData.pace_candidates]}
-                                    onValueChange={(values) => handleInputChange('pace_candidates', values[0])}
+                                    value={[parameters.pace_candidates]}
+                                    onValueChange={(values) => setParameter('pace_candidates', values[0])}
                                     min={1}
                                     max={10}
                                     step={1}
                                     className="py-2"
-                                    disabled={isGenerating || isOptimizingPrompt}
+                                    disabled={isBusy}
+                                    aria-label="Candidates per iteration"
                                 />
                             </div>
 
                             <div>
                                 <div className="flex justify-between mb-2">
-                                    <Label className="text-[var(--foreground)] text-sm">Alignment Weight</Label>
-                                    <span className="text-[var(--foreground-muted)] text-sm">{formData.pace_alpha.toFixed(1)}</span>
+                                    <Label className="text-[var(--ink)] text-sm font-medium">Weight <i className="font-serif">α</i></Label>
+                                    <span className="text-[var(--ink-muted)] text-sm tabular-nums">{parameters.pace_alpha.toFixed(1)}</span>
                                 </div>
                                 <Slider
-                                    value={[formData.pace_alpha]}
-                                    onValueChange={(values) => handleInputChange('pace_alpha', values[0])}
+                                    value={[parameters.pace_alpha]}
+                                    onValueChange={(values) => setParameter('pace_alpha', values[0])}
                                     min={0}
                                     max={1}
                                     step={0.1}
                                     className="py-2"
-                                    disabled={isGenerating || isOptimizingPrompt}
+                                    disabled={isBusy}
+                                    aria-label="Weight alpha"
                                 />
-                                <p className="text-xs text-[var(--foreground-muted)] opacity-70 mt-1.5">Balance between alignment and diversity scoring (0=diversity only, 1=alignment only)</p>
+                                <p className="field-help mt-1.5">Score(B) = α·Align(B) + (1 − α)·Div(B)</p>
                             </div>
 
                             <Button
-                                onClick={handleOptimizePrompt}
-                                disabled={isOptimizingPrompt || isGenerating || !formData.llm}
-                                className="w-full bg-[var(--purple)] hover:bg-[var(--purple-dark)] text-white rounded-lg transition-all"
+                                onClick={handleOptimizePrompts}
+                                disabled={isBusy || !parameters.llm}
+                                className="elegant-button w-full"
                             >
-                                {isOptimizingPrompt ? "Optimizing..." : "Optimize Prompt"}
+                                {isOptimizingPrompts ? "Optimizing prompts…" : "Optimize prompts"}
                             </Button>
 
-                            {isOptimizingPrompt && (
-                                <div className="space-y-2">
+                            {isOptimizingPrompts && (
+                                <div className="space-y-2" aria-live="polite">
                                     <div className="flex items-center justify-between gap-4">
-                                        <span className="text-sm text-[var(--foreground-muted)] truncate">{status || "Optimizing prompts"}</span>
-                                        <span className="text-sm font-medium text-[var(--foreground-muted)] whitespace-nowrap">{Math.round(progress)}%</span>
+                                        <span className="text-sm text-[var(--ink-muted)] truncate">{status || "Optimizing prompts"}</span>
+                                        <span className="text-sm font-medium text-[var(--ink-muted)] whitespace-nowrap">{Math.round(progress)}%</span>
                                     </div>
-                                    <div className="h-2 bg-[var(--background-alt)] rounded-full overflow-hidden">
-                                        <div className="h-full bg-[var(--purple)] rounded-full transition-all" style={{ width: `${progress}%` }} />
+                                    <div className="h-2 bg-[var(--pale)] rounded-full overflow-hidden">
+                                        <div className="h-full bg-[var(--gold)] rounded-full transition-all" style={{ width: `${progress}%` }} />
                                     </div>
                                 </div>
                             )}
 
                             {optimizationSuccess && (
-                                <div className="bg-green-50 border border-green-200 text-green-700 p-3 rounded-lg">
+                                <div className="notice p-3 text-sm" role="status">
                                     {optimizationSuccess}
                                 </div>
                             )}
@@ -342,52 +359,57 @@ export function GenerationSection() {
 
                     <PromptPreview
                         currentPrompt={currentPrompt}
-                        atomicPrompts={atomicPrompts}
-                        optimizedAtomicPrompts={optimizedAtomicPrompts}
+                        initialPrompts={initialPrompts}
+                        optimizedPrompts={optimizedPrompts}
+                        revisedPrompts={revisedPrompts}
                         currentPromptIndex={currentPromptIndex}
                         setCurrentPromptIndex={setCurrentPromptIndex}
                         isGenerating={isGenerating}
-                        isOptimizingPrompt={isOptimizingPrompt}
-                        isPromptOptimized={isPromptOptimized}
-                        promptApproach={formData.prompt_approach}
+                        isOptimizingPrompts={isOptimizingPrompts}
+                        arePromptsOptimized={arePromptsOptimized}
+                        optimizePrompts={parameters.optimize_prompts}
                     />
                 </div>
             </div>
 
-            <div className="elegant-card p-6">
+            <div className="optional-mechanism p-6">
                 <div className="space-y-4">
                     <div className="space-y-1.5">
-                        <div className="flex items-center justify-between">
-                            <Label htmlFor="align-verify" className="text-[var(--foreground)] text-sm font-medium">Alignment Verification</Label>
+                        <div className="flex items-center justify-between gap-4">
+                            <div className="flex items-baseline gap-3">
+                                <Label htmlFor="verify-alignment" className="text-[var(--ink)] text-base font-semibold">Verify alignment (AV)</Label>
+                                <span className="optional-badge">Optional</span>
+                            </div>
                             <Switch
-                                id="align-verify"
-                                checked={formData.align_verify}
-                                onCheckedChange={(checked) => handleInputChange('align_verify', checked)}
-                                disabled={isGenerating || isOptimizingPrompt}
+                                id="verify-alignment"
+                                checked={parameters.verify_alignment}
+                                onCheckedChange={(checked) => setParameter('verify_alignment', checked)}
+                                disabled={isBusy}
                             />
                         </div>
-                        <p className="text-xs text-[var(--foreground-muted)] opacity-70">
-                            Verify generated samples against feature constraints using NLI-based scoring
+                        <p className="field-help">
+                            The Alignment Verifier verifies, with an NLI model, that each text expresses its request; rejected texts are regenerated from the same request, up to the retry budget <i className="font-serif">r</i> = {AV_RETRY_BUDGET}.
                         </p>
                     </div>
 
-                    {formData.align_verify && (
+                    {parameters.verify_alignment && (
                         <div className="pt-1">
                             <div className="flex justify-between mb-2">
-                                <Label className="text-[var(--foreground)] text-sm">Alignment Threshold</Label>
-                                <span className="text-[var(--foreground-muted)] text-sm">{formData.align_threshold.toFixed(2)}</span>
+                                <Label className="text-[var(--ink)] text-sm font-medium">Threshold <i className="font-serif">τ</i></Label>
+                                <span className="text-[var(--ink-muted)] text-sm tabular-nums">{parameters.verify_threshold.toFixed(2)}</span>
                             </div>
                             <Slider
-                                value={[formData.align_threshold]}
-                                onValueChange={(values) => handleInputChange('align_threshold', values[0])}
+                                value={[parameters.verify_threshold]}
+                                onValueChange={(values) => setParameter('verify_threshold', values[0])}
                                 min={0}
                                 max={1}
                                 step={0.05}
                                 className="py-2"
-                                disabled={isGenerating || isOptimizingPrompt}
+                                disabled={isBusy}
+                                aria-label="Threshold tau"
                             />
-                            <p className="text-xs text-[var(--foreground-muted)] opacity-70 mt-1.5">
-                                Minimum alignment score to accept a sample (higher = stricter)
+                            <p className="field-help mt-1.5">
+                                A text is accepted if its entailment score reaches <i className="font-serif">τ</i>.
                             </p>
                         </div>
                     )}
@@ -396,17 +418,20 @@ export function GenerationSection() {
 
             <div className="elegant-card p-6">
                 <div className="space-y-2">
-                    <Label className="text-[var(--foreground)] text-sm font-semibold">Total Samples</Label>
+                    <Label htmlFor="target-texts" className="text-[var(--ink)] text-base font-semibold">
+                        Target number of texts (<i className="font-serif">N<sub>y</sub></i>)
+                    </Label>
                     <Input
+                        id="target-texts"
                         type="number"
-                        value={formData.total_samples}
-                        onChange={(e) => handleInputChange('total_samples', parseInt(e.target.value) || 0)}
+                        value={parameters.target_texts}
+                        onChange={(e) => setParameter('target_texts', parseInt(e.target.value) || 0)}
                         className="elegant-input w-full text-left pl-3"
                         min={1}
-                        disabled={isGenerating || isOptimizingPrompt}
+                        disabled={isBusy}
                     />
-                    <p className="text-xs text-[var(--foreground-muted)] opacity-70">
-                        Specify the total number of samples to generate
+                    <p className="field-help">
+                        Texts requested for this label, spread over its valid configurations.
                     </p>
                 </div>
             </div>

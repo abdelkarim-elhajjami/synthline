@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 
 from settings import settings
 from dependencies import dependencies
-from routes import features, generation, optimization, models, glossary
+from routes import feature_model, generation, optimization, models, glossary
 
 API_TITLE = "Synthline API"
 
@@ -51,7 +51,7 @@ async def global_exception_handler(request: Request, exc: Exception):
     )
 
 # Include Routers
-app.include_router(features.router, prefix="/api", tags=["features"])
+app.include_router(feature_model.router, prefix="/api", tags=["feature model"])
 app.include_router(glossary.router, prefix="/api", tags=["glossary"])
 app.include_router(generation.router, prefix="/api", tags=["generation"])
 app.include_router(optimization.router, prefix="/api", tags=["optimization"])

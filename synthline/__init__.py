@@ -1,7 +1,7 @@
 from synthline.client import Synthline
 from synthline.errors import (
     AlignmentVerificationError,
-    ProviderConfigurationError,
+    ProviderSetupError,
     StructuredOutputCompatibilityError,
     StructuredOutputError,
     StructuredOutputResponseError,
@@ -18,12 +18,12 @@ from synthline.types import (
     VerificationEvent,
 )
 
-__version__ = "1.0.0"
+__version__ = "2.0.0"
 __all__ = [
     "Synthline",
     "SynthlineError",
     "AlignmentVerificationError",
-    "ProviderConfigurationError",
+    "ProviderSetupError",
     "StructuredOutputError",
     "StructuredOutputCompatibilityError",
     "StructuredOutputResponseError",

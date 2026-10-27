@@ -1,40 +1,53 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/abdelkarim-elhajjami/Synthline/main/docs/header.svg" alt="Synthline" width="900"/>
+  <img src="https://raw.githubusercontent.com/abdelkarim-elhajjami/Synthline/v2.0.0/docs/header.svg" alt="Synthline" width="900"/>
 </p>
 
 <p align="center">
-  <a href="https://github.com/abdelkarim-elhajjami/Synthline/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-7B00FF" alt="License"></a>
-  <a href="https://pypi.org/project/synthline/"><img src="https://img.shields.io/pypi/v/synthline?color=7B00FF" alt="PyPI"></a>
-  <a href="https://pypi.org/project/synthline/"><img src="https://img.shields.io/pypi/pyversions/synthline?color=7B00FF" alt="Python"></a>
+  <a href="https://github.com/abdelkarim-elhajjami/Synthline/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-00386E" alt="License"></a>
+  <a href="https://pypi.org/project/synthline/"><img src="https://img.shields.io/pypi/v/synthline?color=00386E" alt="PyPI"></a>
+  <a href="https://pypi.org/project/synthline/"><img src="https://img.shields.io/pypi/pyversions/synthline?color=00386E" alt="Python"></a>
 </p>
 
-Generate synthetic text classification datasets whose structure is governed by a [FeatureIDE](https://featureide.github.io/) feature model.
-Domain constraints are formalized, validated, and enforced — before any text is produced.
+Synthline is a constraint-driven approach to synthetic data generation for text classification.
+A domain expert encodes the rules of a domain once, in a feature model (FM).
+For each classification task, the user chooses the values to cover, and Synthline generates labeled texts with an LLM.
+
+What Synthline guarantees, and what it does not:
+
+- **Requests are structurally valid by construction.** The resolver derives the valid configurations from the FM and the user's coverage selection. Only valid configurations, each paired with a label, become generation requests and reach the LLM. The guarantee holds for the rules encoded in the FM and applies to the requests, not to the texts.
+- **Alignment is verified, not guaranteed.** The Alignment Verifier (AV), optional, verifies with an NLI model that each text expresses its request. Rejected texts are regenerated from the same request, within a retry budget.
+- **Diversity is encouraged, not controlled.** Multi-sample prompting requests several texts in one call.
+- **PACE is optional.** It rewrites each prompt before generation with an actor-critic loop and keeps the candidate with the highest score Score(B) = α·Align(B) + (1 − α)·Div(B) on temporary texts.
+
+A web interface is available on [Hugging Face Spaces](https://huggingface.co/spaces/abdelkarim-elhajjami/synthline).
 
 ---
 
-## What Can You Do
+## The process
 
-- **Generate constrained synthetic data** from a feature model that defines valid attribute combinations for your domain — no real data required.
-- **Optimize prompts** with PACE (Prompt Actor-Critic Editing) to maximize diversity and text-attribute alignment before generation.
-- **Verify alignment** with an NLI-based quality gate that checks each instance against its conditioning attributes, with automatic retry on mismatch.
-- **Use compatible LLMs** through OpenAI, OpenRouter, or Ollama (local).
-- **Export results** as CSV, pandas DataFrames, or artifact directories.
+Synthline separates the specification of what the generated data must satisfy from the generation itself.
 
----
+**Phase 1: Domain Constraint Specification.**
+A domain expert encodes the domain constraints into an FM in the FeatureIDE format: the attributes of the target data type, their values, and the rules that govern which combinations are admissible (groups and cross-tree constraints).
+A contextual glossary, optional, maps feature values to their definitions.
+The specification can be reused across the classification tasks of the domain.
 
-## Architecture
+**Phase 2: Constrained Generation.**
+For each task, the user supplies the labels and their definitions, the coverage selection, and the target number of texts.
+The pipeline has five steps:
 
-Synthline follows the two-phase paradigm of Software Product Line Engineering. A feature model is built once per domain; datasets are derived per generation run.
+1. **Resolve configurations.** The resolver expands the coverage selection, which may hold several values per group, into the valid configurations of the FM. OR groups are expanded in one of two modes, split or combine.
+2. **Instantiate prompts.** Promptline pairs the label with each valid configuration into a generation request c = (y, v) and writes its initial prompt: the label and its definition, the configuration values, and their glossary definitions.
+3. **Optimize prompts** (PACE, optional). PACE returns an optimized prompt for each request.
+4. **Generate texts.** The Generator schedules the LLM calls needed to reach the target number of texts N_y of the label, with n texts per call (samples per prompt).
+5. **Verify alignment** (AV, optional). The AV accepts a text if its entailment score reaches the threshold τ; rejected texts are regenerated from the same request, up to the retry budget r = 3.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/abdelkarim-elhajjami/Synthline/main/docs/methodology.png" alt="Synthline methodology" width="750"/>
+  <img src="https://raw.githubusercontent.com/abdelkarim-elhajjami/Synthline/v2.0.0/docs/process.svg" alt="The two-phase Synthline process" width="800"/>
 </p>
 
-The generation pipeline translates valid FM configurations into prompts, optionally optimizes them via PACE, generates text through an LLM, and optionally verifies alignment with an NLI scorer.
-
 <p align="center">
-  <img src="https://raw.githubusercontent.com/abdelkarim-elhajjami/Synthline/main/docs/architecture.png" alt="Synthline architecture" width="750"/>
+  <img src="https://raw.githubusercontent.com/abdelkarim-elhajjami/Synthline/v2.0.0/docs/pipeline.svg" alt="Constrained Generation: inputs, steps, and the artifacts passed between them" width="800"/>
 </p>
 
 ---
@@ -55,21 +68,24 @@ pip install -e .
 
 ## Quick Start
 
+The coverage selection lists, for each FM feature, the values to cover; several values per group are allowed.
+The label and its definition enter the prompts; `samples_per_prompt` is the number n of texts requested in one call, and `target_texts` the target number of texts N_y for the label.
+
 ```python
 from synthline import Synthline
 
 sl = Synthline(
     fm="path/to/fm.xml",
     llm="openrouter/meta-llama/llama-3.3-70b-instruct",
-    glossary="path/to/glossary.yaml",  # optional
+    glossary="path/to/glossary.yaml",  # optional contextual glossary
 )
 
-# 1. Build prompts from feature selection (no LLM call)
-prompts = sl.build_prompts(
+# 1. Resolve configurations and instantiate the initial prompts (no LLM call)
+prompts = sl.instantiate_prompts(
     label="Security",
     label_definition="Degree to which a product protects information and data.",
     samples_per_prompt=50,
-    features={
+    coverage_selection={
         "RequirementType": ["Quality"],
         "Domain": ["Healthcare Information System"],
         "AbstractionLevel": ["HighLevel", "DetailedLevel"],
@@ -79,49 +95,55 @@ prompts = sl.build_prompts(
     },
 )
 
-# 2. Generate
-output = await sl.generate(prompts=prompts, samples=1000)
+# 2. Generate texts
+output = await sl.generate_texts(prompts=prompts, target_texts=1000)
 
 # 3. Export
 output.save("output/")       # data.csv, metadata.json
 df = output.to_dataframe()   # pandas DataFrame
 ```
 
-### With PACE Optimization
+### Optimize prompts with PACE (optional)
+
+`alpha` is the weight α of alignment in the PACE objective; `iterations` the PACE iterations; `actor_critic_calls` the Actor and Critic calls per iteration; `candidates` the candidates per iteration.
 
 ```python
-optimized = await sl.optimize(prompts, alpha=0.5, iterations=1, actors=4, candidates=2)
-output = await sl.generate(prompts=optimized, samples=1000)
+optimized = await sl.optimize_prompts(prompts, alpha=0.5, iterations=1, actor_critic_calls=4, candidates=2)
+output = await sl.generate_texts(prompts=optimized, target_texts=1000)
 ```
 
-### With Alignment Verification
+### Verify alignment with the AV (optional)
+
+`verify_threshold` is the threshold τ; the retry budget r is 3.
 
 ```python
-output = await sl.generate(prompts=prompts, samples=1000, verify=True, verify_threshold=0.6)
+output = await sl.generate_texts(prompts=prompts, target_texts=1000, verify=True, verify_threshold=0.6)
 ```
 
-All SDK methods are async except `build_prompts` (no LLM call).
+All SDK methods are async except `instantiate_prompts` (no LLM call).
 
 ---
 
 ## CLI
 
 ```bash
-# Validate a feature model
-synthline validate --fm fm.xml
+# Check a feature model
+synthline check --fm fm.xml
 
-# Build and inspect prompts
-synthline build-prompts --fm fm.xml --label Security --label-def "..." --features features.yaml
+# Resolve configurations and instantiate the initial prompts
+synthline instantiate-prompts --fm fm.xml --label Security --label-definition "..." --coverage-selection coverage.yaml
 
 # Optimize prompts with PACE
-synthline optimize --fm fm.xml --llm openrouter/... --label Security --features features.yaml --output optimized/
+synthline optimize-prompts --fm fm.xml --llm openrouter/... --label Security --coverage-selection coverage.yaml --output optimized/
 
-# Generate synthetic data
-synthline generate --fm fm.xml --llm openrouter/... --samples 1000 --verify --output out/
+# Generate texts and verify alignment
+synthline generate-texts --fm fm.xml --llm openrouter/... --target-texts 1000 --verify --output out/
 
-# Generate from a config file
-synthline generate --config run.yaml --output out/
+# Generate texts from a file of run parameters
+synthline generate-texts --parameters run.yaml --output out/
 ```
+
+In `run.yaml`, each key is an option name written with underscores, such as `coverage_selection` or `target_texts`; an option given on the command line overrides the value in the file.
 
 ---
 
@@ -148,17 +170,17 @@ For Ollama, set `OLLAMA_BASE_URL` to the server root, such as
 > not fall back to plaintext or suppress provider/schema errors. Choosing a compatible model is
 > the user's responsibility.
 
-Alignment verification also fails loudly if its NLI scorer cannot run. Infrastructure failures
-are never treated as low-scoring samples.
+Alignment verification also fails loudly if its NLI model cannot run. Infrastructure failures
+are never treated as rejected texts.
 
 Compatibility is determined by the **model + provider + endpoint** combination. The same model
 can support structured outputs through one serving stack and not through another.
 
-The Web UI lists only OpenRouter models that advertise strict structured outputs and every
+The web interface lists only OpenRouter models that advertise strict structured outputs and every
 standard sampling parameter Synthline sends, and removes known reasoning-model families.
 Generation requests require OpenRouter to route only through providers that support the
 requested parameters. OpenAI and Ollama catalogs do not expose an equally reliable per-model
-capability flag through the endpoints Synthline uses, so verify those models against the provider
+capability flag through the endpoints Synthline uses, so check those models against the provider
 documentation before selecting them:
 
 - [OpenRouter structured outputs](https://openrouter.ai/docs/guides/features/structured-outputs)
@@ -168,9 +190,9 @@ documentation before selecting them:
 
 ---
 
-## Web UI
+## Web interface
 
-A browser-based interface is available on [Hugging Face Spaces](https://huggingface.co/spaces/abdelkarim-elhajjami/synthline) or self-hosted with Docker.
+The web interface is available on [Hugging Face Spaces](https://huggingface.co/spaces/abdelkarim-elhajjami/synthline) or self-hosted with Docker.
 
 ```bash
 git clone https://github.com/abdelkarim-elhajjami/Synthline.git && cd Synthline && ./dev.sh
@@ -182,14 +204,15 @@ git clone https://github.com/abdelkarim-elhajjami/Synthline.git && cd Synthline 
 
 ```
 synthline/          SDK package (pip install synthline)
-  core/             FM parser, resolver, generator, PACE, alignment verifier
+  core/             FM parser, resolver, Promptline, PACE, Generator, Alignment Scorer, Alignment Verifier
   utils/            Logger, parsing, progress tracking
-  client.py         Synthline class — build_prompts(), optimize(), generate()
+  client.py         The Synthline client — instantiate_prompts(), optimize_prompts(), generate_texts(), verify_alignment()
   types.py          PromptSet, Dataset
   cli.py            CLI entry point
-server/             FastAPI + WebSocket server for the Web UI
+server/             FastAPI + WebSocket server for the web interface
 tests/              Unit and integration tests
-web/                Next.js frontend
+web/                Next.js web interface
+docs/               Header and diagrams of the process
 ```
 
 ## Citation

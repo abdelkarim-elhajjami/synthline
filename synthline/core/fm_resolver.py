@@ -1,5 +1,5 @@
 """
-Resolve the user's FM selection into a list of atomic configurations.
+Resolve a coverage selection into the valid configurations of the FM.
 """
 from __future__ import annotations
 
@@ -14,16 +14,16 @@ class FMResolver:
         self._node_index: Dict[str, FMNode] = {node.id: node for node in fm.iter_nodes()}
         self._constraints = fm.constraints
 
-    def resolve(self, fm_configuration: Dict[str, Any]) -> List[Dict[str, Any]]:
-        selected_options = fm_configuration.get("selected_options", {}) or {}
-        string_values = fm_configuration.get("string_values", {}) or {}
-        selected_features = set(fm_configuration.get("selected_features", []) or [])
-        or_group_mode = fm_configuration.get("or_group_mode", {}) or {}
-        allow_empty_fallback = bool(fm_configuration.get("allow_empty_fallback", False))
+    def resolve(self, coverage_selection: Dict[str, Any]) -> List[Dict[str, Any]]:
+        selected_values = coverage_selection.get("selected_values", {}) or {}
+        free_entry_values = coverage_selection.get("free_entry_values", {}) or {}
+        selected_features = set(coverage_selection.get("selected_features", []) or [])
+        or_group_mode = coverage_selection.get("or_group_mode", {}) or {}
+        allow_empty_fallback = bool(coverage_selection.get("allow_empty_fallback", False))
 
         context = {
-            "selected_options": selected_options,
-            "string_values": string_values,
+            "selected_values": selected_values,
+            "free_entry_values": free_entry_values,
             "selected_features": selected_features,
             "or_group_mode": or_group_mode,
         }
@@ -43,13 +43,13 @@ class FMResolver:
                     "Set `allow_empty_fallback=true` to return an empty fallback configuration."
                 )
 
-        configs: List[Dict[str, Any]] = []
+        configurations: List[Dict[str, Any]] = []
         for variant in valid_variants:
-            atomic = dict(variant)
-            atomic["__fm_constraints__"] = self._build_constraints(variant)
-            configs.append(atomic)
+            configuration = dict(variant)
+            configuration["__configuration__"] = self._describe_configuration(variant)
+            configurations.append(configuration)
 
-        return configs
+        return configurations
 
     # ── Dispatcher ──────────────────────────────────────────────────────────
     def _resolve_node(self, node: FMNode, ctx: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -67,7 +67,7 @@ class FMResolver:
     def _resolve_alt_group(self, node: FMNode, ctx: Dict[str, Any]) -> List[Dict[str, Any]]:
         selected_children = self._resolve_selected_children(
             group_node=node,
-            selected_raw=ctx["selected_options"].get(node.id, []) or [],
+            selected_raw=ctx["selected_values"].get(node.id, []) or [],
         )
         if not selected_children:
             if node.mandatory or self._is_group_explicitly_selected(node, ctx):
@@ -87,7 +87,7 @@ class FMResolver:
     def _resolve_or_group(self, node: FMNode, ctx: Dict[str, Any]) -> List[Dict[str, Any]]:
         selected_children = self._resolve_selected_children(
             group_node=node,
-            selected_raw=ctx["selected_options"].get(node.id, []) or [],
+            selected_raw=ctx["selected_values"].get(node.id, []) or [],
         )
         if not selected_children:
             if node.mandatory or self._is_group_explicitly_selected(node, ctx):
@@ -115,8 +115,8 @@ class FMResolver:
 
     # ── and: all-together – combine semantics, always includes mandatory children ──
     def _resolve_and_group(self, node: FMNode, ctx: Dict[str, Any]) -> List[Dict[str, Any]]:
-        # If explicit selections exist (tag-group UI), resolve those + mandatory.
-        and_selected_raw = ctx["selected_options"].get(node.id, []) or []
+        # If explicit selections exist (tag groups of the web interface), resolve those + mandatory.
+        and_selected_raw = ctx["selected_values"].get(node.id, []) or []
         if and_selected_raw:
             selected_children = self._resolve_selected_children(node, and_selected_raw)
             # Always include mandatory children alongside explicit selections.
@@ -132,7 +132,7 @@ class FMResolver:
         variants: List[Dict[str, Any]] = [{}]
 
         if node.is_string_feature:
-            values = self._get_string_values(node.id, ctx["string_values"])
+            values = self._get_free_entry_values(node.id, ctx["free_entry_values"])
             if values:
                 variants = [{node.id: value} for value in values]
 
@@ -146,7 +146,7 @@ class FMResolver:
     # ── feature: leaf node ──
     def _resolve_feature(self, node: FMNode, ctx: Dict[str, Any]) -> List[Dict[str, Any]]:
         if node.is_string_feature:
-            values = self._get_string_values(node.id, ctx["string_values"])
+            values = self._get_free_entry_values(node.id, ctx["free_entry_values"])
             if values:
                 return [{node.id: value} for value in values]
             if node.mandatory:
@@ -209,19 +209,19 @@ class FMResolver:
             return True
         if child.id in ctx["selected_features"]:
             return True
-        if child.id in ctx["selected_options"] and ctx["selected_options"][child.id]:
+        if child.id in ctx["selected_values"] and ctx["selected_values"][child.id]:
             return True
-        if child.id in ctx["string_values"] and self._get_string_values(child.id, ctx["string_values"]):
+        if child.id in ctx["free_entry_values"] and self._get_free_entry_values(child.id, ctx["free_entry_values"]):
             return True
         return self._has_descendant_selection(child.id, ctx)
 
     def _has_descendant_selection(self, node_id: str, ctx: Dict[str, Any]) -> bool:
         prefix = f"{node_id}."
-        for key, values in ctx["selected_options"].items():
+        for key, values in ctx["selected_values"].items():
             if key.startswith(prefix) and values:
                 return True
-        for key, values in ctx["string_values"].items():
-            if key.startswith(prefix) and self._get_string_values(key, ctx["string_values"]):
+        for key, values in ctx["free_entry_values"].items():
+            if key.startswith(prefix) and self._get_free_entry_values(key, ctx["free_entry_values"]):
                 return True
         for feature_id in ctx["selected_features"]:
             if str(feature_id).startswith(prefix):
@@ -230,16 +230,16 @@ class FMResolver:
 
     def _is_group_explicitly_selected(self, node: FMNode, ctx: Dict[str, Any]) -> bool:
         """Return True when a group is directly selected via its parent selection list."""
-        for selected_values in ctx["selected_options"].values():
-            if not isinstance(selected_values, list):
+        for group_values in ctx["selected_values"].values():
+            if not isinstance(group_values, list):
                 continue
-            for raw in selected_values:
+            for raw in group_values:
                 if raw == node.id or raw == node.name:
                     return True
         return False
 
-    def _get_string_values(self, node_id: str, string_values: Dict[str, Any]) -> List[str]:
-        raw = string_values.get(node_id, [])
+    def _get_free_entry_values(self, node_id: str, free_entry_values: Dict[str, Any]) -> List[str]:
+        raw = free_entry_values.get(node_id, [])
         if isinstance(raw, str):
             values = [value.strip() for value in raw.split(",") if value.strip()]
             return values
@@ -284,19 +284,19 @@ class FMResolver:
             cleaned[key] = value
         return cleaned
 
-    def _build_constraints(self, variant: Dict[str, Any]) -> List[Dict[str, Any]]:
-        constraints: List[Dict[str, Any]] = []
+    def _describe_configuration(self, variant: Dict[str, Any]) -> List[Dict[str, Any]]:
+        description: List[Dict[str, Any]] = []
         for key, value in variant.items():
             node = self._node_index.get(key)
-            label = node.name if node else key
-            constraints.append(
+            feature = node.name if node else key
+            description.append(
                 {
                     "id": key,
-                    "label": label,
+                    "feature": feature,
                     "value": value,
                 }
             )
-        return constraints
+        return description
 
     # ── Constraint evaluation ───────────────────────────────────────────────
     def _satisfies_constraints(self, variant: Dict[str, Any]) -> bool:

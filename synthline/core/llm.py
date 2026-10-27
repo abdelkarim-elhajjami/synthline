@@ -7,9 +7,9 @@ import json
 import re
 from typing import Any, Dict, List, Optional, Tuple
 from openai import AsyncClient, RateLimitError, APIStatusError, APITimeoutError, APIConnectionError
-from synthline.core.model_compatibility import validate_model_compatibility
+from synthline.core.model_compatibility import check_model_compatibility
 from synthline.errors import (
-    ProviderConfigurationError,
+    ProviderSetupError,
     StructuredOutputCompatibilityError,
     StructuredOutputError,
     structured_output_response_error,
@@ -32,7 +32,7 @@ def _response_format_for_model(
         return response_format
 
     # Claude structured outputs reject some JSON Schema constraints. Synthline
-    # still validates the exact sample count after generation.
+    # still checks the exact number of texts after generation.
     rf = copy.deepcopy(response_format)
     schema = rf.get("json_schema", {}).get("schema", {})
     for prop in schema.get("properties", {}).values():
@@ -74,7 +74,7 @@ class LLMClient:
                 return provider
         if _PROVIDER_PREFIX_PATTERN.match(model):
             supported = ", ".join(prefix.rstrip("/") for prefix in _PROVIDER_PREFIXES)
-            raise ProviderConfigurationError(
+            raise ProviderSetupError(
                 f"Unknown model provider prefix in '{model}'. "
                 f"Use one of: {supported}."
             )
@@ -91,8 +91,8 @@ class LLMClient:
     def _normalize_ollama_base_url(base_url: Optional[str]) -> str:
         """Return an Ollama OpenAI-compatible base URL."""
         if not base_url or not base_url.strip():
-            raise ProviderConfigurationError(
-                "Ollama is not configured. Set OLLAMA_BASE_URL to the Ollama server URL "
+            raise ProviderSetupError(
+                "Ollama is not set up. Set OLLAMA_BASE_URL to the Ollama server URL "
                 "(for example, http://localhost:11434) and try again."
             )
         normalized = base_url.strip().rstrip("/")
@@ -143,7 +143,7 @@ class LLMClient:
             return self._create_async_client(api_key=key or "missing-key")
 
     def _create_async_client(self, api_key: str, base_url: Optional[str] = None) -> AsyncClient:
-        """Helper to create an AsyncClient instance."""
+        """Helper to create an AsyncClient."""
         return AsyncClient(
             api_key=api_key,
             base_url=base_url,
@@ -195,7 +195,7 @@ class LLMClient:
     ) -> Exception:
         if structured:
             return structured_output_response_error(model, StructuredOutputError(detail))
-        return ProviderConfigurationError(
+        return ProviderSetupError(
             f"The selected model or serving endpoint for '{model}' returned no usable "
             f"completion. {detail} Choose a compatible standard chat or instruct model, "
             "then try again."
@@ -245,7 +245,7 @@ class LLMClient:
         (500, 502, 503), using retry-after headers when available and
         exponential backoff as fallback.
         """
-        validate_model_compatibility(model)
+        check_model_compatibility(model)
         client = self._get_client(model, api_keys)
         provider = self._provider_for_model(model)
         model_name = self._model_name_for_request(model)
@@ -360,15 +360,15 @@ class LLMClient:
 
     async def get_batch_completions(self,
                                     prompts: List[str],
-                                    features: Dict[str, Any],
+                                    settings: Dict[str, Any],
                                     api_keys: Optional[Dict[str, str]] = None,
                                     response_format: Optional[Dict[str, Any]] = None) -> List[str]:
         """Generate completions for a batch of prompts using the specified LLM."""
         tasks: List[asyncio.Task] = []
         try:
-            model = features['llm']
-            temperature = float(features['temperature'])
-            top_p = float(features['top_p'])
+            model = settings['llm']
+            temperature = float(settings['temperature'])
+            top_p = float(settings['top_p'])
 
             async def _completion_task(prompt_idx: int, prompt_text: str) -> Tuple[int, str]:
                 async with self._semaphore:
@@ -406,7 +406,7 @@ class LLMClient:
                 "llm_batch",
                 {
                     "prompts": [p[:100] + "..." for p in prompts],
-                    "model": features['llm'] if 'llm' in features else 'unknown',
+                    "model": settings['llm'] if 'llm' in settings else 'unknown',
                 }
             )
             raise

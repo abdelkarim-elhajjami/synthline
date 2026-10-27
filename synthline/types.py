@@ -35,8 +35,8 @@ class PromptUpdateEvent:
     score: float
     iteration: int
     total_iterations: int
-    config_index: int
-    total_configs: int
+    request_index: int
+    total_requests: int
 
 
 # ---------------------------------------------------------------------------
@@ -60,55 +60,56 @@ StepCallback = Optional[Callable[[], Awaitable[None]]]
 # Internal result types
 # ---------------------------------------------------------------------------
 
-ScoredSample = Tuple[Dict[str, Any], float]
-"""A verified sample paired with its alignment score: ``(sample_dict, score)``."""
+ScoredText = Tuple[Dict[str, Any], float]
+"""A generated text (with its request) paired with its alignment score: ``(item, score)``."""
 
 
 @dataclass(frozen=True)
 class OptimizedPrompt:
-    """Result of PACE optimization for a single atomic configuration."""
+    """Result of PACE for a single request: the optimized prompt and its score."""
 
     prompt: str
     score: float
-    config: Dict[str, Any]
+    request: Dict[str, Any]
 
 
 @dataclass
 class GenerationResult:
-    """Raw samples produced by :class:`Generator`."""
+    """Generated texts, each with its request, produced by :class:`Generator`."""
 
-    samples: List[Dict[str, Any]]
+    texts: List[Dict[str, Any]]
 
 
 # ---------------------------------------------------------------------------
-# PromptEntry — one atomic prompt inside a PromptSet
+# PromptEntry — the prompt of one request inside a PromptSet
 # ---------------------------------------------------------------------------
 
 @dataclass
 class PromptEntry:
-    """A single prompt bound to its atomic FM configuration."""
+    """The initial or optimized prompt of one generation request (label and valid configuration)."""
 
     prompt: str
-    config: Dict[str, Any]
+    request: Dict[str, Any]
     score: Optional[float] = None
 
     def to_dict(self) -> Dict[str, Any]:
-        d: Dict[str, Any] = {"prompt": self.prompt, "config": self.config}
+        d: Dict[str, Any] = {"prompt": self.prompt, "request": self.request}
         if self.score is not None:
             d["score"] = self.score
         return d
 
 
 # ---------------------------------------------------------------------------
-# PromptSet — flows between build_prompts → optimize → generate
+# PromptSet — flows between instantiate_prompts → optimize_prompts → generate_texts
 # ---------------------------------------------------------------------------
 
 @dataclass
 class PromptSet:
-    """Ordered collection of atomic prompts produced by :meth:`Synthline.build_prompts`.
+    """Ordered collection of prompts, one per request, produced by :meth:`Synthline.instantiate_prompts`.
 
-    Passes unchanged through :meth:`Synthline.optimize` (which replaces prompt
-    text and attaches PACE scores) and into :meth:`Synthline.generate`.
+    Passes through :meth:`Synthline.optimize_prompts` (which replaces the initial
+    prompts with optimized prompts and attaches PACE scores) and into
+    :meth:`Synthline.generate_texts`.
     """
 
     entries: List[PromptEntry]
@@ -116,7 +117,7 @@ class PromptSet:
     label_definition: str = ""
     samples_per_prompt: int = 1
     optimized: bool = False
-    base_features: Dict[str, Any] = field(default_factory=dict, repr=False)
+    base_parameters: Dict[str, Any] = field(default_factory=dict, repr=False)
 
     # -- sequence protocol --------------------------------------------------
 
@@ -131,35 +132,35 @@ class PromptSet:
 
     # -- conversion ---------------------------------------------------------
 
-    def to_features_dict(
+    def to_parameters(
         self,
-        total_samples: int,
+        target_texts: int,
         llm: str,
         temperature: float,
         top_p: float,
         *,
         api_keys: Optional[Dict[str, str]] = None,
     ) -> Dict[str, Any]:
-        """Build the internal features dict that :class:`Generator` expects.
+        """Build the run parameters that :class:`Generator` expects.
 
-        If the prompts have been optimized, populates
-        ``optimized_atomic_prompts``.  Otherwise populates
-        ``fm_configuration`` so the generator builds prompts from scratch.
+        If the prompts have been optimized, populates ``optimized_prompts``.
+        Otherwise the base parameters keep the ``coverage_selection``, so the
+        generator instantiates the initial prompts again.
         """
         base: Dict[str, Any] = {
-            **self.base_features,
+            **self.base_parameters,
             "llm": llm,
             "temperature": temperature,
             "top_p": top_p,
-            "total_samples": total_samples,
+            "target_texts": target_texts,
             "samples_per_prompt": self.samples_per_prompt,
         }
 
         if self.optimized:
-            base["optimized_atomic_prompts"] = [
+            base["optimized_prompts"] = [
                 {
-                    "optimized_prompt": e.prompt,
-                    "config": e.config,
+                    "prompt": e.prompt,
+                    "request": e.request,
                     **({"pace_score": e.score} if e.score is not None else {}),
                 }
                 for e in self.entries
@@ -179,7 +180,7 @@ class PromptSet:
             "samples_per_prompt": self.samples_per_prompt,
             "optimized": self.optimized,
             "entries": [e.to_dict() for e in self.entries],
-            "base_features": self.base_features,
+            "base_parameters": self.base_parameters,
         }
         out.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
 
@@ -190,7 +191,7 @@ class PromptSet:
         entries = [
             PromptEntry(
                 prompt=e["prompt"],
-                config=e["config"],
+                request=e["request"],
                 score=e.get("score"),
             )
             for e in data["entries"]
@@ -201,82 +202,82 @@ class PromptSet:
             label_definition=data.get("label_definition", ""),
             samples_per_prompt=data.get("samples_per_prompt", 1),
             optimized=data.get("optimized", False),
-            base_features=data.get("base_features", data.get("_features", {})),
+            base_parameters=data.get("base_parameters", {}),
         )
 
 
 # ---------------------------------------------------------------------------
-# Dataset — returned by Synthline.generate()
+# Dataset — returned by Synthline.generate_texts()
 # ---------------------------------------------------------------------------
 
 @dataclass
 class Dataset:
-    """Generated samples with run metadata."""
+    """Retained texts, one row each (text, label, configuration values), with run metadata."""
 
-    samples: List[Dict[str, Any]]
+    texts: List[Dict[str, Any]]
     metadata: Dict[str, Any] = field(default_factory=dict)
 
     # -- sequence protocol --------------------------------------------------
 
     def __len__(self) -> int:
-        return len(self.samples)
+        return len(self.texts)
 
     def __iter__(self) -> Iterator[Dict[str, Any]]:
-        return iter(self.samples)
+        return iter(self.texts)
 
     # -- formatting ---------------------------------------------------------
 
     @staticmethod
-    def format_sample(sample_text: str, atomic_config: Dict[str, Any]) -> Dict[str, Any]:
-        """Format raw sample text and atomic config into a structured dictionary."""
-        sample: Dict[str, Any] = {"Text": sample_text}
+    def format_row(text: str, request: Dict[str, Any]) -> Dict[str, Any]:
+        """Format a generated text and its request into a dataset row."""
+        row: Dict[str, Any] = {"Text": text}
 
-        label = atomic_config.get("classification_label", "")
+        label = request.get("classification_label", "")
         if label:
-            sample["Label"] = label
+            row["Label"] = label
 
-        for k, v in atomic_config.items():
+        for k, v in request.items():
             if k not in OPERATING_FIELDS:
                 # Leaf name from dotted FM paths, e.g. "Root.X.Y" → "Y"
                 col_name = k.rsplit(".", 1)[-1] if "." in k else k
-                sample[col_name] = v
+                row[col_name] = v
 
-        return sample
+        return row
 
     @staticmethod
-    def unformat_sample(
-        formatted: Dict[str, Any],
-        prompt_text: str = "",
+    def parse_row(
+        row: Dict[str, Any],
+        prompt: str = "",
     ) -> Dict[str, Any]:
-        """Inverse of :meth:`format_sample` — reconstruct internal raw sample.
+        """Inverse of :meth:`format_row` — rebuild a generated text with its request.
 
-        Builds the ``{"text": ..., "config": {...}}`` dict that the verifier
-        and generator expect from a formatted (CSV-row-like) sample.
+        Builds the ``{"text": ..., "request": {...}}`` dict that the verifier
+        and generator expect from a dataset (CSV) row.
         """
-        text = formatted.get("Text", "")
-        label = formatted.get("Label", "")
-        features = {k: v for k, v in formatted.items() if k not in ("Text", "Label")}
-        constraints = [{"label": k, "value": v} for k, v in features.items()]
-        config: Dict[str, Any] = {
-            **features,
+        text = row.get("Text", "")
+        label = row.get("Label", "")
+        values = {k: v for k, v in row.items() if k not in ("Text", "Label")}
+        configuration = [{"feature": k, "value": v} for k, v in values.items()]
+        request: Dict[str, Any] = {
+            **values,
             "classification_label": label,
-            "__fm_constraints__": constraints,
+            "__configuration__": configuration,
         }
-        if prompt_text:
-            config["prompt"] = prompt_text
-        return {"text": text, "config": config}
+        if prompt:
+            request["prompt"] = prompt
+        return {"text": text, "request": request}
 
     # -- export -------------------------------------------------------------
 
     def to_csv(self) -> str:
-        """Return samples as a CSV string."""
-        if not self.samples:
+        """Return the texts as a CSV string."""
+        if not self.texts:
             return ""
-        return pd.DataFrame(self.samples).to_csv(index=False, encoding="utf-8")
+        return pd.DataFrame(self.texts).to_csv(index=False, encoding="utf-8")
 
     def to_dataframe(self) -> pd.DataFrame:
-        """Return samples as a pandas DataFrame."""
-        return pd.DataFrame(self.samples)
+        """Return the texts as a pandas DataFrame."""
+        return pd.DataFrame(self.texts)
 
     def save(self, path: str) -> None:
         """Write ``data.csv`` and ``metadata.json`` to *path*."""
@@ -302,10 +303,10 @@ class Dataset:
         if meta_path.exists():
             metadata = json.loads(meta_path.read_text(encoding="utf-8"))
 
-        samples: List[Dict[str, Any]] = []
+        texts: List[Dict[str, Any]] = []
         csv_path = src / "data.csv"
         if csv_path.exists():
             df = pd.read_csv(csv_path, encoding="utf-8", dtype=str, keep_default_na=False)
-            samples = df.to_dict("records")
+            texts = df.to_dict("records")
 
-        return cls(samples=samples, metadata=metadata)
+        return cls(texts=texts, metadata=metadata)

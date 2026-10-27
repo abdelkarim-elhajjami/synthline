@@ -1,4 +1,4 @@
-"""LLM sample generation with config-aware distribution."""
+"""Text generation: one LLM call per prompt, distributed over the requests."""
 
 import math
 import random
@@ -6,7 +6,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from synthline.core.llm import LLMClient
 from synthline.core.promptline import Promptline
-from synthline.core.schemas import samples_schema
+from synthline.core.schemas import structured_output_schema
 from synthline.errors import (
     StructuredOutputCompatibilityError,
     StructuredOutputError,
@@ -20,7 +20,7 @@ from synthline.utils.progress import report_progress
 
 
 class Generator:
-    """Orchestrates LLM calls to produce structured synthetic samples."""
+    """Orchestrates LLM calls to produce structured synthetic texts."""
 
     def __init__(
         self,
@@ -34,156 +34,156 @@ class Generator:
 
     async def generate(
         self,
-        features: Dict[str, Any],
+        parameters: Dict[str, Any],
         progress_callback: ProgressCallback = None,
         api_keys: Optional[Dict[str, str]] = None
     ) -> GenerationResult:
-        all_samples = []
+        all_texts = []
 
-        total_samples = int(features['total_samples'])
-        samples_per_prompt = int(features['samples_per_prompt'])
-        if total_samples < 1:
-            raise ValueError("total_samples must be at least 1.")
+        target_texts = int(parameters['target_texts'])
+        samples_per_prompt = int(parameters['samples_per_prompt'])
+        if target_texts < 1:
+            raise ValueError("target_texts must be at least 1.")
         if samples_per_prompt < 1:
             raise ValueError("samples_per_prompt must be at least 1.")
 
-        llm_settings = {k: features[k] for k in ['llm', 'temperature', 'top_p']}
+        llm_settings = {k: parameters[k] for k in ['llm', 'temperature', 'top_p']}
 
-        if 'optimized_atomic_prompts' in features:
-            atomic_configs = []
-            for optimized_prompt_data in features['optimized_atomic_prompts']:
-                config = {**llm_settings, **optimized_prompt_data['config']}
-                config['optimized_prompt'] = optimized_prompt_data['optimized_prompt']
-                if 'pace_score' in optimized_prompt_data:
-                    config['pace_score'] = optimized_prompt_data['pace_score']
-                atomic_configs.append(config)
+        if 'optimized_prompts' in parameters:
+            requests = []
+            for optimized in parameters['optimized_prompts']:
+                request = {**llm_settings, **optimized['request']}
+                request['optimized_prompt'] = optimized['prompt']
+                if 'pace_score' in optimized:
+                    request['pace_score'] = optimized['pace_score']
+                requests.append(request)
         else:
-            atomic_configs = self._promptline.get_atomic_configurations(features)
+            requests = self._promptline.build_requests(parameters)
 
-            for config in atomic_configs:
-                config.update(llm_settings)
+            for request in requests:
+                request.update(llm_settings)
 
-        if not atomic_configs:
-            raise ValueError("Generation requires at least one atomic configuration.")
+        if not requests:
+            raise ValueError("Generation requires at least one request.")
 
-        n_configs = len(atomic_configs)
-        active_configs, sample_counts = self._distribute_samples(
-            total_samples, n_configs, samples_per_prompt, atomic_configs
+        n_requests = len(requests)
+        active_requests, text_counts = self._distribute_samples(
+            target_texts, n_requests, samples_per_prompt, requests
         )
 
         generated_so_far = 0
 
-        for i, config in enumerate(active_configs):
-            samples_for_config = sample_counts[i]
+        for i, request in enumerate(active_requests):
+            texts_for_request = text_counts[i]
 
-            config_samples = []
-            while len(config_samples) < samples_for_config:
-                samples_needed = samples_for_config - len(config_samples)
-                request_count = min(samples_needed, samples_per_prompt)
+            request_texts = []
+            while len(request_texts) < texts_for_request:
+                texts_needed = texts_for_request - len(request_texts)
+                count = min(texts_needed, samples_per_prompt)
 
-                generated = await self._generate_samples(
-                    atomic_config=config,
-                    request_count=request_count,
+                generated = await self._generate_texts(
+                    request=request,
+                    count=count,
                     api_keys=api_keys,
                 )
 
-                config_samples.extend(generated)
+                request_texts.extend(generated)
                 generated_so_far += len(generated)
-                if progress_callback and total_samples > 0:
-                    progress = min(100.0, (generated_so_far / total_samples) * 100.0)
-                    await report_progress(progress_callback, progress, "Generating samples")
+                if progress_callback and target_texts > 0:
+                    progress = min(100.0, (generated_so_far / target_texts) * 100.0)
+                    await report_progress(progress_callback, progress, "Generating texts")
 
-            all_samples.extend(config_samples)
+            all_texts.extend(request_texts)
 
-        all_samples = all_samples[:total_samples]
+        all_texts = all_texts[:target_texts]
 
         if progress_callback:
             await report_progress(progress_callback, 100, "Generation complete")
 
         return GenerationResult(
-            samples=all_samples,
+            texts=all_texts,
         )
 
-    async def generate_for_configs(
+    async def generate_for_requests(
         self,
-        config_requests: List[Tuple[Dict[str, Any], int]],
+        request_counts: List[Tuple[Dict[str, Any], int]],
         samples_per_prompt: int,
         api_keys: Optional[Dict[str, str]] = None,
     ) -> GenerationResult:
-        """Generate samples for explicit (config, count) pairs.
+        """Generate texts for explicit (request, count) pairs.
 
         Unlike :meth:`generate`, this method does **not** distribute
-        samples via ``_distribute_samples``.  Each ``(config, count)``
-        pair is fulfilled independently using the exact config provided.
+        texts via ``_distribute_samples``.  Each ``(request, count)``
+        pair is fulfilled independently using the exact request provided.
 
-        Used by the verification loop for config-aware regeneration so
-        that rejected samples are replaced from the *same* configuration.
+        Used by alignment verification so that rejected texts are
+        regenerated from the *same* request and prompt.
         """
-        all_samples: List[Dict[str, Any]] = []
+        all_texts: List[Dict[str, Any]] = []
         if samples_per_prompt < 1:
             raise ValueError("samples_per_prompt must be at least 1.")
 
-        for config, target_count in config_requests:
+        for request, target_count in request_counts:
             if target_count < 0:
-                raise ValueError("Target sample counts cannot be negative.")
+                raise ValueError("Target text counts cannot be negative.")
 
-            # Ensure the exact same prompt is reused (bypass promptline.build).
-            regen_config = {k: v for k, v in config.items() if k != "prompt"}
-            if "optimized_prompt" not in regen_config and "prompt" in config:
-                regen_config["optimized_prompt"] = config["prompt"]
+            # Ensure the exact same prompt is reused (bypass promptline.instantiate).
+            regeneration_request = {k: v for k, v in request.items() if k != "prompt"}
+            if "optimized_prompt" not in regeneration_request and "prompt" in request:
+                regeneration_request["optimized_prompt"] = request["prompt"]
 
-            config_samples: List[Dict[str, Any]] = []
+            request_texts: List[Dict[str, Any]] = []
 
-            while len(config_samples) < target_count:
-                # Always request samples_per_prompt to keep generation
+            while len(request_texts) < target_count:
+                # Always request samples_per_prompt texts to keep generation
                 # conditions identical to the original run (same prompt
-                # text, same JSON schema).  Excess samples are trimmed.
-                request_count = samples_per_prompt
+                # text, same JSON schema).  Excess texts are trimmed.
+                count = samples_per_prompt
 
-                generated = await self._generate_samples(
-                    atomic_config=regen_config,
-                    request_count=request_count,
+                generated = await self._generate_texts(
+                    request=regeneration_request,
+                    count=count,
                     api_keys=api_keys,
                 )
 
-                config_samples.extend(generated)
+                request_texts.extend(generated)
 
-            all_samples.extend(config_samples[:target_count])
+            all_texts.extend(request_texts[:target_count])
 
         return GenerationResult(
-            samples=all_samples,
+            texts=all_texts,
         )
 
-    async def _generate_samples(
+    async def _generate_texts(
         self,
-        atomic_config: Dict[str, Any],
-        request_count: int,
+        request: Dict[str, Any],
+        count: int,
         api_keys: Optional[Dict[str, str]] = None
     ) -> List[Dict[str, Any]]:
-        """Generate samples from a single LLM call."""
-        response_format = samples_schema(request_count)
+        """Generate texts from a single LLM call."""
+        response_format = structured_output_schema(count)
 
-        if 'optimized_prompt' in atomic_config:
-            prompt = atomic_config['optimized_prompt']
+        if 'optimized_prompt' in request:
+            prompt = request['optimized_prompt']
         else:
-            prompt = self._promptline.build(atomic_config, samples_per_prompt=request_count)
+            prompt = self._promptline.instantiate(request, samples_per_prompt=count)
 
         try:
             completion_list = await self._llm.get_batch_completions(
                 prompts=[prompt],
-                features=atomic_config,
+                settings=request,
                 api_keys=api_keys,
                 response_format=response_format,
             )
             completion = completion_list[0]
 
-            sample_texts = parse_completion(completion, request_count)
+            texts = parse_completion(completion, count)
             return [
                 {
-                    "text": sample_text,
-                    "config": {**atomic_config, "prompt": prompt},
+                    "text": text,
+                    "request": {**request, "prompt": prompt},
                 }
-                for sample_text in sample_texts
+                for text in texts
             ]
 
         except StructuredOutputCompatibilityError:
@@ -191,55 +191,55 @@ class Generator:
         except StructuredOutputResponseError:
             raise
         except StructuredOutputError as e:
-            model = atomic_config.get("llm", "unknown")
+            model = request.get("llm", "unknown")
             error = structured_output_response_error(str(model), e)
             self._logger.log_error(
                 f"Generation error: {error}",
                 "generator",
-                {"atomic_config": atomic_config},
+                {"request": request},
             )
             raise error from e
         except Exception as e:
             self._logger.log_error(
                 f"Generation error: {e}",
                 "generator",
-                {"atomic_config": atomic_config},
+                {"request": request},
             )
             raise
 
     def _distribute_samples(
         self,
-        total_samples: int,
-        n_configs: int,
+        target_texts: int,
+        n_requests: int,
         samples_per_prompt: int,
-        atomic_configs: List[Dict[str, Any]],
+        requests: List[Dict[str, Any]],
     ) -> Tuple[List[Dict[str, Any]], List[int]]:
-        """Select configurations and distribute samples across them.
+        """Select requests and distribute the target texts across them (DistributeSamples).
 
-        The number of required calls is ``k = ceil(total_samples / samples_per_prompt)``.
+        The number of required calls is ``k = ceil(target_texts / samples_per_prompt)``.
 
-        * When *k <= n_configs*, a random subset of *k* configurations is
-          selected (one call per config).
-        * When *k > n_configs*, all configurations are used and extra calls
+        * When *k <= n_requests*, a random subset of *k* requests is
+          selected (one call per request).
+        * When *k > n_requests*, all requests are used and extra calls
           are distributed evenly across them.
 
-        Returns ``(selected_configs, sample_counts)`` aligned by index.
+        Returns ``(selected_requests, text_counts)`` aligned by index.
         """
-        if n_configs == 0:
+        if n_requests == 0:
             return [], []
 
-        k = math.ceil(total_samples / samples_per_prompt)
+        k = math.ceil(target_texts / samples_per_prompt)
 
-        if k <= n_configs:
-            indices = random.sample(range(n_configs), k)
-            selected = [atomic_configs[i] for i in indices]
+        if k <= n_requests:
+            indices = random.sample(range(n_requests), k)
+            selected = [requests[i] for i in indices]
             counts = [samples_per_prompt] * k
             return selected, counts
         else:
-            calls_base = k // n_configs
-            calls_remainder = k % n_configs
+            calls_base = k // n_requests
+            calls_remainder = k % n_requests
             counts = []
-            for i in range(n_configs):
+            for i in range(n_requests):
                 calls = calls_base + (1 if i < calls_remainder else 0)
                 counts.append(calls * samples_per_prompt)
-            return list(atomic_configs), counts
+            return list(requests), counts

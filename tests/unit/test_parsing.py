@@ -16,7 +16,7 @@ def test_parse_completion_accepts_exact_schema():
         ("plain text", "invalid JSON"),
         ('{"items": ["A"]}', 'top-level "samples"'),
         ('{"samples": "A"}', '"samples" to be an array'),
-        ('{"samples": ["A"]}', "Expected exactly 2 samples"),
+        ('{"samples": ["A"]}', 'Expected exactly 2 texts in "samples"'),
         ('{"samples": ["A", ""]}', "non-empty string"),
         ('{"samples": ["A", 2]}', "non-empty string"),
         ('{"samples": ["A", "B"], "extra": true}', 'top-level "samples"'),
