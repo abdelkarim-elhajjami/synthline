@@ -17,8 +17,8 @@ class Settings(BaseSettings):
     ALLOWED_ORIGINS: list[str] = ["http://localhost:3000", "http://web:3000"]
     # Logging
     LOG_LEVEL: str = "info"
-    # Feature model settings
-    FM_XML_PATH: Optional[str] = "config/uploaded_fm.xml"
-    GLOSSARY_PATH: Optional[str] = None
+    # Feature model and glossary of the example, active until the user uploads their own
+    FM_XML_PATH: Optional[str] = "example/fm.xml"
+    GLOSSARY_PATH: Optional[str] = "example/glossary.yaml"
 
 settings = Settings()

@@ -167,7 +167,8 @@ class Dependencies:
     def glossary(self) -> dict:
         if self._glossary is None:
             glossary_path = self._resolve_glossary_path()
-            if not glossary_path.exists() and self.session_id:
+            # The default glossary describes the default feature model, not an uploaded one.
+            if not glossary_path.exists() and self.session_id and not self._resolve_fm_path().exists():
                 global_path = self._resolve_global_glossary_path()
                 glossary_path = global_path if global_path.exists() else glossary_path
 
