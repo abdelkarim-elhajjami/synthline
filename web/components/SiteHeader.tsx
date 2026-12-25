@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ReactNode } from "react";
+import { Logo } from "@/components/Logo";
 import { cn } from "@/lib/utils";
 
 const PAGES = [
@@ -19,7 +20,9 @@ export function SiteHeader({ current, children }: { current: string; children: R
         <header className="hero">
             <div className="page-width">
                 <nav className="flex flex-wrap items-center gap-x-8 gap-y-3 py-6" aria-label="Main">
-                    <Link href="/" className="font-serif text-2xl font-semibold">Synthline</Link>
+                    <Link href="/" className="font-serif text-[1.75rem] font-semibold leading-none">
+                        <Logo />
+                    </Link>
                     <div className="flex gap-5">
                         {PAGES.map(({ title, href }) => (
                             <Link

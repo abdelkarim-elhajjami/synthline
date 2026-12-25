@@ -110,6 +110,7 @@ jobs:
             echo "colorFrom: blue"
             echo "colorTo: yellow"
             echo "sdk: docker"
+            echo "thumbnail: https://raw.githubusercontent.com/abdelkarim-elhajjami/synthline/main/web/app/opengraph-image.png"
             echo "app_port: 7860"
             echo "license: apache-2.0"
             echo "---"

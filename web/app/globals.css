@@ -88,6 +88,14 @@
   color: #FFFFFF;
 }
 
+/* The S of the logo runs from the baseline to the top of the capitals. */
+.logo-s {
+  display: inline-block;
+  height: 0.89em;
+  margin-right: 0.03em;
+  vertical-align: -0.095em;
+}
+
 .hero-link {
   color: rgba(255, 255, 255, 0.8);
   text-decoration: underline transparent;

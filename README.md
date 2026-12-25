@@ -1,4 +1,9 @@
-# Synthline
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abdelkarim-elhajjami/synthline/main/docs/logo-dark.png">
+    <img src="https://raw.githubusercontent.com/abdelkarim-elhajjami/synthline/main/docs/logo-light.png" alt="Synthline" height="44">
+  </picture>
+</h1>
 
 Generates synthetic data from expert knowledge, so companies can build specialized models of their own.
 
