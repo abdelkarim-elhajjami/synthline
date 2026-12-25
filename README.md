@@ -192,7 +192,7 @@ documentation before selecting them:
 
 ## Web interface
 
-The web interface is available on [Hugging Face Spaces](https://huggingface.co/spaces/abdelkarim-elhajjami/synthline) or self-hosted with Docker.
+The web interface is available on [Hugging Face Spaces](https://huggingface.co/spaces/abdelkarim-elhajjami/synthline) or self-hosted with Docker. It has two pages: a recorded example, with its feature model, its glossary, its prompts and its texts, and a page to generate your own texts with your API key.
 
 ```bash
 git clone https://github.com/abdelkarim-elhajjami/Synthline.git && cd Synthline && ./dev.sh
@@ -210,6 +210,7 @@ synthline/          SDK package (pip install synthline)
   types.py          PromptSet, Dataset
   cli.py            CLI entry point
 server/             FastAPI + WebSocket server for the web interface
+scripts/            Recording of the example shown by the web interface
 tests/              Unit and integration tests
 web/                Next.js web interface
 docs/               Header and diagrams of the process

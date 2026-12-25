@@ -5,10 +5,9 @@
 @tailwind utilities;
 
 /*
- * Université Paris 1 Panthéon-Sorbonne palette (optional mechanisms: ochre
- * dashed border, warm fill).
- * Text pairs meet WCAG AA: ink, muted and ochre reach at least 4.9:1 on paper,
- * white, pale and warm; white on navy 11.7:1. Gold is never used for text on a
+ * Université Paris 1 Panthéon-Sorbonne palette.
+ * Text pairs meet WCAG AA: ink and muted reach at least 4.9:1 on paper, white
+ * and pale; white on navy 11.7:1. Gold is never used for text on a
  * light background (2.3:1); it marks focus next to navy, progress and highlights.
  */
 :root {
@@ -16,8 +15,6 @@
   --navy-hover: #002A54;
   --gold: #ED9B27;
   --gold-tint: #FDF1DF;
-  --ochre: #8F6326;
-  --warm: #FDF9F1;
   --paper: #FBFAF6;
   --surface: #FFFFFF;
   --line: #DDE3EA;
@@ -79,41 +76,153 @@
   color: var(--ink);
 }
 
-.elegant-card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: 0 1px 3px rgba(0, 56, 110, 0.06);
+/* Page */
+
+.page-width {
+  width: min(100% - 2.5rem, 1200px);
+  margin-inline: auto;
 }
 
-/* Optional mechanisms (PACE, AV): ochre dashed border and warm fill. */
-.optional-mechanism {
-  background: var(--warm);
-  border: 1.5px dashed var(--ochre);
-  border-radius: var(--radius);
+.hero {
+  background: var(--navy);
+  color: #FFFFFF;
 }
 
-.optional-badge {
-  color: var(--ochre);
-  font-size: 0.75rem;
+.hero-link {
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: underline transparent;
+  text-underline-offset: 6px;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.hero-link:hover {
+  color: #FFFFFF;
+  text-decoration-color: var(--gold);
+}
+
+.hero-link.current {
+  color: #FFFFFF;
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 2px;
+}
+
+.hero-button {
+  display: inline-block;
+  flex-shrink: 0;
+  padding: 0.7rem 1.5rem;
+  background: #FFFFFF;
+  border: 1px solid #FFFFFF;
+  border-radius: 999px;
+  color: var(--navy);
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  transition: background-color 0.15s ease;
 }
+
+.hero-button:hover {
+  background: var(--gold-tint);
+}
+
+.hero-button.outlined {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #FFFFFF;
+}
+
+.hero-button.outlined:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.sample-card {
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  background: var(--surface);
+  border-radius: 1rem;
+  color: var(--ink);
+}
+
+.closing-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.75rem;
+  padding: 2.5rem clamp(1.5rem, 4vw, 3rem);
+  background: var(--navy);
+  border-radius: 1rem;
+  color: #FFFFFF;
+}
+
+.workspace {
+  background: var(--surface);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(0, 56, 110, 0.06), 0 18px 50px -20px rgba(0, 56, 110, 0.25);
+  scroll-margin-top: 1rem;
+}
+
+/* Text */
+
+.section-heading {
+  font-family: 'Newsreader', Georgia, serif;
+  font-weight: 500;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  color: var(--navy);
+  letter-spacing: -0.01em;
+}
+
+.section-heading.large {
+  font-size: clamp(1.9rem, 1.5rem + 1.6vw, 2.5rem);
+}
+
+.section-lead {
+  margin-top: 0.5rem;
+  max-width: 44rem;
+  color: var(--ink-muted);
+}
+
+.field-label {
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.field-help {
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.text-link {
+  color: var(--navy);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+}
+
+.text-link:hover {
+  color: var(--navy-hover);
+  text-decoration-thickness: 2.5px;
+}
+
+.text-link:disabled {
+  opacity: 0.5;
+}
+
+/* Controls */
 
 .elegant-input {
-  background: var(--pale);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: calc(var(--radius) - 2px);
+  box-shadow: none;
   color: var(--ink);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.elegant-input:focus,
-.elegant-input:focus-visible {
-  border-color: var(--navy);
-  box-shadow: 0 0 0 2px var(--gold);
-  outline: none;
+.elegant-input:hover {
+  border-color: var(--line-strong);
 }
 
 .elegant-input::placeholder {
@@ -121,21 +230,15 @@
 }
 
 .elegant-tag {
-  background: var(--pale);
+  background: var(--surface);
   border: 1px solid var(--line);
+  border-radius: 999px;
   color: var(--ink);
-  border-radius: calc(var(--radius) - 2px);
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .elegant-tag:hover {
   border-color: var(--navy);
-}
-
-.elegant-tag:focus-visible {
-  outline: none;
-  border-color: var(--navy);
-  box-shadow: 0 0 0 2px var(--gold);
 }
 
 .elegant-tag.selected {
@@ -144,10 +247,15 @@
   color: #FFFFFF;
 }
 
+.elegant-tag.inspected {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
 .elegant-button {
   background: var(--navy);
+  border-radius: 999px;
   color: #FFFFFF;
-  border-radius: calc(var(--radius) - 2px);
   font-weight: 600;
   transition: background-color 0.15s ease;
 }
@@ -156,69 +264,151 @@
   background: var(--navy-hover);
 }
 
-.elegant-button:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--gold);
-}
-
-.section-heading {
-  font-family: 'Newsreader', Georgia, serif;
-  font-weight: 600;
-  font-size: 1.6rem;
-  line-height: 1.2;
+.elegant-outline {
+  background: var(--surface);
+  border-color: var(--line);
+  border-radius: 999px;
+  box-shadow: none;
   color: var(--navy);
-  letter-spacing: -0.01em;
 }
 
-.section-lead {
-  color: var(--ink-muted);
-  font-size: 0.95rem;
-}
-
-.field-help {
-  color: var(--ink-muted);
-  font-size: 0.8125rem;
-  line-height: 1.35;
-}
-
-.notice {
+.elegant-outline:hover {
   background: var(--pale);
-  border-left: 3px solid var(--gold);
+  border-color: var(--navy);
   color: var(--navy);
-  border-radius: calc(var(--radius) - 2px);
+}
+
+.file-input {
+  display: block;
+  width: 100%;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+
+.file-input::file-selector-button {
+  margin-right: 1rem;
+  padding: 0.5rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--navy);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.file-input::file-selector-button:hover {
+  border-color: var(--navy);
+}
+
+.tab {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: -1px;
+  padding-bottom: 0.85rem;
+  border-bottom: 2px solid transparent;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.tab:hover {
+  color: var(--navy);
+}
+
+.tab.selected {
+  border-color: var(--gold);
+  color: var(--navy);
+}
+
+.fold > summary {
+  width: fit-content;
+  color: var(--navy);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fold > summary::marker {
+  color: var(--gold);
+}
+
+:is(a, button, summary, input):focus-visible,
+.elegant-input:focus-visible,
+.prompt-box:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 
 .notice-error {
   background: var(--error-tint);
   border-left: 3px solid var(--error);
-  color: var(--error);
   border-radius: calc(var(--radius) - 2px);
+  color: var(--error);
 }
 
-.elegant-divider {
-  height: 1px;
-  background: var(--line);
-  margin: 1.5rem 0;
+/* Feature model */
+
+.tree {
+  margin: 0.75rem 0 0 0.5rem;
 }
 
-/* Values of a request or of a text: the label in gold tint, the configuration values in pale. */
-.chip,
-.chip-label {
-  border: 1px solid var(--line);
-  border-radius: 0.25rem;
-  padding: 0.125rem 0.5rem;
-  font-size: 0.75rem;
-  line-height: 1rem;
+/* One line links the root to its attributes and stops at the last one. */
+.tree-branch {
+  position: relative;
+  padding: 0.75rem 0 0.75rem 1.75rem;
+  border-left: 1px solid var(--line-strong);
 }
 
-.chip {
+.tree-branch::before {
+  content: "";
+  position: absolute;
+  top: 1.35rem;
+  left: 0;
+  width: 1.1rem;
+  border-top: 1px solid var(--line-strong);
+}
+
+.tree-branch:last-child {
+  border-left-color: transparent;
+}
+
+.tree-branch:last-child::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -1px;
+  height: 1.35rem;
+  border-left: 1px solid var(--line-strong);
+}
+
+/* On small screens, the definition stays in sight below the tree. */
+.glossary {
+  position: sticky;
+  bottom: 0;
+  max-height: 45vh;
+  overflow-y: auto;
   background: var(--pale);
-  color: var(--ink);
+  border-radius: 0 0 1rem 1rem;
+  box-shadow: 0 -8px 20px -12px rgba(0, 56, 110, 0.35);
 }
 
-.chip-label {
-  background: var(--gold-tint);
-  color: var(--navy);
+@media (min-width: 1024px) {
+  .glossary {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    border-radius: 0 1rem 1rem 0;
+    box-shadow: none;
+  }
+}
+
+/* Prompts */
+
+.prompt-box {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
 
 /* Changes made by PACE to the initial prompt; the underline does not rely on color alone. */

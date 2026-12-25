@@ -36,6 +36,7 @@ export function useRunParameters() {
 
     return {
         parameters,
-        setParameter
+        setParameter,
+        setParameters
     };
 }

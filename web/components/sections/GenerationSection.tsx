@@ -1,440 +1,169 @@
 "use client"
 
-import * as React from "react"
-import { Check, ChevronsUpDown } from "lucide-react"
-import { cn } from "@/lib/utils"
-import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { Slider } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
 import { Button } from "@/components/ui/button"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import {
-    Command,
-    CommandEmpty,
-    CommandGroup,
-    CommandInput,
-    CommandItem,
-    CommandList,
-} from "@/components/ui/command"
-import {
-    Popover,
-    PopoverContent,
-    PopoverTrigger,
-} from "@/components/ui/popover"
-
-import { PromptPreview } from "@/components/PromptPreview"
 import { ApiKeySettings } from "@/components/ApiKeySettings"
+import { ModelPicker } from "@/components/ModelPicker"
 import { useSynthline } from "@/context/SynthlineContext"
-import { RequiredLabel } from "@/components/RequiredLabel"
+import { RunParameters } from "@/app/types"
 
-// Retry budget r of the Alignment Verifier (AlignmentVerifier.RETRY_BUDGET in the SDK).
-const AV_RETRY_BUDGET = 3
+type NumberParameter = {
+    [K in keyof RunParameters]-?: RunParameters[K] extends number ? K : never
+}[keyof RunParameters]
 
-export function GenerationSection() {
-    const {
-        parameters,
-        setParameter,
-        isGenerating,
-        isOptimizingPrompts,
-        progress,
-        status,
-        optimizationSuccess,
-        handleOptimizePrompts,
-        currentPrompt,
-        initialPrompts,
-        optimizedPrompts,
-        revisedPrompts,
-        currentPromptIndex,
-        arePromptsOptimized,
-        setCurrentPromptIndex,
-        availableModels,
-        loadingModels,
-        apiKeys
-    } = useSynthline()
+interface SettingProps {
+    name: NumberParameter
+    label: string
+    min: number
+    max: number
+    step: number
+    help?: string
+}
 
-    const [open, setOpen] = React.useState(false)
-    const [searchValue, setSearchValue] = React.useState("")
-    const isBusy = isGenerating || isOptimizingPrompts
-
-    const selectedModelLabel = React.useMemo(() => {
-        for (const group of availableModels) {
-            const found = group.items.find(item => item.value === parameters.llm);
-            if (found) return found.label;
-        }
-        return parameters.llm || "Select a model";
-    }, [availableModels, parameters.llm]);
-
-    // Helper to get group heading with key status badge (only show when key is missing)
-    const getGroupHeading = (label: string) => {
-        if (label.includes('OpenAI') && !apiKeys.openai) {
-            return (
-                <span className="flex items-center gap-2">
-                    {label}
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--error-tint)] text-[var(--error)]">
-                        Key required
-                    </span>
-                </span>
-            );
-        }
-        if (label.includes('OpenRouter') && !apiKeys.openrouter) {
-            return (
-                <span className="flex items-center gap-2">
-                    {label}
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--error-tint)] text-[var(--error)]">
-                        Key required
-                    </span>
-                </span>
-            );
-        }
-        return label;
-    };
+function SliderSetting({ name, label, min, max, step, help }: SettingProps) {
+    const { parameters, setParameter, isGenerating, isOptimizingPrompts } = useSynthline()
+    const value = parameters[name]
+    const decimals = (String(step).split(".")[1] ?? "").length
 
     return (
-        <section className="space-y-4">
-            <div className="flex justify-between items-center">
-                <h2 className="section-heading">Generation</h2>
-                <ApiKeySettings />
+        <div>
+            <div className="flex justify-between text-sm">
+                <span className="font-medium">{label}</span>
+                <span className="tabular-nums text-[var(--ink-muted)]">{value.toFixed(decimals)}</span>
             </div>
-            <p className="section-lead -mt-2">
-                Instantiate prompts, optimize prompts with PACE (optional), generate texts, and verify alignment with the AV (optional).
-            </p>
+            <Slider
+                value={[value]}
+                onValueChange={([next]) => setParameter(name, next)}
+                min={min}
+                max={max}
+                step={step}
+                className="py-3"
+                disabled={isGenerating || isOptimizingPrompts}
+                aria-label={label}
+            />
+            {help && <p className="field-help">{help}</p>}
+        </div>
+    )
+}
 
-            <div className="elegant-card p-6">
-                <Label className="text-[var(--ink)] mb-4 block text-base font-semibold">
-                    <RequiredLabel required>Generator (LLM)</RequiredLabel>
-                </Label>
+function CountSetting({ name, label, help }: { name: "target_texts" | "samples_per_prompt"; label: string; help: string }) {
+    const { parameters, setParameter, isGenerating, isOptimizingPrompts } = useSynthline()
 
-                <div className="mb-6">
-                    <Popover open={open} onOpenChange={setOpen}>
-                        <PopoverTrigger asChild>
-                            <Button
-                                variant="outline"
-                                role="combobox"
-                                aria-expanded={open}
-                                aria-label="Generator model"
-                                className="w-full justify-between elegant-input text-[var(--ink)] hover:border-[var(--navy)] hover:bg-[var(--pale)]"
-                                disabled={isBusy || loadingModels}
-                            >
-                                {loadingModels ? "Loading models…" : selectedModelLabel}
-                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-60" />
-                            </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-[--radix-popover-trigger-width] p-0 bg-white border-[var(--line)]">
-                            <Command className="bg-white">
-                                <CommandInput placeholder="Search models…" value={searchValue} onValueChange={setSearchValue} />
-                                <CommandList>
-                                    <CommandEmpty>No model found.</CommandEmpty>
-                                    {availableModels.map((group, index) => {
-                                        if (group.label.includes("Models via")) {
-                                            return (
-                                                <CommandGroup key={index} heading={getGroupHeading(group.label)} className="text-[var(--ink-muted)]">
-                                                    {!searchValue ? (
-                                                        <CommandItem disabled className="hidden" value="placeholder">placeholder</CommandItem>
-                                                    ) : (
-                                                        group.items.map((option) => (
-                                                            <CommandItem
-                                                                key={option.value}
-                                                                value={option.label}
-                                                                onSelect={() => {
-                                                                    setParameter('llm', option.value);
-                                                                    setOpen(false);
-                                                                }}
-                                                                className="cursor-pointer text-[var(--ink)] aria-selected:bg-[var(--navy)] aria-selected:text-white"
-                                                            >
-                                                                <Check className={cn("mr-2 h-4 w-4", parameters.llm === option.value ? "opacity-100" : "opacity-0")} />
-                                                                {option.label}
-                                                            </CommandItem>
-                                                        ))
-                                                    )}
-                                                </CommandGroup>
-                                            );
-                                        }
+    return (
+        <div className="space-y-2">
+            <Label htmlFor={name} className="field-label">{label}</Label>
+            <Input
+                id={name}
+                type="number"
+                min={1}
+                className="elegant-input"
+                value={parameters[name]}
+                onChange={(e) => setParameter(name, Math.max(1, Math.round(Number(e.target.value))))}
+                disabled={isGenerating || isOptimizingPrompts}
+            />
+            <p className="field-help">{help}</p>
+        </div>
+    )
+}
 
-                                        return (
-                                            <CommandGroup key={index} heading={getGroupHeading(group.label)} className="text-[var(--ink-muted)]">
-                                                {group.items.map((option) => (
-                                                    <CommandItem
-                                                        key={option.value}
-                                                        value={option.label}
-                                                        onSelect={() => {
-                                                            setParameter('llm', option.value);
-                                                            setOpen(false);
-                                                        }}
-                                                        className="cursor-pointer text-[var(--ink)] aria-selected:bg-[var(--navy)] aria-selected:text-white"
-                                                    >
-                                                        <Check className={cn("mr-2 h-4 w-4", parameters.llm === option.value ? "opacity-100" : "opacity-0")} />
-                                                        {option.label}
-                                                    </CommandItem>
-                                                ))}
-                                            </CommandGroup>
-                                        );
-                                    })}
-                                </CommandList>
-                            </Command>
-                        </PopoverContent>
-                    </Popover>
-                    <p className="field-help mt-2">
-                        Synthline requires strict JSON Schema structured outputs.
-                    </p>
-                </div>
+function OptionSwitch({ name, label, help }: { name: "optimize_prompts" | "verify_alignment"; label: string; help: string }) {
+    const { parameters, setParameter, isGenerating, isOptimizingPrompts } = useSynthline()
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                        <div className="flex justify-between mb-2">
-                            <Label className="text-[var(--ink)] text-sm font-medium">Temperature</Label>
-                            <span className="text-[var(--ink-muted)] text-sm tabular-nums">{parameters.temperature.toFixed(1)}</span>
-                        </div>
-                        <Slider
-                            value={[parameters.temperature]}
-                            onValueChange={(values) => setParameter('temperature', values[0])}
-                            max={2}
-                            step={0.1}
-                            className="py-2"
-                            disabled={isBusy}
-                            aria-label="Temperature"
-                        />
-                        <p className="field-help mt-1.5">Sampling temperature (0 = deterministic, 2 = most random)</p>
-                    </div>
-
-                    <div>
-                        <div className="flex justify-between mb-2">
-                            <Label className="text-[var(--ink)] text-sm font-medium">Top-p</Label>
-                            <span className="text-[var(--ink-muted)] text-sm tabular-nums">{parameters.top_p.toFixed(1)}</span>
-                        </div>
-                        <Slider
-                            value={[parameters.top_p]}
-                            onValueChange={(values) => setParameter('top_p', values[0])}
-                            max={1}
-                            step={0.1}
-                            className="py-2"
-                            disabled={isBusy}
-                            aria-label="Top-p"
-                        />
-                        <p className="field-help mt-1.5">Nucleus sampling (1 = no truncation)</p>
-                    </div>
-                </div>
+    return (
+        <div className="flex items-start gap-3">
+            <Switch
+                id={name}
+                className="mt-0.5"
+                checked={parameters[name]}
+                onCheckedChange={(checked) => setParameter(name, checked)}
+                disabled={isGenerating || isOptimizingPrompts}
+            />
+            <div>
+                <Label htmlFor={name} className="field-label cursor-pointer">{label}</Label>
+                <p className="field-help mt-1">{help}</p>
             </div>
+        </div>
+    )
+}
 
-            <div className="elegant-card p-6">
-                <Label id="prompts-heading" className="text-[var(--ink)] mb-4 block text-base font-semibold">Prompts</Label>
-                <div className="space-y-6">
-                    <div>
-                        <Label htmlFor="samples-per-prompt" className="text-[var(--ink)] text-sm font-medium">
-                            Samples per prompt (<i className="font-serif">n</i>)
-                        </Label>
-                        <Input
-                            id="samples-per-prompt"
-                            type="number"
-                            className="elegant-input mt-2"
-                            value={parameters.samples_per_prompt}
-                            onChange={(e) => setParameter('samples_per_prompt', Math.max(1, Number(e.target.value)))}
-                            min={1}
-                            required
-                            disabled={isBusy}
-                        />
-                        <p className="field-help mt-1.5">Texts requested in one call (multi-sample prompting).</p>
-                    </div>
+/** The model, the size of the run and its options. */
+export function GenerationSection() {
+    const {
+        parameters, apiKeys, isGenerating, isOptimizingPrompts, optimizationSuccess, initialPrompts,
+        handleOptimizePrompts, handleGenerate,
+    } = useSynthline()
+    const isBusy = isGenerating || isOptimizingPrompts
 
-                    <RadioGroup
-                        value={parameters.optimize_prompts ? "optimized" : "initial"}
-                        onValueChange={(value) => setParameter('optimize_prompts', value === "optimized")}
-                        className="space-y-2"
-                        disabled={isBusy}
-                        aria-labelledby="prompts-heading"
-                    >
-                        <div className="flex items-center space-x-2">
-                            <RadioGroupItem value="initial" id="prompts-initial" />
-                            <Label htmlFor="prompts-initial" className="text-[var(--ink)]">Initial prompts</Label>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                            <RadioGroupItem value="optimized" id="prompts-optimized" />
-                            <Label htmlFor="prompts-optimized" className="text-[var(--ink)]">Optimize prompts with PACE</Label>
-                        </div>
-                    </RadioGroup>
+    let missing = ""
+    if (!parameters.llm) missing = "Choose a model first."
+    else if (parameters.llm.startsWith("openrouter/") && !apiKeys.openrouter) missing = "Add your OpenRouter API key to use this model."
+    else if (parameters.llm.startsWith("openai/") && !apiKeys.openai) missing = "Add your OpenAI API key to use this model."
+    else if (initialPrompts.length === 0) missing = "Choose the values to cover first."
 
-                    {parameters.optimize_prompts && (
-                        <div className="optional-mechanism p-5 space-y-4">
-                            <div className="flex items-baseline gap-3">
-                                <span className="text-[var(--ink)] text-base font-semibold">PACE</span>
-                                <span className="optional-badge">Optional</span>
-                            </div>
+    return (
+        <section aria-labelledby="generate-heading">
+            <h2 id="generate-heading" className="section-heading">Generate new texts</h2>
+            <p className="section-lead">Uses the choices above, with the model and API key of your choice.</p>
 
-                            <div>
-                                <div className="flex justify-between mb-2">
-                                    <Label className="text-[var(--ink)] text-sm font-medium">PACE iterations</Label>
-                                    <span className="text-[var(--ink-muted)] text-sm tabular-nums">{parameters.pace_iterations}</span>
-                                </div>
-                                <Slider
-                                    value={[parameters.pace_iterations]}
-                                    onValueChange={(values) => setParameter('pace_iterations', values[0])}
-                                    min={1}
-                                    max={10}
-                                    step={1}
-                                    className="py-2"
-                                    disabled={isBusy}
-                                    aria-label="PACE iterations"
-                                />
-                            </div>
-
-                            <div>
-                                <div className="flex justify-between mb-2">
-                                    <Label className="text-[var(--ink)] text-sm font-medium">Actor and Critic calls per iteration</Label>
-                                    <span className="text-[var(--ink-muted)] text-sm tabular-nums">{parameters.pace_actor_critic_calls}</span>
-                                </div>
-                                <Slider
-                                    value={[parameters.pace_actor_critic_calls]}
-                                    onValueChange={(values) => setParameter('pace_actor_critic_calls', values[0])}
-                                    min={1}
-                                    max={10}
-                                    step={1}
-                                    className="py-2"
-                                    disabled={isBusy}
-                                    aria-label="Actor and Critic calls per iteration"
-                                />
-                            </div>
-
-                            <div>
-                                <div className="flex justify-between mb-2">
-                                    <Label className="text-[var(--ink)] text-sm font-medium">Candidates per iteration</Label>
-                                    <span className="text-[var(--ink-muted)] text-sm tabular-nums">{parameters.pace_candidates}</span>
-                                </div>
-                                <Slider
-                                    value={[parameters.pace_candidates]}
-                                    onValueChange={(values) => setParameter('pace_candidates', values[0])}
-                                    min={1}
-                                    max={10}
-                                    step={1}
-                                    className="py-2"
-                                    disabled={isBusy}
-                                    aria-label="Candidates per iteration"
-                                />
-                            </div>
-
-                            <div>
-                                <div className="flex justify-between mb-2">
-                                    <Label className="text-[var(--ink)] text-sm font-medium">Weight <i className="font-serif">α</i></Label>
-                                    <span className="text-[var(--ink-muted)] text-sm tabular-nums">{parameters.pace_alpha.toFixed(1)}</span>
-                                </div>
-                                <Slider
-                                    value={[parameters.pace_alpha]}
-                                    onValueChange={(values) => setParameter('pace_alpha', values[0])}
-                                    min={0}
-                                    max={1}
-                                    step={0.1}
-                                    className="py-2"
-                                    disabled={isBusy}
-                                    aria-label="Weight alpha"
-                                />
-                                <p className="field-help mt-1.5">Score(B) = α·Align(B) + (1 − α)·Div(B)</p>
-                            </div>
-
-                            <Button
-                                onClick={handleOptimizePrompts}
-                                disabled={isBusy || !parameters.llm}
-                                className="elegant-button w-full"
-                            >
-                                {isOptimizingPrompts ? "Optimizing prompts…" : "Optimize prompts"}
-                            </Button>
-
-                            {isOptimizingPrompts && (
-                                <div className="space-y-2" aria-live="polite">
-                                    <div className="flex items-center justify-between gap-4">
-                                        <span className="text-sm text-[var(--ink-muted)] truncate">{status || "Optimizing prompts"}</span>
-                                        <span className="text-sm font-medium text-[var(--ink-muted)] whitespace-nowrap">{Math.round(progress)}%</span>
-                                    </div>
-                                    <div className="h-2 bg-[var(--pale)] rounded-full overflow-hidden">
-                                        <div className="h-full bg-[var(--gold)] rounded-full transition-all" style={{ width: `${progress}%` }} />
-                                    </div>
-                                </div>
-                            )}
-
-                            {optimizationSuccess && (
-                                <div className="notice p-3 text-sm" role="status">
-                                    {optimizationSuccess}
-                                </div>
-                            )}
-                        </div>
-                    )}
-
-                    <PromptPreview
-                        currentPrompt={currentPrompt}
-                        initialPrompts={initialPrompts}
-                        optimizedPrompts={optimizedPrompts}
-                        revisedPrompts={revisedPrompts}
-                        currentPromptIndex={currentPromptIndex}
-                        setCurrentPromptIndex={setCurrentPromptIndex}
-                        isGenerating={isGenerating}
-                        isOptimizingPrompts={isOptimizingPrompts}
-                        arePromptsOptimized={arePromptsOptimized}
-                        optimizePrompts={parameters.optimize_prompts}
-                    />
-                </div>
-            </div>
-
-            <div className="optional-mechanism p-6">
-                <div className="space-y-4">
-                    <div className="space-y-1.5">
-                        <div className="flex items-center justify-between gap-4">
-                            <div className="flex items-baseline gap-3">
-                                <Label htmlFor="verify-alignment" className="text-[var(--ink)] text-base font-semibold">Verify alignment (AV)</Label>
-                                <span className="optional-badge">Optional</span>
-                            </div>
-                            <Switch
-                                id="verify-alignment"
-                                checked={parameters.verify_alignment}
-                                onCheckedChange={(checked) => setParameter('verify_alignment', checked)}
-                                disabled={isBusy}
-                            />
-                        </div>
-                        <p className="field-help">
-                            The Alignment Verifier verifies, with an NLI model, that each text expresses its request; rejected texts are regenerated from the same request, up to the retry budget <i className="font-serif">r</i> = {AV_RETRY_BUDGET}.
-                        </p>
-                    </div>
-
-                    {parameters.verify_alignment && (
-                        <div className="pt-1">
-                            <div className="flex justify-between mb-2">
-                                <Label className="text-[var(--ink)] text-sm font-medium">Threshold <i className="font-serif">τ</i></Label>
-                                <span className="text-[var(--ink-muted)] text-sm tabular-nums">{parameters.verify_threshold.toFixed(2)}</span>
-                            </div>
-                            <Slider
-                                value={[parameters.verify_threshold]}
-                                onValueChange={(values) => setParameter('verify_threshold', values[0])}
-                                min={0}
-                                max={1}
-                                step={0.05}
-                                className="py-2"
-                                disabled={isBusy}
-                                aria-label="Threshold tau"
-                            />
-                            <p className="field-help mt-1.5">
-                                A text is accepted if its entailment score reaches <i className="font-serif">τ</i>.
-                            </p>
-                        </div>
-                    )}
-                </div>
-            </div>
-
-            <div className="elegant-card p-6">
+            <div className="mt-7 grid gap-x-12 gap-y-8 lg:grid-cols-3">
                 <div className="space-y-2">
-                    <Label htmlFor="target-texts" className="text-[var(--ink)] text-base font-semibold">
-                        Target number of texts (<i className="font-serif">N<sub>y</sub></i>)
-                    </Label>
-                    <Input
-                        id="target-texts"
-                        type="number"
-                        value={parameters.target_texts}
-                        onChange={(e) => setParameter('target_texts', parseInt(e.target.value) || 0)}
-                        className="elegant-input w-full text-left pl-3"
-                        min={1}
-                        disabled={isBusy}
-                    />
-                    <p className="field-help">
-                        Texts requested for this label, spread over its valid configurations.
-                    </p>
+                    <span className="field-label block">Model</span>
+                    <ModelPicker />
+                    <div className="pt-1"><ApiKeySettings /></div>
                 </div>
+
+                <div className="grid grid-cols-2 gap-5">
+                    <CountSetting name="target_texts" label="Texts" help="In total, spread over the configurations." />
+                    <CountSetting name="samples_per_prompt" label="Texts per call" help="More per call encourages variation." />
+                </div>
+
+                <div className="space-y-5">
+                    <OptionSwitch
+                        name="optimize_prompts"
+                        label="Optimize the prompts"
+                        help="An actor-critic loop edits each prompt before the generation."
+                    />
+                    <OptionSwitch
+                        name="verify_alignment"
+                        label="Verify the texts"
+                        help="Each text is checked against its request. Rejected texts are regenerated, up to 3 times."
+                    />
+                </div>
+            </div>
+
+            <details className="fold mt-8">
+                <summary>Advanced settings</summary>
+                <div className="grid gap-x-12 gap-y-6 pt-5 md:grid-cols-2 lg:grid-cols-3">
+                    <SliderSetting name="temperature" label="Temperature" min={0} max={2} step={0.1} />
+                    <SliderSetting name="top_p" label="Top-p" min={0} max={1} step={0.1} />
+                    {parameters.verify_alignment && (
+                        <SliderSetting name="verify_threshold" label="Verification threshold" min={0} max={1} step={0.05} help="Lowest score at which a text is accepted." />
+                    )}
+                    {parameters.optimize_prompts && (
+                        <>
+                            <SliderSetting name="pace_iterations" label="Optimization rounds" min={1} max={10} step={1} />
+                            <SliderSetting name="pace_actor_critic_calls" label="Actor and critic calls per round" min={1} max={10} step={1} />
+                            <SliderSetting name="pace_candidates" label="Candidate prompts per round" min={1} max={10} step={1} />
+                            <SliderSetting name="pace_alpha" label="Weight of alignment" min={0} max={1} step={0.1} help="The rest of the score goes to diversity." />
+                        </>
+                    )}
+                </div>
+            </details>
+
+            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-[var(--line)] pt-6">
+                <Button onClick={handleGenerate} disabled={isBusy || !!missing} className="elegant-button h-11 px-7 text-base">
+                    {isGenerating ? "Generating…" : "Generate texts"}
+                </Button>
+                {parameters.optimize_prompts && (
+                    <Button variant="outline" onClick={handleOptimizePrompts} disabled={isBusy || !!missing} className="elegant-outline h-11 px-5 text-base">
+                        {isOptimizingPrompts ? "Optimizing…" : "Only optimize the prompts"}
+                    </Button>
+                )}
+                <p className="text-sm text-[var(--ink-muted)]" role="status">{optimizationSuccess || missing}</p>
             </div>
         </section>
-    );
+    )
 }

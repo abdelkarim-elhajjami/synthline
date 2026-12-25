@@ -3,9 +3,9 @@ import type { Metadata, Viewport } from "next"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: "Synthline — constraint-driven synthetic data generation for text classification",
+  title: "Synthline — synthetic data from expert knowledge",
   description:
-    "Synthline generates labeled texts for text classification from a feature model: requests are structurally valid by construction, and the Alignment Verifier verifies that each text expresses its request.",
+    "Choose what the data should cover. Synthline builds the prompts, generates labeled texts with an LLM and verifies each text against its request.",
 }
 
 export const viewport: Viewport = {

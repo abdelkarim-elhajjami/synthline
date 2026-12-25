@@ -1,0 +1,2720 @@
+{
+ "fm": {
+  "root": {
+   "id": "Artefact",
+   "name": "Artefact",
+   "path": "Artefact",
+   "node_type": "and",
+   "group_type": "and",
+   "mandatory": true,
+   "abstract": true,
+   "parent_id": null,
+   "depth": 0,
+   "attributes": [],
+   "children": [
+    {
+     "id": "Artefact.Requirement",
+     "name": "Requirement",
+     "path": "Artefact.Requirement",
+     "node_type": "and",
+     "group_type": "and",
+     "mandatory": true,
+     "abstract": true,
+     "parent_id": "Artefact",
+     "depth": 1,
+     "attributes": [],
+     "children": [
+      {
+       "id": "Artefact.Requirement.RequirementType",
+       "name": "RequirementType",
+       "path": "Artefact.Requirement.RequirementType",
+       "node_type": "alt",
+       "group_type": "alt",
+       "mandatory": false,
+       "abstract": true,
+       "parent_id": "Artefact.Requirement",
+       "depth": 2,
+       "attributes": [],
+       "children": [
+        {
+         "id": "Artefact.Requirement.RequirementType.Functional",
+         "name": "Functional",
+         "path": "Artefact.Requirement.RequirementType.Functional",
+         "node_type": "and",
+         "group_type": "and",
+         "mandatory": false,
+         "abstract": false,
+         "parent_id": "Artefact.Requirement.RequirementType",
+         "depth": 3,
+         "attributes": [],
+         "children": [
+          {
+           "id": "Artefact.Requirement.RequirementType.Functional.FunctionalSubtype",
+           "name": "FunctionalSubtype",
+           "path": "Artefact.Requirement.RequirementType.Functional.FunctionalSubtype",
+           "node_type": "alt",
+           "group_type": "alt",
+           "mandatory": false,
+           "abstract": true,
+           "parent_id": "Artefact.Requirement.RequirementType.Functional",
+           "depth": 4,
+           "attributes": [],
+           "children": [
+            {
+             "id": "Artefact.Requirement.RequirementType.Functional.FunctionalSubtype.DataPerspective",
+             "name": "DataPerspective",
+             "path": "Artefact.Requirement.RequirementType.Functional.FunctionalSubtype.DataPerspective",
+             "node_type": "feature",
+             "group_type": "feature",
+             "mandatory": false,
+             "abstract": false,
+             "parent_id": "Artefact.Requirement.RequirementType.Functional.FunctionalSubtype",
+             "depth": 5,
+             "attributes": [],
+             "children": []
+            },
+            {
+             "id": "Artefact.Requirement.RequirementType.Functional.FunctionalSubtype.FunctionalPerspective",
+             "name": "FunctionalPerspective",
+             "path": "Artefact.Requirement.RequirementType.Functional.FunctionalSubtype.FunctionalPerspective",
+             "node_type": "feature",
+             "group_type": "feature",
+             "mandatory": false,
+             "abstract": false,
+             "parent_id": "Artefact.Requirement.RequirementType.Functional.FunctionalSubtype",
+             "depth": 5,
+             "attributes": [],
+             "children": []
+            },
+            {
+             "id": "Artefact.Requirement.RequirementType.Functional.FunctionalSubtype.BehavioralPerspective",
+             "name": "BehavioralPerspective",
+             "path": "Artefact.Requirement.RequirementType.Functional.FunctionalSubtype.BehavioralPerspective",
+             "node_type": "feature",
+             "group_type": "feature",
+             "mandatory": false,
+             "abstract": false,
+             "parent_id": "Artefact.Requirement.RequirementType.Functional.FunctionalSubtype",
+             "depth": 5,
+             "attributes": [],
+             "children": []
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "id": "Artefact.Requirement.RequirementType.Quality",
+         "name": "Quality",
+         "path": "Artefact.Requirement.RequirementType.Quality",
+         "node_type": "and",
+         "group_type": "and",
+         "mandatory": false,
+         "abstract": false,
+         "parent_id": "Artefact.Requirement.RequirementType",
+         "depth": 3,
+         "attributes": [],
+         "children": [
+          {
+           "id": "Artefact.Requirement.RequirementType.Quality.QualitySubtype",
+           "name": "QualitySubtype",
+           "path": "Artefact.Requirement.RequirementType.Quality.QualitySubtype",
+           "node_type": "alt",
+           "group_type": "alt",
+           "mandatory": false,
+           "abstract": true,
+           "parent_id": "Artefact.Requirement.RequirementType.Quality",
+           "depth": 4,
+           "attributes": [],
+           "children": [
+            {
+             "id": "Artefact.Requirement.RequirementType.Quality.QualitySubtype.FunctionalSuitability",
+             "name": "FunctionalSuitability",
+             "path": "Artefact.Requirement.RequirementType.Quality.QualitySubtype.FunctionalSuitability",
+             "node_type": "feature",
+             "group_type": "feature",
+             "mandatory": false,
+             "abstract": false,
+             "parent_id": "Artefact.Requirement.RequirementType.Quality.QualitySubtype",
+             "depth": 5,
+             "attributes": [],
+             "children": []
+            },
+            {
+             "id": "Artefact.Requirement.RequirementType.Quality.QualitySubtype.Security",
+             "name": "Security",
+             "path": "Artefact.Requirement.RequirementType.Quality.QualitySubtype.Security",
+             "node_type": "feature",
+             "group_type": "feature",
+             "mandatory": false,
+             "abstract": false,
+             "parent_id": "Artefact.Requirement.RequirementType.Quality.QualitySubtype",
+             "depth": 5,
+             "attributes": [],
+             "children": []
+            },
+            {
+             "id": "Artefact.Requirement.RequirementType.Quality.QualitySubtype.PerformanceEfficiency",
+             "name": "PerformanceEfficiency",
+             "path": "Artefact.Requirement.RequirementType.Quality.QualitySubtype.PerformanceEfficiency",
+             "node_type": "feature",
+             "group_type": "feature",
+             "mandatory": false,
+             "abstract": false,
+             "parent_id": "Artefact.Requirement.RequirementType.Quality.QualitySubtype",
+             "depth": 5,
+             "attributes": [],
+             "children": []
+            },
+            {
+             "id": "Artefact.Requirement.RequirementType.Quality.QualitySubtype.Compatibility",
+             "name": "Compatibility",
+             "path": "Artefact.Requirement.RequirementType.Quality.QualitySubtype.Compatibility",
+             "node_type": "feature",
+             "group_type": "feature",
+             "mandatory": false,
+             "abstract": false,
+             "parent_id": "Artefact.Requirement.RequirementType.Quality.QualitySubtype",
+             "depth": 5,
+             "attributes": [],
+             "children": []
+            },
+            {
+             "id": "Artefact.Requirement.RequirementType.Quality.QualitySubtype.Maintainability",
+             "name": "Maintainability",
+             "path": "Artefact.Requirement.RequirementType.Quality.QualitySubtype.Maintainability",
+             "node_type": "feature",
+             "group_type": "feature",
+             "mandatory": false,
+             "abstract": false,
+             "parent_id": "Artefact.Requirement.RequirementType.Quality.QualitySubtype",
+             "depth": 5,
+             "attributes": [],
+             "children": []
+            },
+            {
+             "id": "Artefact.Requirement.RequirementType.Quality.QualitySubtype.InteractionCapability",
+             "name": "InteractionCapability",
+             "path": "Artefact.Requirement.RequirementType.Quality.QualitySubtype.InteractionCapability",
+             "node_type": "feature",
+             "group_type": "feature",
+             "mandatory": false,
+             "abstract": false,
+             "parent_id": "Artefact.Requirement.RequirementType.Quality.QualitySubtype",
+             "depth": 5,
+             "attributes": [],
+             "children": []
+            },
+            {
+             "id": "Artefact.Requirement.RequirementType.Quality.QualitySubtype.Flexibility",
+             "name": "Flexibility",
+             "path": "Artefact.Requirement.RequirementType.Quality.QualitySubtype.Flexibility",
+             "node_type": "feature",
+             "group_type": "feature",
+             "mandatory": false,
+             "abstract": false,
+             "parent_id": "Artefact.Requirement.RequirementType.Quality.QualitySubtype",
+             "depth": 5,
+             "attributes": [],
+             "children": []
+            },
+            {
+             "id": "Artefact.Requirement.RequirementType.Quality.QualitySubtype.Safety",
+             "name": "Safety",
+             "path": "Artefact.Requirement.RequirementType.Quality.QualitySubtype.Safety",
+             "node_type": "feature",
+             "group_type": "feature",
+             "mandatory": false,
+             "abstract": false,
+             "parent_id": "Artefact.Requirement.RequirementType.Quality.QualitySubtype",
+             "depth": 5,
+             "attributes": [],
+             "children": []
+            },
+            {
+             "id": "Artefact.Requirement.RequirementType.Quality.QualitySubtype.Reliability",
+             "name": "Reliability",
+             "path": "Artefact.Requirement.RequirementType.Quality.QualitySubtype.Reliability",
+             "node_type": "feature",
+             "group_type": "feature",
+             "mandatory": false,
+             "abstract": false,
+             "parent_id": "Artefact.Requirement.RequirementType.Quality.QualitySubtype",
+             "depth": 5,
+             "attributes": [],
+             "children": []
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "id": "Artefact.Requirement.RequirementType.Constraint",
+         "name": "Constraint",
+         "path": "Artefact.Requirement.RequirementType.Constraint",
+         "node_type": "and",
+         "group_type": "and",
+         "mandatory": false,
+         "abstract": false,
+         "parent_id": "Artefact.Requirement.RequirementType",
+         "depth": 3,
+         "attributes": [],
+         "children": [
+          {
+           "id": "Artefact.Requirement.RequirementType.Constraint.ConstraintSubtype",
+           "name": "ConstraintSubtype",
+           "path": "Artefact.Requirement.RequirementType.Constraint.ConstraintSubtype",
+           "node_type": "alt",
+           "group_type": "alt",
+           "mandatory": false,
+           "abstract": true,
+           "parent_id": "Artefact.Requirement.RequirementType.Constraint",
+           "depth": 4,
+           "attributes": [],
+           "children": [
+            {
+             "id": "Artefact.Requirement.RequirementType.Constraint.ConstraintSubtype.Cultural",
+             "name": "Cultural",
+             "path": "Artefact.Requirement.RequirementType.Constraint.ConstraintSubtype.Cultural",
+             "node_type": "feature",
+             "group_type": "feature",
+             "mandatory": false,
+             "abstract": false,
+             "parent_id": "Artefact.Requirement.RequirementType.Constraint.ConstraintSubtype",
+             "depth": 5,
+             "attributes": [],
+             "children": []
+            },
+            {
+             "id": "Artefact.Requirement.RequirementType.Constraint.ConstraintSubtype.Legal",
+             "name": "Legal",
+             "path": "Artefact.Requirement.RequirementType.Constraint.ConstraintSubtype.Legal",
+             "node_type": "feature",
+             "group_type": "feature",
+             "mandatory": false,
+             "abstract": false,
+             "parent_id": "Artefact.Requirement.RequirementType.Constraint.ConstraintSubtype",
+             "depth": 5,
+             "attributes": [],
+             "children": []
+            },
+            {
+             "id": "Artefact.Requirement.RequirementType.Constraint.ConstraintSubtype.Organisational",
+             "name": "Organisational",
+             "path": "Artefact.Requirement.RequirementType.Constraint.ConstraintSubtype.Organisational",
+             "node_type": "feature",
+             "group_type": "feature",
+             "mandatory": false,
+             "abstract": false,
+             "parent_id": "Artefact.Requirement.RequirementType.Constraint.ConstraintSubtype",
+             "depth": 5,
+             "attributes": [],
+             "children": []
+            },
+            {
+             "id": "Artefact.Requirement.RequirementType.Constraint.ConstraintSubtype.Physical",
+             "name": "Physical",
+             "path": "Artefact.Requirement.RequirementType.Constraint.ConstraintSubtype.Physical",
+             "node_type": "feature",
+             "group_type": "feature",
+             "mandatory": false,
+             "abstract": false,
+             "parent_id": "Artefact.Requirement.RequirementType.Constraint.ConstraintSubtype",
+             "depth": 5,
+             "attributes": [],
+             "children": []
+            },
+            {
+             "id": "Artefact.Requirement.RequirementType.Constraint.ConstraintSubtype.Project",
+             "name": "Project",
+             "path": "Artefact.Requirement.RequirementType.Constraint.ConstraintSubtype.Project",
+             "node_type": "feature",
+             "group_type": "feature",
+             "mandatory": false,
+             "abstract": false,
+             "parent_id": "Artefact.Requirement.RequirementType.Constraint.ConstraintSubtype",
+             "depth": 5,
+             "attributes": [],
+             "children": []
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "Artefact.Requirement.Domain",
+       "name": "Domain",
+       "path": "Artefact.Requirement.Domain",
+       "node_type": "feature",
+       "group_type": "feature",
+       "mandatory": false,
+       "abstract": false,
+       "parent_id": "Artefact.Requirement",
+       "depth": 2,
+       "attributes": [
+        {
+         "name": "Value",
+         "type": "string",
+         "unit": ""
+        }
+       ],
+       "children": []
+      },
+      {
+       "id": "Artefact.Requirement.StakeholderViewpoint",
+       "name": "StakeholderViewpoint",
+       "path": "Artefact.Requirement.StakeholderViewpoint",
+       "node_type": "feature",
+       "group_type": "feature",
+       "mandatory": false,
+       "abstract": false,
+       "parent_id": "Artefact.Requirement",
+       "depth": 2,
+       "attributes": [
+        {
+         "name": "Value",
+         "type": "string",
+         "unit": ""
+        }
+       ],
+       "children": []
+      },
+      {
+       "id": "Artefact.Requirement.Context",
+       "name": "Context",
+       "path": "Artefact.Requirement.Context",
+       "node_type": "alt",
+       "group_type": "alt",
+       "mandatory": false,
+       "abstract": true,
+       "parent_id": "Artefact.Requirement",
+       "depth": 2,
+       "attributes": [],
+       "children": [
+        {
+         "id": "Artefact.Requirement.Context.Usage",
+         "name": "Usage",
+         "path": "Artefact.Requirement.Context.Usage",
+         "node_type": "feature",
+         "group_type": "feature",
+         "mandatory": false,
+         "abstract": false,
+         "parent_id": "Artefact.Requirement.Context",
+         "depth": 3,
+         "attributes": [],
+         "children": []
+        },
+        {
+         "id": "Artefact.Requirement.Context.Subject",
+         "name": "Subject",
+         "path": "Artefact.Requirement.Context.Subject",
+         "node_type": "feature",
+         "group_type": "feature",
+         "mandatory": false,
+         "abstract": false,
+         "parent_id": "Artefact.Requirement.Context",
+         "depth": 3,
+         "attributes": [],
+         "children": []
+        },
+        {
+         "id": "Artefact.Requirement.Context.ITSystem",
+         "name": "ITSystem",
+         "path": "Artefact.Requirement.Context.ITSystem",
+         "node_type": "feature",
+         "group_type": "feature",
+         "mandatory": false,
+         "abstract": false,
+         "parent_id": "Artefact.Requirement.Context",
+         "depth": 3,
+         "attributes": [],
+         "children": []
+        },
+        {
+         "id": "Artefact.Requirement.Context.Development",
+         "name": "Development",
+         "path": "Artefact.Requirement.Context.Development",
+         "node_type": "feature",
+         "group_type": "feature",
+         "mandatory": false,
+         "abstract": false,
+         "parent_id": "Artefact.Requirement.Context",
+         "depth": 3,
+         "attributes": [],
+         "children": []
+        },
+        {
+         "id": "Artefact.Requirement.Context.Business",
+         "name": "Business",
+         "path": "Artefact.Requirement.Context.Business",
+         "node_type": "feature",
+         "group_type": "feature",
+         "mandatory": false,
+         "abstract": false,
+         "parent_id": "Artefact.Requirement.Context",
+         "depth": 3,
+         "attributes": [],
+         "children": []
+        },
+        {
+         "id": "Artefact.Requirement.Context.Innovation",
+         "name": "Innovation",
+         "path": "Artefact.Requirement.Context.Innovation",
+         "node_type": "feature",
+         "group_type": "feature",
+         "mandatory": false,
+         "abstract": false,
+         "parent_id": "Artefact.Requirement.Context",
+         "depth": 3,
+         "attributes": [],
+         "children": []
+        },
+        {
+         "id": "Artefact.Requirement.Context.Society",
+         "name": "Society",
+         "path": "Artefact.Requirement.Context.Society",
+         "node_type": "feature",
+         "group_type": "feature",
+         "mandatory": false,
+         "abstract": false,
+         "parent_id": "Artefact.Requirement.Context",
+         "depth": 3,
+         "attributes": [],
+         "children": []
+        },
+        {
+         "id": "Artefact.Requirement.Context.Technical",
+         "name": "Technical",
+         "path": "Artefact.Requirement.Context.Technical",
+         "node_type": "feature",
+         "group_type": "feature",
+         "mandatory": false,
+         "abstract": false,
+         "parent_id": "Artefact.Requirement.Context",
+         "depth": 3,
+         "attributes": [],
+         "children": []
+        }
+       ]
+      },
+      {
+       "id": "Artefact.Requirement.Description",
+       "name": "Description",
+       "path": "Artefact.Requirement.Description",
+       "node_type": "and",
+       "group_type": "and",
+       "mandatory": true,
+       "abstract": true,
+       "parent_id": "Artefact.Requirement",
+       "depth": 2,
+       "attributes": [],
+       "children": [
+        {
+         "id": "Artefact.Requirement.Description.DescriptionType",
+         "name": "DescriptionType",
+         "path": "Artefact.Requirement.Description.DescriptionType",
+         "node_type": "alt",
+         "group_type": "alt",
+         "mandatory": true,
+         "abstract": true,
+         "parent_id": "Artefact.Requirement.Description",
+         "depth": 3,
+         "attributes": [],
+         "children": [
+          {
+           "id": "Artefact.Requirement.Description.DescriptionType.ProseNL",
+           "name": "ProseNL",
+           "path": "Artefact.Requirement.Description.DescriptionType.ProseNL",
+           "node_type": "feature",
+           "group_type": "feature",
+           "mandatory": false,
+           "abstract": false,
+           "parent_id": "Artefact.Requirement.Description.DescriptionType",
+           "depth": 4,
+           "attributes": [],
+           "children": []
+          },
+          {
+           "id": "Artefact.Requirement.Description.DescriptionType.ControlledNL",
+           "name": "ControlledNL",
+           "path": "Artefact.Requirement.Description.DescriptionType.ControlledNL",
+           "node_type": "and",
+           "group_type": "and",
+           "mandatory": false,
+           "abstract": true,
+           "parent_id": "Artefact.Requirement.Description.DescriptionType",
+           "depth": 4,
+           "attributes": [],
+           "children": [
+            {
+             "id": "Artefact.Requirement.Description.DescriptionType.ControlledNL.EARS",
+             "name": "EARS",
+             "path": "Artefact.Requirement.Description.DescriptionType.ControlledNL.EARS",
+             "node_type": "alt",
+             "group_type": "alt",
+             "mandatory": true,
+             "abstract": true,
+             "parent_id": "Artefact.Requirement.Description.DescriptionType.ControlledNL",
+             "depth": 5,
+             "attributes": [],
+             "children": [
+              {
+               "id": "Artefact.Requirement.Description.DescriptionType.ControlledNL.EARS.Ubiquitous",
+               "name": "Ubiquitous",
+               "path": "Artefact.Requirement.Description.DescriptionType.ControlledNL.EARS.Ubiquitous",
+               "node_type": "feature",
+               "group_type": "feature",
+               "mandatory": false,
+               "abstract": false,
+               "parent_id": "Artefact.Requirement.Description.DescriptionType.ControlledNL.EARS",
+               "depth": 6,
+               "attributes": [],
+               "children": []
+              },
+              {
+               "id": "Artefact.Requirement.Description.DescriptionType.ControlledNL.EARS.EventDriven",
+               "name": "EventDriven",
+               "path": "Artefact.Requirement.Description.DescriptionType.ControlledNL.EARS.EventDriven",
+               "node_type": "feature",
+               "group_type": "feature",
+               "mandatory": false,
+               "abstract": false,
+               "parent_id": "Artefact.Requirement.Description.DescriptionType.ControlledNL.EARS",
+               "depth": 6,
+               "attributes": [],
+               "children": []
+              },
+              {
+               "id": "Artefact.Requirement.Description.DescriptionType.ControlledNL.EARS.UnwantedBehavior",
+               "name": "UnwantedBehavior",
+               "path": "Artefact.Requirement.Description.DescriptionType.ControlledNL.EARS.UnwantedBehavior",
+               "node_type": "feature",
+               "group_type": "feature",
+               "mandatory": false,
+               "abstract": false,
+               "parent_id": "Artefact.Requirement.Description.DescriptionType.ControlledNL.EARS",
+               "depth": 6,
+               "attributes": [],
+               "children": []
+              },
+              {
+               "id": "Artefact.Requirement.Description.DescriptionType.ControlledNL.EARS.StateDriven",
+               "name": "StateDriven",
+               "path": "Artefact.Requirement.Description.DescriptionType.ControlledNL.EARS.StateDriven",
+               "node_type": "feature",
+               "group_type": "feature",
+               "mandatory": false,
+               "abstract": false,
+               "parent_id": "Artefact.Requirement.Description.DescriptionType.ControlledNL.EARS",
+               "depth": 6,
+               "attributes": [],
+               "children": []
+              },
+              {
+               "id": "Artefact.Requirement.Description.DescriptionType.ControlledNL.EARS.OptionalFeature",
+               "name": "OptionalFeature",
+               "path": "Artefact.Requirement.Description.DescriptionType.ControlledNL.EARS.OptionalFeature",
+               "node_type": "feature",
+               "group_type": "feature",
+               "mandatory": false,
+               "abstract": false,
+               "parent_id": "Artefact.Requirement.Description.DescriptionType.ControlledNL.EARS",
+               "depth": 6,
+               "attributes": [],
+               "children": []
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "id": "Artefact.Requirement.Description.Language",
+         "name": "Language",
+         "path": "Artefact.Requirement.Description.Language",
+         "node_type": "feature",
+         "group_type": "feature",
+         "mandatory": true,
+         "abstract": false,
+         "parent_id": "Artefact.Requirement.Description",
+         "depth": 3,
+         "attributes": [
+          {
+           "name": "Value",
+           "type": "string",
+           "unit": ""
+          }
+         ],
+         "children": []
+        }
+       ]
+      },
+      {
+       "id": "Artefact.Requirement.QualityProfile",
+       "name": "QualityProfile",
+       "path": "Artefact.Requirement.QualityProfile",
+       "node_type": "alt",
+       "group_type": "alt",
+       "mandatory": false,
+       "abstract": true,
+       "parent_id": "Artefact.Requirement",
+       "depth": 2,
+       "attributes": [],
+       "children": [
+        {
+         "id": "Artefact.Requirement.QualityProfile.WellFormed",
+         "name": "WellFormed",
+         "path": "Artefact.Requirement.QualityProfile.WellFormed",
+         "node_type": "feature",
+         "group_type": "feature",
+         "mandatory": false,
+         "abstract": false,
+         "parent_id": "Artefact.Requirement.QualityProfile",
+         "depth": 3,
+         "attributes": [],
+         "children": []
+        },
+        {
+         "id": "Artefact.Requirement.QualityProfile.Defective",
+         "name": "Defective",
+         "path": "Artefact.Requirement.QualityProfile.Defective",
+         "node_type": "or",
+         "group_type": "or",
+         "mandatory": false,
+         "abstract": true,
+         "parent_id": "Artefact.Requirement.QualityProfile",
+         "depth": 3,
+         "attributes": [],
+         "children": [
+          {
+           "id": "Artefact.Requirement.QualityProfile.Defective.Ambiguous",
+           "name": "Ambiguous",
+           "path": "Artefact.Requirement.QualityProfile.Defective.Ambiguous",
+           "node_type": "feature",
+           "group_type": "feature",
+           "mandatory": false,
+           "abstract": false,
+           "parent_id": "Artefact.Requirement.QualityProfile.Defective",
+           "depth": 4,
+           "attributes": [],
+           "children": []
+          },
+          {
+           "id": "Artefact.Requirement.QualityProfile.Defective.Incomplete",
+           "name": "Incomplete",
+           "path": "Artefact.Requirement.QualityProfile.Defective.Incomplete",
+           "node_type": "feature",
+           "group_type": "feature",
+           "mandatory": false,
+           "abstract": false,
+           "parent_id": "Artefact.Requirement.QualityProfile.Defective",
+           "depth": 4,
+           "attributes": [],
+           "children": []
+          },
+          {
+           "id": "Artefact.Requirement.QualityProfile.Defective.NonAtomic",
+           "name": "NonAtomic",
+           "path": "Artefact.Requirement.QualityProfile.Defective.NonAtomic",
+           "node_type": "feature",
+           "group_type": "feature",
+           "mandatory": false,
+           "abstract": false,
+           "parent_id": "Artefact.Requirement.QualityProfile.Defective",
+           "depth": 4,
+           "attributes": [],
+           "children": []
+          },
+          {
+           "id": "Artefact.Requirement.QualityProfile.Defective.NonVerifiable",
+           "name": "NonVerifiable",
+           "path": "Artefact.Requirement.QualityProfile.Defective.NonVerifiable",
+           "node_type": "feature",
+           "group_type": "feature",
+           "mandatory": false,
+           "abstract": false,
+           "parent_id": "Artefact.Requirement.QualityProfile.Defective",
+           "depth": 4,
+           "attributes": [],
+           "children": []
+          },
+          {
+           "id": "Artefact.Requirement.QualityProfile.Defective.ImplementationBound",
+           "name": "ImplementationBound",
+           "path": "Artefact.Requirement.QualityProfile.Defective.ImplementationBound",
+           "node_type": "feature",
+           "group_type": "feature",
+           "mandatory": false,
+           "abstract": false,
+           "parent_id": "Artefact.Requirement.QualityProfile.Defective",
+           "depth": 4,
+           "attributes": [],
+           "children": []
+          },
+          {
+           "id": "Artefact.Requirement.QualityProfile.Defective.Inconsistent",
+           "name": "Inconsistent",
+           "path": "Artefact.Requirement.QualityProfile.Defective.Inconsistent",
+           "node_type": "feature",
+           "group_type": "feature",
+           "mandatory": false,
+           "abstract": false,
+           "parent_id": "Artefact.Requirement.QualityProfile.Defective",
+           "depth": 4,
+           "attributes": [],
+           "children": []
+          },
+          {
+           "id": "Artefact.Requirement.QualityProfile.Defective.Incomprehensible",
+           "name": "Incomprehensible",
+           "path": "Artefact.Requirement.QualityProfile.Defective.Incomprehensible",
+           "node_type": "feature",
+           "group_type": "feature",
+           "mandatory": false,
+           "abstract": false,
+           "parent_id": "Artefact.Requirement.QualityProfile.Defective",
+           "depth": 4,
+           "attributes": [],
+           "children": []
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "Artefact.Requirement.AbstractionLevel",
+       "name": "AbstractionLevel",
+       "path": "Artefact.Requirement.AbstractionLevel",
+       "node_type": "alt",
+       "group_type": "alt",
+       "mandatory": false,
+       "abstract": true,
+       "parent_id": "Artefact.Requirement",
+       "depth": 2,
+       "attributes": [],
+       "children": [
+        {
+         "id": "Artefact.Requirement.AbstractionLevel.HighLevel",
+         "name": "HighLevel",
+         "path": "Artefact.Requirement.AbstractionLevel.HighLevel",
+         "node_type": "feature",
+         "group_type": "feature",
+         "mandatory": false,
+         "abstract": false,
+         "parent_id": "Artefact.Requirement.AbstractionLevel",
+         "depth": 3,
+         "attributes": [],
+         "children": []
+        },
+        {
+         "id": "Artefact.Requirement.AbstractionLevel.DetailedLevel",
+         "name": "DetailedLevel",
+         "path": "Artefact.Requirement.AbstractionLevel.DetailedLevel",
+         "node_type": "feature",
+         "group_type": "feature",
+         "mandatory": false,
+         "abstract": false,
+         "parent_id": "Artefact.Requirement.AbstractionLevel",
+         "depth": 3,
+         "attributes": [],
+         "children": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "constraints": [
+   {
+    "operator": "imp",
+    "operands": [
+     {
+      "operator": "var",
+      "operands": [],
+      "variable": "ControlledNL"
+     },
+     {
+      "operator": "var",
+      "operands": [],
+      "variable": "WellFormed"
+     }
+    ],
+    "variable": null
+   }
+  ]
+ },
+ "glossary": {
+  "Functional": "A functional requirement is a requirement that specifies a function that a system or system component shall perform.",
+  "Quality": "A quality requirement defines a specific quality property of the entire system, a system component, a service, or a system function.",
+  "Constraint": "A constraint is a requirement that restricts the development of the system, and often also restricts the properties a system can offer.",
+  "Flexibility": "Capability of a product to be adapted to changes in its requirements, contexts of use, or system environment. Includes: Adaptability, Scalability, Installability, Replaceability.",
+  "Safety": "Capability of a product under defined conditions to avoid a state in which human life, health, property, or the environment is endangered. Includes: Operational constraint, Risk identification, Fail safe, Hazard warning, Safe integration.",
+  "FunctionalSuitability": "Capability of a product to provide functions that meet stated and implied needs of intended users when it is used under specified conditions. Includes: Functional completeness, Functional correctness, Functional appropriateness.",
+  "PerformanceEfficiency": "Capability of a product to perform its functions within specified time and throughput parameters and be efficient in the use of resources under specified conditions. Includes: Time behaviour, Resource utilisation, Capacity.",
+  "Compatibility": "Capability of a product to exchange information with other products, and/or to perform its required functions while sharing the same common environment and resources. Includes: Co-existence, Interoperability.",
+  "InteractionCapability": "Capability of a product to be interacted with by specified users to exchange information between a user and a system via the user interface to complete the intended task. Includes: Appropriateness recognisability, Learnability, Operability, User error protection, User engagement, Inclusivity.",
+  "Reliability": "Capability of a system, product or component to perform specified functions under specified conditions for a specified period of time. Includes: Faultlessness, Availability, Fault tolerance, Recoverability.",
+  "Security": "Capability of a product to protect information and data so that persons or other products or systems have the degree of data access appropriate to their types and levels of authorization. Includes: Confidentiality, Integrity, Non-repudiation, Accountability, Authenticity, Resistance.",
+  "Maintainability": "Capability of a product to be modified effectively and efficiently by intended maintainers. Includes: Modularity, Reusability, Analysability, Modifiability, Testability.",
+  "Cultural": "Originate from the cultural background of the system users.",
+  "Legal": "Originate from laws and standards.",
+  "Organisational": "Originate from organisational processes and guidelines.",
+  "Physical": "Originate from the environment the system shall operate in.",
+  "Project": "Originate from the development contract and/or the project definition.",
+  "BehavioralPerspective": "Defines system behaviour in terms of external stimuli, reactions, states, and state transitions.",
+  "DataPerspective": "Defines static data aspects: entities, relationships, attributes, and types.",
+  "FunctionalPerspective": "Defines system processes, data manipulation, and input-output flows.",
+  "Usage": "Focuses on aspects, characteristics, and context objects related to the usage of the system. Includes: usage patterns, people and other systems which directly or indirectly interact with the system.",
+  "Subject": "Focuses on aspects, characteristics, and context objects related to the information stored and processed by the system. Includes: persons, organisations, material assets, goods, and technical systems.",
+  "ITSystem": "Focuses on aspects, characteristics, and context objects of the IT infrastructure the system is going to be deployed and is going to operate in. Includes: hardware, communications platforms, other software systems, peripheral devices.",
+  "Development": "Focuses on aspects, characteristics, and context objects related to system development, including all kinds of development phases such as requirements engineering, design, implementation, deployment, operation, and maintenance.",
+  "Business": "Focuses on aspects, characteristics, and context objects related to the organisation(s) using the system, which have an impact on the definition of requirements for the system. Includes: business processes, product strategy, marketing strategy, financial department.",
+  "Innovation": "Focuses on exploring innovation potential, and on creating innovations for the system to be developed. Includes: novel technologies, competitor systems, user desires.",
+  "Society": "Focuses on the impact the system has on society, as well as the societal impacts on the system and its development. Includes: cultural aspects, human and ethical values, ecological and environmental aspects.",
+  "Technical": "Focuses on aspects, characteristics, and context objects related to technical and physical aspects which have an impact on the definition of the requirements for the system. Includes: geometrical dimensions, spatial aspects, weather conditions, physical laws.",
+  "WellFormed": "A well-formed requirement must be: Atomic (describes only a single capability), Complete (sufficiently describes stakeholders' need), Comprehensible (content is easy to understand), Consistent (statements do not contradict each other), Implementation Free (does not contain unnecessary constraints regarding architectural design), Unambiguous (can only be interpreted in a single way), and Verifiable (allows proving whether the implemented system fulfils it).",
+  "Ambiguous": "An ambiguous requirement allows for different interpretations. Sources include lexical, syntactic, semantic, and referential ambiguity, or use of vague terms.",
+  "Incomplete": "A requirement is incomplete if it does not sufficiently describe the stakeholders' need.",
+  "NonAtomic": "A requirement is not atomic if it describes, for example, multiple isolated or merely loosely coupled capabilities.",
+  "NonVerifiable": "A requirement is non-verifiable if it is not possible to decide objectively whether the requirement is realised as defined or not (e.g., underspecified).",
+  "ImplementationBound": "A requirement is implementation bound if it contains unnecessary constraints regarding the system's architectural design and its realisation.",
+  "Inconsistent": "A requirement is inconsistent if the statements within it contradict each other.",
+  "Incomprehensible": "A requirement is incomprehensible if its content is not easy to understand for the relevant stakeholders.",
+  "Ubiquitous": "The <system name> shall <system response>.",
+  "EventDriven": "When <optional preconditions> <trigger> the <system name> shall <system response>.",
+  "UnwantedBehavior": "If <optional preconditions> <trigger>, Then the <system name> shall <system response>.",
+  "StateDriven": "While <in a specific state> the <system name> shall <system response>.",
+  "OptionalFeature": "Where <feature is included> the <system name> shall <system response>."
+ },
+ "parameters": {
+  "coverage_selection": {
+   "selected_values": {
+    "Artefact.Requirement.Context": [
+     "Artefact.Requirement.Context.Usage",
+     "Artefact.Requirement.Context.ITSystem"
+    ],
+    "Artefact.Requirement.Description.DescriptionType": [
+     "Artefact.Requirement.Description.DescriptionType.ProseNL"
+    ],
+    "Artefact.Requirement.AbstractionLevel": [
+     "Artefact.Requirement.AbstractionLevel.HighLevel",
+     "Artefact.Requirement.AbstractionLevel.DetailedLevel"
+    ]
+   },
+   "free_entry_values": {
+    "Artefact.Requirement.Domain": [
+     "Healthcare Information System"
+    ],
+    "Artefact.Requirement.StakeholderViewpoint": [
+     "End User",
+     "Developer"
+    ],
+    "Artefact.Requirement.Description.Language": [
+     "English"
+    ]
+   },
+   "selected_features": [],
+   "or_group_mode": {}
+  },
+  "classification_label": "Usability",
+  "classification_label_def": "Ease of use, learnability and accessibility",
+  "samples_per_prompt": 10,
+  "llm": "openrouter/mistralai/mistral-large-2512",
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "optimize_prompts": true,
+  "pace_alpha": 0.5,
+  "pace_iterations": 1,
+  "pace_actor_critic_calls": 4,
+  "pace_candidates": 2,
+  "verify_alignment": true,
+  "verify_threshold": 0.5,
+  "target_texts": 80
+ },
+ "initialPrompts": [
+  {
+   "prompt": "Generate 10 diverse requirements satisfying the following constraints:\n1. ClassificationLabel: Usability — Ease of use, learnability and accessibility.\n2. Domain: Healthcare Information System.\n3. StakeholderViewpoint: End User.\n4. Context: Usage (Focuses on aspects, characteristics, and context objects related to the usage of the system. Includes: usage patterns, people and other systems which directly or indirectly interact with the system.).\n5. DescriptionType: ProseNL.\n6. Language: English.\n7. AbstractionLevel: HighLevel.",
+   "request": {
+    "classification_label": "Usability",
+    "classification_label_def": "Ease of use, learnability and accessibility",
+    "Artefact.Requirement.Domain": "Healthcare Information System",
+    "Artefact.Requirement.StakeholderViewpoint": "End User",
+    "Artefact.Requirement.Context": "Usage",
+    "Artefact.Requirement.Description.DescriptionType": "ProseNL",
+    "Artefact.Requirement.Description.Language": "English",
+    "Artefact.Requirement.AbstractionLevel": "HighLevel",
+    "__configuration__": [
+     {
+      "id": "Artefact.Requirement.Domain",
+      "feature": "Domain",
+      "value": "Healthcare Information System"
+     },
+     {
+      "id": "Artefact.Requirement.StakeholderViewpoint",
+      "feature": "StakeholderViewpoint",
+      "value": "End User"
+     },
+     {
+      "id": "Artefact.Requirement.Context",
+      "feature": "Context",
+      "value": "Usage"
+     },
+     {
+      "id": "Artefact.Requirement.Description.DescriptionType",
+      "feature": "DescriptionType",
+      "value": "ProseNL"
+     },
+     {
+      "id": "Artefact.Requirement.Description.Language",
+      "feature": "Language",
+      "value": "English"
+     },
+     {
+      "id": "Artefact.Requirement.AbstractionLevel",
+      "feature": "AbstractionLevel",
+      "value": "HighLevel"
+     }
+    ]
+   }
+  },
+  {
+   "prompt": "Generate 10 diverse requirements satisfying the following constraints:\n1. ClassificationLabel: Usability — Ease of use, learnability and accessibility.\n2. Domain: Healthcare Information System.\n3. StakeholderViewpoint: End User.\n4. Context: Usage (Focuses on aspects, characteristics, and context objects related to the usage of the system. Includes: usage patterns, people and other systems which directly or indirectly interact with the system.).\n5. DescriptionType: ProseNL.\n6. Language: English.\n7. AbstractionLevel: DetailedLevel.",
+   "request": {
+    "classification_label": "Usability",
+    "classification_label_def": "Ease of use, learnability and accessibility",
+    "Artefact.Requirement.Domain": "Healthcare Information System",
+    "Artefact.Requirement.StakeholderViewpoint": "End User",
+    "Artefact.Requirement.Context": "Usage",
+    "Artefact.Requirement.Description.DescriptionType": "ProseNL",
+    "Artefact.Requirement.Description.Language": "English",
+    "Artefact.Requirement.AbstractionLevel": "DetailedLevel",
+    "__configuration__": [
+     {
+      "id": "Artefact.Requirement.Domain",
+      "feature": "Domain",
+      "value": "Healthcare Information System"
+     },
+     {
+      "id": "Artefact.Requirement.StakeholderViewpoint",
+      "feature": "StakeholderViewpoint",
+      "value": "End User"
+     },
+     {
+      "id": "Artefact.Requirement.Context",
+      "feature": "Context",
+      "value": "Usage"
+     },
+     {
+      "id": "Artefact.Requirement.Description.DescriptionType",
+      "feature": "DescriptionType",
+      "value": "ProseNL"
+     },
+     {
+      "id": "Artefact.Requirement.Description.Language",
+      "feature": "Language",
+      "value": "English"
+     },
+     {
+      "id": "Artefact.Requirement.AbstractionLevel",
+      "feature": "AbstractionLevel",
+      "value": "DetailedLevel"
+     }
+    ]
+   }
+  },
+  {
+   "prompt": "Generate 10 diverse requirements satisfying the following constraints:\n1. ClassificationLabel: Usability — Ease of use, learnability and accessibility.\n2. Domain: Healthcare Information System.\n3. StakeholderViewpoint: End User.\n4. Context: ITSystem (Focuses on aspects, characteristics, and context objects of the IT infrastructure the system is going to be deployed and is going to operate in. Includes: hardware, communications platforms, other software systems, peripheral devices.).\n5. DescriptionType: ProseNL.\n6. Language: English.\n7. AbstractionLevel: HighLevel.",
+   "request": {
+    "classification_label": "Usability",
+    "classification_label_def": "Ease of use, learnability and accessibility",
+    "Artefact.Requirement.Domain": "Healthcare Information System",
+    "Artefact.Requirement.StakeholderViewpoint": "End User",
+    "Artefact.Requirement.Context": "ITSystem",
+    "Artefact.Requirement.Description.DescriptionType": "ProseNL",
+    "Artefact.Requirement.Description.Language": "English",
+    "Artefact.Requirement.AbstractionLevel": "HighLevel",
+    "__configuration__": [
+     {
+      "id": "Artefact.Requirement.Domain",
+      "feature": "Domain",
+      "value": "Healthcare Information System"
+     },
+     {
+      "id": "Artefact.Requirement.StakeholderViewpoint",
+      "feature": "StakeholderViewpoint",
+      "value": "End User"
+     },
+     {
+      "id": "Artefact.Requirement.Context",
+      "feature": "Context",
+      "value": "ITSystem"
+     },
+     {
+      "id": "Artefact.Requirement.Description.DescriptionType",
+      "feature": "DescriptionType",
+      "value": "ProseNL"
+     },
+     {
+      "id": "Artefact.Requirement.Description.Language",
+      "feature": "Language",
+      "value": "English"
+     },
+     {
+      "id": "Artefact.Requirement.AbstractionLevel",
+      "feature": "AbstractionLevel",
+      "value": "HighLevel"
+     }
+    ]
+   }
+  },
+  {
+   "prompt": "Generate 10 diverse requirements satisfying the following constraints:\n1. ClassificationLabel: Usability — Ease of use, learnability and accessibility.\n2. Domain: Healthcare Information System.\n3. StakeholderViewpoint: End User.\n4. Context: ITSystem (Focuses on aspects, characteristics, and context objects of the IT infrastructure the system is going to be deployed and is going to operate in. Includes: hardware, communications platforms, other software systems, peripheral devices.).\n5. DescriptionType: ProseNL.\n6. Language: English.\n7. AbstractionLevel: DetailedLevel.",
+   "request": {
+    "classification_label": "Usability",
+    "classification_label_def": "Ease of use, learnability and accessibility",
+    "Artefact.Requirement.Domain": "Healthcare Information System",
+    "Artefact.Requirement.StakeholderViewpoint": "End User",
+    "Artefact.Requirement.Context": "ITSystem",
+    "Artefact.Requirement.Description.DescriptionType": "ProseNL",
+    "Artefact.Requirement.Description.Language": "English",
+    "Artefact.Requirement.AbstractionLevel": "DetailedLevel",
+    "__configuration__": [
+     {
+      "id": "Artefact.Requirement.Domain",
+      "feature": "Domain",
+      "value": "Healthcare Information System"
+     },
+     {
+      "id": "Artefact.Requirement.StakeholderViewpoint",
+      "feature": "StakeholderViewpoint",
+      "value": "End User"
+     },
+     {
+      "id": "Artefact.Requirement.Context",
+      "feature": "Context",
+      "value": "ITSystem"
+     },
+     {
+      "id": "Artefact.Requirement.Description.DescriptionType",
+      "feature": "DescriptionType",
+      "value": "ProseNL"
+     },
+     {
+      "id": "Artefact.Requirement.Description.Language",
+      "feature": "Language",
+      "value": "English"
+     },
+     {
+      "id": "Artefact.Requirement.AbstractionLevel",
+      "feature": "AbstractionLevel",
+      "value": "DetailedLevel"
+     }
+    ]
+   }
+  },
+  {
+   "prompt": "Generate 10 diverse requirements satisfying the following constraints:\n1. ClassificationLabel: Usability — Ease of use, learnability and accessibility.\n2. Domain: Healthcare Information System.\n3. StakeholderViewpoint: Developer.\n4. Context: Usage (Focuses on aspects, characteristics, and context objects related to the usage of the system. Includes: usage patterns, people and other systems which directly or indirectly interact with the system.).\n5. DescriptionType: ProseNL.\n6. Language: English.\n7. AbstractionLevel: HighLevel.",
+   "request": {
+    "classification_label": "Usability",
+    "classification_label_def": "Ease of use, learnability and accessibility",
+    "Artefact.Requirement.Domain": "Healthcare Information System",
+    "Artefact.Requirement.StakeholderViewpoint": "Developer",
+    "Artefact.Requirement.Context": "Usage",
+    "Artefact.Requirement.Description.DescriptionType": "ProseNL",
+    "Artefact.Requirement.Description.Language": "English",
+    "Artefact.Requirement.AbstractionLevel": "HighLevel",
+    "__configuration__": [
+     {
+      "id": "Artefact.Requirement.Domain",
+      "feature": "Domain",
+      "value": "Healthcare Information System"
+     },
+     {
+      "id": "Artefact.Requirement.StakeholderViewpoint",
+      "feature": "StakeholderViewpoint",
+      "value": "Developer"
+     },
+     {
+      "id": "Artefact.Requirement.Context",
+      "feature": "Context",
+      "value": "Usage"
+     },
+     {
+      "id": "Artefact.Requirement.Description.DescriptionType",
+      "feature": "DescriptionType",
+      "value": "ProseNL"
+     },
+     {
+      "id": "Artefact.Requirement.Description.Language",
+      "feature": "Language",
+      "value": "English"
+     },
+     {
+      "id": "Artefact.Requirement.AbstractionLevel",
+      "feature": "AbstractionLevel",
+      "value": "HighLevel"
+     }
+    ]
+   }
+  },
+  {
+   "prompt": "Generate 10 diverse requirements satisfying the following constraints:\n1. ClassificationLabel: Usability — Ease of use, learnability and accessibility.\n2. Domain: Healthcare Information System.\n3. StakeholderViewpoint: Developer.\n4. Context: Usage (Focuses on aspects, characteristics, and context objects related to the usage of the system. Includes: usage patterns, people and other systems which directly or indirectly interact with the system.).\n5. DescriptionType: ProseNL.\n6. Language: English.\n7. AbstractionLevel: DetailedLevel.",
+   "request": {
+    "classification_label": "Usability",
+    "classification_label_def": "Ease of use, learnability and accessibility",
+    "Artefact.Requirement.Domain": "Healthcare Information System",
+    "Artefact.Requirement.StakeholderViewpoint": "Developer",
+    "Artefact.Requirement.Context": "Usage",
+    "Artefact.Requirement.Description.DescriptionType": "ProseNL",
+    "Artefact.Requirement.Description.Language": "English",
+    "Artefact.Requirement.AbstractionLevel": "DetailedLevel",
+    "__configuration__": [
+     {
+      "id": "Artefact.Requirement.Domain",
+      "feature": "Domain",
+      "value": "Healthcare Information System"
+     },
+     {
+      "id": "Artefact.Requirement.StakeholderViewpoint",
+      "feature": "StakeholderViewpoint",
+      "value": "Developer"
+     },
+     {
+      "id": "Artefact.Requirement.Context",
+      "feature": "Context",
+      "value": "Usage"
+     },
+     {
+      "id": "Artefact.Requirement.Description.DescriptionType",
+      "feature": "DescriptionType",
+      "value": "ProseNL"
+     },
+     {
+      "id": "Artefact.Requirement.Description.Language",
+      "feature": "Language",
+      "value": "English"
+     },
+     {
+      "id": "Artefact.Requirement.AbstractionLevel",
+      "feature": "AbstractionLevel",
+      "value": "DetailedLevel"
+     }
+    ]
+   }
+  },
+  {
+   "prompt": "Generate 10 diverse requirements satisfying the following constraints:\n1. ClassificationLabel: Usability — Ease of use, learnability and accessibility.\n2. Domain: Healthcare Information System.\n3. StakeholderViewpoint: Developer.\n4. Context: ITSystem (Focuses on aspects, characteristics, and context objects of the IT infrastructure the system is going to be deployed and is going to operate in. Includes: hardware, communications platforms, other software systems, peripheral devices.).\n5. DescriptionType: ProseNL.\n6. Language: English.\n7. AbstractionLevel: HighLevel.",
+   "request": {
+    "classification_label": "Usability",
+    "classification_label_def": "Ease of use, learnability and accessibility",
+    "Artefact.Requirement.Domain": "Healthcare Information System",
+    "Artefact.Requirement.StakeholderViewpoint": "Developer",
+    "Artefact.Requirement.Context": "ITSystem",
+    "Artefact.Requirement.Description.DescriptionType": "ProseNL",
+    "Artefact.Requirement.Description.Language": "English",
+    "Artefact.Requirement.AbstractionLevel": "HighLevel",
+    "__configuration__": [
+     {
+      "id": "Artefact.Requirement.Domain",
+      "feature": "Domain",
+      "value": "Healthcare Information System"
+     },
+     {
+      "id": "Artefact.Requirement.StakeholderViewpoint",
+      "feature": "StakeholderViewpoint",
+      "value": "Developer"
+     },
+     {
+      "id": "Artefact.Requirement.Context",
+      "feature": "Context",
+      "value": "ITSystem"
+     },
+     {
+      "id": "Artefact.Requirement.Description.DescriptionType",
+      "feature": "DescriptionType",
+      "value": "ProseNL"
+     },
+     {
+      "id": "Artefact.Requirement.Description.Language",
+      "feature": "Language",
+      "value": "English"
+     },
+     {
+      "id": "Artefact.Requirement.AbstractionLevel",
+      "feature": "AbstractionLevel",
+      "value": "HighLevel"
+     }
+    ]
+   }
+  },
+  {
+   "prompt": "Generate 10 diverse requirements satisfying the following constraints:\n1. ClassificationLabel: Usability — Ease of use, learnability and accessibility.\n2. Domain: Healthcare Information System.\n3. StakeholderViewpoint: Developer.\n4. Context: ITSystem (Focuses on aspects, characteristics, and context objects of the IT infrastructure the system is going to be deployed and is going to operate in. Includes: hardware, communications platforms, other software systems, peripheral devices.).\n5. DescriptionType: ProseNL.\n6. Language: English.\n7. AbstractionLevel: DetailedLevel.",
+   "request": {
+    "classification_label": "Usability",
+    "classification_label_def": "Ease of use, learnability and accessibility",
+    "Artefact.Requirement.Domain": "Healthcare Information System",
+    "Artefact.Requirement.StakeholderViewpoint": "Developer",
+    "Artefact.Requirement.Context": "ITSystem",
+    "Artefact.Requirement.Description.DescriptionType": "ProseNL",
+    "Artefact.Requirement.Description.Language": "English",
+    "Artefact.Requirement.AbstractionLevel": "DetailedLevel",
+    "__configuration__": [
+     {
+      "id": "Artefact.Requirement.Domain",
+      "feature": "Domain",
+      "value": "Healthcare Information System"
+     },
+     {
+      "id": "Artefact.Requirement.StakeholderViewpoint",
+      "feature": "StakeholderViewpoint",
+      "value": "Developer"
+     },
+     {
+      "id": "Artefact.Requirement.Context",
+      "feature": "Context",
+      "value": "ITSystem"
+     },
+     {
+      "id": "Artefact.Requirement.Description.DescriptionType",
+      "feature": "DescriptionType",
+      "value": "ProseNL"
+     },
+     {
+      "id": "Artefact.Requirement.Description.Language",
+      "feature": "Language",
+      "value": "English"
+     },
+     {
+      "id": "Artefact.Requirement.AbstractionLevel",
+      "feature": "AbstractionLevel",
+      "value": "DetailedLevel"
+     }
+    ]
+   }
+  }
+ ],
+ "optimizedPrompts": [
+  {
+   "prompt": "**Rewritten Instruction:**\n\n\"Generate 10 diverse requirements satisfying the following constraints:\n1. ClassificationLabel: Usability — Ease of use, learnability and accessibility.\n2. Domain: Healthcare Information System.\n3. StakeholderViewpoint: End User.\n4. Context: Usage (Focuses on aspects, characteristics, and context objects related to the usage of the system. Includes: usage patterns, people and other systems which directly or indirectly interact with the system.).\n5. DescriptionType: ProseNL.\n6. Language: English.\n7. AbstractionLevel: HighLevel.\n\nEnsure the requirements demonstrate strong semantic diversity by covering:\n- UI/UX design (e.g., navigation, responsiveness, customization)\n- Learnability (e.g., tutorials, contextual help, minimal training)\n- Accessibility (e.g., WCAG compliance, screen readers, keyboard navigation)\n- Workflow integration (e.g., seamless adoption, role-based personalization)\n- Error handling (e.g., actionable messages, undo functionality)\n- Device/platform support (e.g., mobile, desktop, offline access)\n- Collaborative usability (e.g., team-based workflows, shared views)\n- Localization/internationalization (e.g., multi-language support)\n- Security-usability tradeoffs (e.g., data protection without hindering access)\n- User autonomy (e.g., independent issue resolution, self-optimization)\n\nAvoid redundancy and balance functional/non-functional aspects of usability.\"",
+   "request": {
+    "classification_label": "Usability",
+    "classification_label_def": "Ease of use, learnability and accessibility",
+    "Artefact.Requirement.Domain": "Healthcare Information System",
+    "Artefact.Requirement.StakeholderViewpoint": "End User",
+    "Artefact.Requirement.Context": "Usage",
+    "Artefact.Requirement.Description.DescriptionType": "ProseNL",
+    "Artefact.Requirement.Description.Language": "English",
+    "Artefact.Requirement.AbstractionLevel": "HighLevel",
+    "__configuration__": [
+     {
+      "id": "Artefact.Requirement.Domain",
+      "feature": "Domain",
+      "value": "Healthcare Information System"
+     },
+     {
+      "id": "Artefact.Requirement.StakeholderViewpoint",
+      "feature": "StakeholderViewpoint",
+      "value": "End User"
+     },
+     {
+      "id": "Artefact.Requirement.Context",
+      "feature": "Context",
+      "value": "Usage"
+     },
+     {
+      "id": "Artefact.Requirement.Description.DescriptionType",
+      "feature": "DescriptionType",
+      "value": "ProseNL"
+     },
+     {
+      "id": "Artefact.Requirement.Description.Language",
+      "feature": "Language",
+      "value": "English"
+     },
+     {
+      "id": "Artefact.Requirement.AbstractionLevel",
+      "feature": "AbstractionLevel",
+      "value": "HighLevel"
+     }
+    ],
+    "prompt": "Generate 10 diverse requirements satisfying the following constraints:\n1. ClassificationLabel: Usability — Ease of use, learnability and accessibility.\n2. Domain: Healthcare Information System.\n3. StakeholderViewpoint: End User.\n4. Context: Usage (Focuses on aspects, characteristics, and context objects related to the usage of the system. Includes: usage patterns, people and other systems which directly or indirectly interact with the system.).\n5. DescriptionType: ProseNL.\n6. Language: English.\n7. AbstractionLevel: HighLevel."
+   },
+   "score": 0.5852481305599213
+  },
+  {
+   "prompt": "**Rewritten Instruction:**\n\nGenerate **10 diverse requirements** satisfying the following constraints:\n1. **ClassificationLabel:** Usability — Ease of use, learnability and accessibility.\n2. **Domain:** Healthcare Information System.\n3. **StakeholderViewpoint:** End User.\n4. **Context:** Usage (Focuses on aspects, characteristics, and context objects related to the usage of the system. Includes: usage patterns, people and other systems which directly or indirectly interact with the system.).\n5. **DescriptionType:** ProseNL.\n6. **Language:** English.\n7. **AbstractionLevel:** DetailedLevel.\n\n**Additional Guidance for Enhanced Diversity:**\n- Cover **multiple user groups** (e.g., clinicians, nurses, patients, administrative staff, caregivers, users with disabilities).\n- Address **distinct usability subcategories** (efficiency, learnability, accessibility, feedback loops, personalization).\n- Include **varied interaction types** (data entry, information retrieval, alerts, customization, collaborative workflows).\n- Reflect **diverse environmental contexts** (emergency rooms, remote settings, high-cognitive-load scenarios, low-literacy users).\n- Incorporate **technical and emotional usability factors** (e.g., stress, urgency, interoperability, offline capabilities).\n- Ensure **no redundancy** while maximizing semantic breadth for downstream classifier generalization.",
+   "request": {
+    "classification_label": "Usability",
+    "classification_label_def": "Ease of use, learnability and accessibility",
+    "Artefact.Requirement.Domain": "Healthcare Information System",
+    "Artefact.Requirement.StakeholderViewpoint": "End User",
+    "Artefact.Requirement.Context": "Usage",
+    "Artefact.Requirement.Description.DescriptionType": "ProseNL",
+    "Artefact.Requirement.Description.Language": "English",
+    "Artefact.Requirement.AbstractionLevel": "DetailedLevel",
+    "__configuration__": [
+     {
+      "id": "Artefact.Requirement.Domain",
+      "feature": "Domain",
+      "value": "Healthcare Information System"
+     },
+     {
+      "id": "Artefact.Requirement.StakeholderViewpoint",
+      "feature": "StakeholderViewpoint",
+      "value": "End User"
+     },
+     {
+      "id": "Artefact.Requirement.Context",
+      "feature": "Context",
+      "value": "Usage"
+     },
+     {
+      "id": "Artefact.Requirement.Description.DescriptionType",
+      "feature": "DescriptionType",
+      "value": "ProseNL"
+     },
+     {
+      "id": "Artefact.Requirement.Description.Language",
+      "feature": "Language",
+      "value": "English"
+     },
+     {
+      "id": "Artefact.Requirement.AbstractionLevel",
+      "feature": "AbstractionLevel",
+      "value": "DetailedLevel"
+     }
+    ],
+    "prompt": "Generate 10 diverse requirements satisfying the following constraints:\n1. ClassificationLabel: Usability — Ease of use, learnability and accessibility.\n2. Domain: Healthcare Information System.\n3. StakeholderViewpoint: End User.\n4. Context: Usage (Focuses on aspects, characteristics, and context objects related to the usage of the system. Includes: usage patterns, people and other systems which directly or indirectly interact with the system.).\n5. DescriptionType: ProseNL.\n6. Language: English.\n7. AbstractionLevel: DetailedLevel."
+   },
+   "score": 0.5786061584949493
+  },
+  {
+   "prompt": "**Generate 10 diverse requirements satisfying the following constraints:**\n\n1. **ClassificationLabel:** Usability — Ease of use, learnability and accessibility.\n2. **Domain:** Healthcare Information System.\n3. **StakeholderViewpoint:** End User.\n4. **Context:** ITSystem (Focuses on aspects, characteristics, and context objects of the IT infrastructure the system is going to be deployed and is going to operate in. Includes: hardware, communications platforms, other software systems, peripheral devices.).\n5. **DescriptionType:** ProseNL.\n6. **Language:** English.\n7. **AbstractionLevel:** HighLevel.",
+   "request": {
+    "classification_label": "Usability",
+    "classification_label_def": "Ease of use, learnability and accessibility",
+    "Artefact.Requirement.Domain": "Healthcare Information System",
+    "Artefact.Requirement.StakeholderViewpoint": "End User",
+    "Artefact.Requirement.Context": "ITSystem",
+    "Artefact.Requirement.Description.DescriptionType": "ProseNL",
+    "Artefact.Requirement.Description.Language": "English",
+    "Artefact.Requirement.AbstractionLevel": "HighLevel",
+    "__configuration__": [
+     {
+      "id": "Artefact.Requirement.Domain",
+      "feature": "Domain",
+      "value": "Healthcare Information System"
+     },
+     {
+      "id": "Artefact.Requirement.StakeholderViewpoint",
+      "feature": "StakeholderViewpoint",
+      "value": "End User"
+     },
+     {
+      "id": "Artefact.Requirement.Context",
+      "feature": "Context",
+      "value": "ITSystem"
+     },
+     {
+      "id": "Artefact.Requirement.Description.DescriptionType",
+      "feature": "DescriptionType",
+      "value": "ProseNL"
+     },
+     {
+      "id": "Artefact.Requirement.Description.Language",
+      "feature": "Language",
+      "value": "English"
+     },
+     {
+      "id": "Artefact.Requirement.AbstractionLevel",
+      "feature": "AbstractionLevel",
+      "value": "HighLevel"
+     }
+    ],
+    "prompt": "Generate 10 diverse requirements satisfying the following constraints:\n1. ClassificationLabel: Usability — Ease of use, learnability and accessibility.\n2. Domain: Healthcare Information System.\n3. StakeholderViewpoint: End User.\n4. Context: ITSystem (Focuses on aspects, characteristics, and context objects of the IT infrastructure the system is going to be deployed and is going to operate in. Includes: hardware, communications platforms, other software systems, peripheral devices.).\n5. DescriptionType: ProseNL.\n6. Language: English.\n7. AbstractionLevel: HighLevel."
+   },
+   "score": 0.5748790144920349
+  },
+  {
+   "prompt": "**Revised Instruction:**\n\nGenerate **10 diverse requirements** satisfying the following constraints:\n\n1. **ClassificationLabel:** Usability — Ease of use, learnability and accessibility.\n2. **Domain:** Healthcare Information System.\n3. **StakeholderViewpoint:** End User.\n4. **Context:** ITSystem (Focuses on aspects, characteristics, and context objects of the IT infrastructure the system is going to be deployed and is going to operate in. Includes: hardware, communications platforms, other software systems, peripheral devices.).\n5. **DescriptionType:** ProseNL.\n6. **Language:** English.\n7. **AbstractionLevel:** DetailedLevel.\n\n**Enhancements for Diversity (Optional but Recommended):**\n- Ensure coverage of **input modalities** (touch, voice, keyboard, biometrics), **user personas** (clinicians, nurses, patients, pharmacists), **hardware variability** (mobile, kiosks, wearables, dual monitors), and **accessibility needs** (motor, visual, cognitive impairments).\n- Include **IT system contexts** such as offline functionality, cross-device continuity, multilingual support, and integration with third-party software/hardware (e.g., EHR APIs, voice assistants, barcode scanners).\n- Address **global usability** (RTL language support, culturally adapted UIs) and **emerging tech** (AI-assisted workflows, ambient scribe systems).\n- Balance **security-usability trade-offs** (e.g., MFA latency, biometric login) and **regulatory compliance** (WCAG, HIPAA, HL7 FHIR).",
+   "request": {
+    "classification_label": "Usability",
+    "classification_label_def": "Ease of use, learnability and accessibility",
+    "Artefact.Requirement.Domain": "Healthcare Information System",
+    "Artefact.Requirement.StakeholderViewpoint": "End User",
+    "Artefact.Requirement.Context": "ITSystem",
+    "Artefact.Requirement.Description.DescriptionType": "ProseNL",
+    "Artefact.Requirement.Description.Language": "English",
+    "Artefact.Requirement.AbstractionLevel": "DetailedLevel",
+    "__configuration__": [
+     {
+      "id": "Artefact.Requirement.Domain",
+      "feature": "Domain",
+      "value": "Healthcare Information System"
+     },
+     {
+      "id": "Artefact.Requirement.StakeholderViewpoint",
+      "feature": "StakeholderViewpoint",
+      "value": "End User"
+     },
+     {
+      "id": "Artefact.Requirement.Context",
+      "feature": "Context",
+      "value": "ITSystem"
+     },
+     {
+      "id": "Artefact.Requirement.Description.DescriptionType",
+      "feature": "DescriptionType",
+      "value": "ProseNL"
+     },
+     {
+      "id": "Artefact.Requirement.Description.Language",
+      "feature": "Language",
+      "value": "English"
+     },
+     {
+      "id": "Artefact.Requirement.AbstractionLevel",
+      "feature": "AbstractionLevel",
+      "value": "DetailedLevel"
+     }
+    ],
+    "prompt": "Generate 10 diverse requirements satisfying the following constraints:\n1. ClassificationLabel: Usability — Ease of use, learnability and accessibility.\n2. Domain: Healthcare Information System.\n3. StakeholderViewpoint: End User.\n4. Context: ITSystem (Focuses on aspects, characteristics, and context objects of the IT infrastructure the system is going to be deployed and is going to operate in. Includes: hardware, communications platforms, other software systems, peripheral devices.).\n5. DescriptionType: ProseNL.\n6. Language: English.\n7. AbstractionLevel: DetailedLevel."
+   },
+   "score": 0.6016535073518753
+  },
+  {
+   "prompt": "**Rewritten Instruction:**\n\nGenerate 10 diverse requirements satisfying the following constraints:\n\n1. **ClassificationLabel:** Usability — Ease of use, learnability and accessibility.\n2. **Domain:** Healthcare Information System.\n3. **StakeholderViewpoint:** Developer.\n4. **Context:** Usage (Focuses on aspects, characteristics, and context objects related to the usage of the system. Includes: usage patterns, people and other systems which directly or indirectly interact with the system.).\n5. **DescriptionType:** ProseNL.\n6. **Language:** English.\n7. **AbstractionLevel:** HighLevel.\n\n**Additional Guidance for Diversity:**\nEnsure the requirements cover:\n- Varied **usability subcategories** (e.g., navigation, error handling, onboarding, accessibility, customization, multilingual support, offline usage, and adaptive UI).\n- Multiple **healthcare-specific workflows** (e.g., clinical vs. administrative tasks, patient-facing vs. provider-facing interactions, role-based dashboards).\n- Diverse **interaction modalities** (e.g., keyboard navigation, voice control, touchscreens, real-time collaboration, external integrations).\n- Different **user roles and contexts** (e.g., clinicians, nurses, administrators, patients, developers, remote/low-connectivity environments).\n- **Temporal and dynamic aspects** (e.g., first-time use, ongoing usage, error recovery, offline access, real-time adaptations).\n- **Developer-specific implementation hooks** (e.g., accessibility standards, usage analytics, API integrations, responsive design).\n\nAim for **semantic uniqueness** across all requirements to support classifier generalization.",
+   "request": {
+    "classification_label": "Usability",
+    "classification_label_def": "Ease of use, learnability and accessibility",
+    "Artefact.Requirement.Domain": "Healthcare Information System",
+    "Artefact.Requirement.StakeholderViewpoint": "Developer",
+    "Artefact.Requirement.Context": "Usage",
+    "Artefact.Requirement.Description.DescriptionType": "ProseNL",
+    "Artefact.Requirement.Description.Language": "English",
+    "Artefact.Requirement.AbstractionLevel": "HighLevel",
+    "__configuration__": [
+     {
+      "id": "Artefact.Requirement.Domain",
+      "feature": "Domain",
+      "value": "Healthcare Information System"
+     },
+     {
+      "id": "Artefact.Requirement.StakeholderViewpoint",
+      "feature": "StakeholderViewpoint",
+      "value": "Developer"
+     },
+     {
+      "id": "Artefact.Requirement.Context",
+      "feature": "Context",
+      "value": "Usage"
+     },
+     {
+      "id": "Artefact.Requirement.Description.DescriptionType",
+      "feature": "DescriptionType",
+      "value": "ProseNL"
+     },
+     {
+      "id": "Artefact.Requirement.Description.Language",
+      "feature": "Language",
+      "value": "English"
+     },
+     {
+      "id": "Artefact.Requirement.AbstractionLevel",
+      "feature": "AbstractionLevel",
+      "value": "HighLevel"
+     }
+    ],
+    "prompt": "Generate 10 diverse requirements satisfying the following constraints:\n1. ClassificationLabel: Usability — Ease of use, learnability and accessibility.\n2. Domain: Healthcare Information System.\n3. StakeholderViewpoint: Developer.\n4. Context: Usage (Focuses on aspects, characteristics, and context objects related to the usage of the system. Includes: usage patterns, people and other systems which directly or indirectly interact with the system.).\n5. DescriptionType: ProseNL.\n6. Language: English.\n7. AbstractionLevel: HighLevel."
+   },
+   "score": 0.5300182700157166
+  },
+  {
+   "prompt": "**Rewritten Instruction:**\n\n\"Generate 10 diverse requirements satisfying the following constraints:\n1. ClassificationLabel: Usability — Ease of use, learnability and accessibility.\n2. Domain: Healthcare Information System.\n3. StakeholderViewpoint: Developer.\n4. Context: Usage (Focuses on aspects, characteristics, and context objects related to the usage of the system. Includes: usage patterns, people and other systems which directly or indirectly interact with the system.).\n5. DescriptionType: ProseNL.\n6. Language: English.\n7. AbstractionLevel: DetailedLevel.\n\nEnsure the requirements:\n- Explicitly tie to healthcare workflows (e.g., patient records, clinical roles, FHIR/HL7 integrations, billing codes, or telemedicine).\n- Cover **both frontend and backend** developer concerns (e.g., UI customization, API testing, debugging, compliance tools).\n- Address **multiple interaction modalities** (e.g., keyboard, touch, voice, drag-and-drop, or event-driven workflows).\n- Include **edge-case considerations** (e.g., legacy systems, high patient loads, offline usage, localization, or accessibility standards like WCAG).\n- Avoid redundancy (e.g., no duplicate focus on tooltips, error messages, or sandbox environments).\n- Provide **quantitative or technical specifics** (e.g., \"3-step navigation,\" \"JSON/CSV logging format,\" \"React hooks for dynamic theming\").\n- Demonstrate **semantic diversity** across usability subcategories (learnability, ease of use, accessibility, debugging, testing, and customization).\"",
+   "request": {
+    "classification_label": "Usability",
+    "classification_label_def": "Ease of use, learnability and accessibility",
+    "Artefact.Requirement.Domain": "Healthcare Information System",
+    "Artefact.Requirement.StakeholderViewpoint": "Developer",
+    "Artefact.Requirement.Context": "Usage",
+    "Artefact.Requirement.Description.DescriptionType": "ProseNL",
+    "Artefact.Requirement.Description.Language": "English",
+    "Artefact.Requirement.AbstractionLevel": "DetailedLevel",
+    "__configuration__": [
+     {
+      "id": "Artefact.Requirement.Domain",
+      "feature": "Domain",
+      "value": "Healthcare Information System"
+     },
+     {
+      "id": "Artefact.Requirement.StakeholderViewpoint",
+      "feature": "StakeholderViewpoint",
+      "value": "Developer"
+     },
+     {
+      "id": "Artefact.Requirement.Context",
+      "feature": "Context",
+      "value": "Usage"
+     },
+     {
+      "id": "Artefact.Requirement.Description.DescriptionType",
+      "feature": "DescriptionType",
+      "value": "ProseNL"
+     },
+     {
+      "id": "Artefact.Requirement.Description.Language",
+      "feature": "Language",
+      "value": "English"
+     },
+     {
+      "id": "Artefact.Requirement.AbstractionLevel",
+      "feature": "AbstractionLevel",
+      "value": "DetailedLevel"
+     }
+    ],
+    "prompt": "Generate 10 diverse requirements satisfying the following constraints:\n1. ClassificationLabel: Usability — Ease of use, learnability and accessibility.\n2. Domain: Healthcare Information System.\n3. StakeholderViewpoint: Developer.\n4. Context: Usage (Focuses on aspects, characteristics, and context objects related to the usage of the system. Includes: usage patterns, people and other systems which directly or indirectly interact with the system.).\n5. DescriptionType: ProseNL.\n6. Language: English.\n7. AbstractionLevel: DetailedLevel."
+   },
+   "score": 0.5448930382728576
+  },
+  {
+   "prompt": "**Revised Instruction:**\n\nGenerate 10 diverse requirements satisfying the following constraints:\n\n1. **ClassificationLabel:** Usability — Ease of use, learnability, and accessibility.\n2. **Domain:** Healthcare Information System.\n3. **StakeholderViewpoint:** Developer.\n4. **Context:** ITSystem (Focuses on aspects, characteristics, and context objects of the IT infrastructure the system is going to be deployed and operate in. Includes: hardware, communications platforms, other software systems, peripheral devices.).\n5. **DescriptionType:** ProseNL.\n6. **Language:** English.\n7. **AbstractionLevel:** HighLevel.\n\n**Additional Guidance:**\n- Ensure semantic diversity by covering distinct IT infrastructure concerns (e.g., interoperability, modularity, hardware compatibility, security usability, performance, monitoring, localization, and developer collaboration).\n- Avoid redundancy (e.g., multiple requirements on UI design or accessibility without unique angles).\n- Frame all requirements from the developer’s perspective, explicitly addressing technical implementation, integration, or deployment challenges.\n- Include edge cases where applicable (e.g., offline functionality, legacy system support, or AI-assisted development).",
+   "request": {
+    "classification_label": "Usability",
+    "classification_label_def": "Ease of use, learnability and accessibility",
+    "Artefact.Requirement.Domain": "Healthcare Information System",
+    "Artefact.Requirement.StakeholderViewpoint": "Developer",
+    "Artefact.Requirement.Context": "ITSystem",
+    "Artefact.Requirement.Description.DescriptionType": "ProseNL",
+    "Artefact.Requirement.Description.Language": "English",
+    "Artefact.Requirement.AbstractionLevel": "HighLevel",
+    "__configuration__": [
+     {
+      "id": "Artefact.Requirement.Domain",
+      "feature": "Domain",
+      "value": "Healthcare Information System"
+     },
+     {
+      "id": "Artefact.Requirement.StakeholderViewpoint",
+      "feature": "StakeholderViewpoint",
+      "value": "Developer"
+     },
+     {
+      "id": "Artefact.Requirement.Context",
+      "feature": "Context",
+      "value": "ITSystem"
+     },
+     {
+      "id": "Artefact.Requirement.Description.DescriptionType",
+      "feature": "DescriptionType",
+      "value": "ProseNL"
+     },
+     {
+      "id": "Artefact.Requirement.Description.Language",
+      "feature": "Language",
+      "value": "English"
+     },
+     {
+      "id": "Artefact.Requirement.AbstractionLevel",
+      "feature": "AbstractionLevel",
+      "value": "HighLevel"
+     }
+    ],
+    "prompt": "Generate 10 diverse requirements satisfying the following constraints:\n1. ClassificationLabel: Usability — Ease of use, learnability and accessibility.\n2. Domain: Healthcare Information System.\n3. StakeholderViewpoint: Developer.\n4. Context: ITSystem (Focuses on aspects, characteristics, and context objects of the IT infrastructure the system is going to be deployed and is going to operate in. Includes: hardware, communications platforms, other software systems, peripheral devices.).\n5. DescriptionType: ProseNL.\n6. Language: English.\n7. AbstractionLevel: HighLevel."
+   },
+   "score": 0.5031121850013733
+  },
+  {
+   "prompt": "**Rewritten Instruction:**\n\n\"Generate 10 diverse requirements satisfying the following constraints:\n1. ClassificationLabel: Usability — Ease of use, learnability and accessibility.\n2. Domain: Healthcare Information System.\n3. StakeholderViewpoint: Developer.\n4. Context: ITSystem (Focuses on aspects, characteristics, and context objects of the IT infrastructure the system is going to be deployed and is going to operate in. Includes: hardware, communications platforms, other software systems, peripheral devices.).\n5. DescriptionType: ProseNL.\n6. Language: English.\n7. AbstractionLevel: DetailedLevel.\n\nEnsure the requirements demonstrate strong semantic diversity by covering distinct themes such as:\n- Developer tooling (debugging, monitoring, validation)\n- Integration with hardware/software systems (EHRs, medical devices, APIs)\n- Deployment and infrastructure considerations (cloud/on-premise, scalability)\n- Accessibility and compliance (WCAG, HIPAA, localization)\n- Testing environments (sandboxes, emulation, CI/CD)\n- Collaboration and workflow tools (version control, shared workspaces)\n- Performance and observability (metrics, logs, latency thresholds)\n\nEach requirement must explicitly reference healthcare IT components (e.g., FHIR, HL7, patient monitors) and IT infrastructure elements (e.g., Docker, Kubernetes, network bandwidth). Avoid redundancy while maintaining specificity and actionability.\"",
+   "request": {
+    "classification_label": "Usability",
+    "classification_label_def": "Ease of use, learnability and accessibility",
+    "Artefact.Requirement.Domain": "Healthcare Information System",
+    "Artefact.Requirement.StakeholderViewpoint": "Developer",
+    "Artefact.Requirement.Context": "ITSystem",
+    "Artefact.Requirement.Description.DescriptionType": "ProseNL",
+    "Artefact.Requirement.Description.Language": "English",
+    "Artefact.Requirement.AbstractionLevel": "DetailedLevel",
+    "__configuration__": [
+     {
+      "id": "Artefact.Requirement.Domain",
+      "feature": "Domain",
+      "value": "Healthcare Information System"
+     },
+     {
+      "id": "Artefact.Requirement.StakeholderViewpoint",
+      "feature": "StakeholderViewpoint",
+      "value": "Developer"
+     },
+     {
+      "id": "Artefact.Requirement.Context",
+      "feature": "Context",
+      "value": "ITSystem"
+     },
+     {
+      "id": "Artefact.Requirement.Description.DescriptionType",
+      "feature": "DescriptionType",
+      "value": "ProseNL"
+     },
+     {
+      "id": "Artefact.Requirement.Description.Language",
+      "feature": "Language",
+      "value": "English"
+     },
+     {
+      "id": "Artefact.Requirement.AbstractionLevel",
+      "feature": "AbstractionLevel",
+      "value": "DetailedLevel"
+     }
+    ],
+    "prompt": "Generate 10 diverse requirements satisfying the following constraints:\n1. ClassificationLabel: Usability — Ease of use, learnability and accessibility.\n2. Domain: Healthcare Information System.\n3. StakeholderViewpoint: Developer.\n4. Context: ITSystem (Focuses on aspects, characteristics, and context objects of the IT infrastructure the system is going to be deployed and is going to operate in. Includes: hardware, communications platforms, other software systems, peripheral devices.).\n5. DescriptionType: ProseNL.\n6. Language: English.\n7. AbstractionLevel: DetailedLevel."
+   },
+   "score": 0.5006109356880188
+  }
+ ],
+ "result": {
+  "texts": [
+   {
+    "Text": "The system shall fully comply with WCAG 2.2 AA standards, ensuring compatibility with screen readers, high-contrast themes, and keyboard-only navigation to accommodate users with visual, motor, or cognitive impairments without requiring third-party assistive tools.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "End users shall have the ability to customize keyboard shortcuts and macro commands to automate repetitive tasks like generating standard reports or sending recurring care notifications, ensuring compatibility with existing IT hardware (e.g., specialty keyboards) used in clinical workstations.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "The system shall provide an intuitive navigation menu with collapsible sections and breadcrumb trails to enable end users to locate healthcare records, diagnostic tools, and administrative functions within three clicks or fewer, regardless of their prior familiarity with the interface.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "The healthcare information system shall offer voice-guided navigation and dictation capabilities to support users with visual impairments or motor skill limitations, adhering to WCAG 2.1 AA standards for accessibility.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "The system shall provide an intuitive user interface that minimizes the number of steps required for clinicians to complete routine tasks, such as patient record access or prescription management, ensuring a maximum of three clicks or screen transitions for 80% of typical workflows.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "The patient record search interface shall support keyboard-only navigation (e.g., tab/shift+tab, arrow keys) to comply with WCAG 2.1 AA, enabling clinicians to access all interactive elements (e.g., filters, dropdowns, submit buttons) within 3 keystrokes from any field.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "The interface shall be fully localizable, supporting bidirectional text, date/time formats, and medical terminology in at least five languages, with the ability to switch languages without requiring a system restart or losing unsaved data.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "The healthcare information system must support fully keyboard-navigable interfaces for all administrative tasks, including appointment scheduling and billing, to accommodate users with motor disabilities, with no reliance on mouse-based interactions for critical functions.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "The system shall offer customizable font sizes, color contrast options, and screen reader compatibility to ensure full accessibility for healthcare professionals with visual impairments, adhering to WCAG 2.1 AA standards.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "The system must offer built-in, contextual tooltips and inline help that provide concise guidance without diverting users to external documentation, ensuring users can resolve minor questions independently during high-pressure tasks like emergency care.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "During network partitions or offline scenarios (e.g., rural clinics with unreliable satellite internet), the system’s Edge Sync Engine **shall** utilize Conflict-Free Replicated Data Type (CRDT) libraries, empowering developers to persist patient encounter data locally on ruggedized tablets with encrypted SQLite or IndexedDB, then re-sync seamlessly with FHIR R4-compliant datacenters upon reconnection, without compromising temporal audit trails mandated by HIPAA and GDPR for treatment continuity across international deployments.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "The system shall provide an interactive, step-by-step onboarding tutorial for first-time users, including nurses and administrative staff, that reduces the need for external training by 70% and can be completed in under 20 minutes.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "Developers must have access to a shared workspace (e.g., VS Code Live Share or GitHub Codespaces) that integrates with the system’s version control (Git) and issue-tracking tools (Jira), enabling real-time collaboration on debugging tasks while maintaining traceability of changes to specific patient safety requirements (e.g., medication dosage calculations).",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "Developers must be able to integrate the system with external APIs for lab results and imaging data, ensuring seamless data synchronization while maintaining HIPAA compliance and providing usage analytics to track API performance and error rates.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "All interactive elements within the system, such as buttons, dropdowns, and input fields, shall provide real-time visual feedback (e.g., color changes or micro-animations) to clearly indicate their status and confirm user actions, enhancing usability in fast-paced clinical environments.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "The healthcare information system shall include interactive, role-specific onboarding tutorials that adapt to the user’s progress, offering contextual tooltips and guided walkthroughs for first-time users, reducing the need for external training to under two hours for basic proficiency.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "The system shall include a self-service troubleshooting portal with AI-driven diagnostics, step-by-step resolution guides, and direct access to support tickets, empowering end users to resolve common issues (e.g., login errors, data sync failures) without relying on IT assistance.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "The system must support localization for developer-facing error messages and documentation, including dynamic translation of log files and API responses into multiple languages (e.g., Spanish, Mandarin) with medical terminology accuracy verified by domain experts, to accommodate global development teams working on regional healthcare deployments.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "The system shall support drag-and-drop reordering of lab results in the patient summary view, with backend validation to ensure chronological integrity (e.g., preventing out-of-sequence timestamps) and visual feedback (e.g., green/red borders) for valid/invalid placements.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "The system shall allow clinicians to personalize their dashboard layouts, including widget placement, default views, and frequently accessed patient data, enabling seamless integration into existing workflows while minimizing cognitive load during high-pressure situations.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "The healthcare information system shall support configurable, user-specific dashboards that allow clinicians to prioritize and organize critical information (e.g., patient vitals, lab results, or care plans) based on their unique clinical roles, reducing cognitive load during usage.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "The system shall provide a stress-reducing interface for nurses working in high-cognitive-load environments, featuring minimalist design, prioritized task lists, and one-click access to critical patient vitals during emergencies.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "The system must adapt its user interface based on device form factor (e.g., desktop, tablet, or mobile) without requiring users to switch between different applications or workflows, ensuring consistent experience across all IT infrastructure contexts.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "The system’s embedded runtime SDK **shall** support on-device fine-tuning of privacy-preserving federated learning models (TensorFlow Lite with TFLite FlatBuffers serialization) directly on nurses’ mobile workstations (Windows 10 IoT Core or Ubuntu Core 24.04 with Intel SGX enclaves), empowering field developers to iteratively retrain AI triage classifiers using local patient data streams, while complying with GDPR’s “right to explain,” without ever transmitting raw images or audio beyond the air-gapped hospital network perimeter.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "The system shall provide an intuitive onboarding tutorial for first-time clinicians, guiding them through core workflows such as patient record creation and prescription management using interactive walkthroughs that adapt to the user's role and prior interactions with similar systems.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "Requirement 1: The Healthcare Information System (HIS) shall support **voice input** for clinicians and nurses to document patient notes, vital signs, and procedural details hands-free via a **wearable microphone** or mobile device, with a recognition accuracy of ≥95% for domain-specific medical terminology (e.g., anatomical terms, SNOMED CT codes) in **English and Spanish**, compliant with HL7 FHIR and HIPAA voice-to-text encoding standards. The system shall integrate with **third-party ambient scribe AI models** (e.g., Google Med-PaLM, Nuance DAX) to auto-suggest structured SOAP notes, requiring explicit user confirmation within a timeout period of 3 seconds to prevent unintended submissions, while supporting offline mode with **local noise-filtering preprocessing** for environments with intermittent network connectivity (e.g., rural clinics).",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "The system shall enable patients with low digital literacy to retrieve and understand their lab results through a simplified interface that uses plain language, visual icons, and optional audio explanations in multiple languages.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "The localization framework **shall** externalize all UI strings, clinical code lookups, and accessibility (a11y) labels into resource bundles following ICU MessageFormat 2.0, enabling developers to hot-reload translated terms for 37 languages (including RTL scripts like Arabic and Hebrew) during runtime without container restarts, while respecting in-session user locale preferences set via browser, OS regional settings, or HL7 ADT A08 patient re-admission events.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "All developer-facing interfaces (e.g., CLI tools, SDKs, API documentation) must adhere to WCAG 2.1 AA standards, including support for screen readers, keyboard navigation, and high-contrast themes, to ensure accessibility for developers with disabilities during system configuration and troubleshooting tasks.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "The system shall allow developers to customize the UI theme for clinical dashboards (e.g., dark/light mode, high-contrast) using React hooks, with changes persisting across sessions via localStorage and syncing to a backend configuration API within 500ms of user input.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "The system shall allow caregivers to personalize dashboard layouts based on their specific roles (e.g., pediatric vs. geriatric care), with drag-and-drop functionality to prioritize frequently accessed patient information.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "The system shall allow clinicians to complete patient admission forms in under 90 seconds using voice-to-text input during high-stress emergency room scenarios, with an accuracy rate of at least 95% for medical terminology recognition.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "The system shall include an adaptive UI that automatically adjusts font sizes, color contrasts, and button spacing for elderly patients or users with visual impairments, based on predefined accessibility profiles or user-customized settings.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "The system shall enable real-time collaborative editing of patient care plans by multidisciplinary teams, with role-based permissions, live cursors, and a shared audit log to track changes, fostering coordinated decision-making without workflow disruptions.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "When a user initiates an irreversible action (e.g., deleting a patient record or submitting a prescription), the system shall provide a two-step confirmation dialog with clear, jargon-free explanations of the consequences and an option to undo the action within a 30-second window.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "The clinical decision support (CDS) module shall expose a debugging panel for developers to inspect rule evaluations (e.g., drug-drug interactions), displaying intermediate logic steps in a collapsible tree format and allowing export of logs in CSV for offline analysis.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "Developers must be able to integrate the system with legacy medical devices (e.g., patient monitors, infusion pumps) via a modular adapter layer that translates proprietary protocols (e.g., MLLP, IEEE 11073) into standardized FHIR resources, with built-in validation to ensure compliance with IHE profiles for device interoperability.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "To facilitate Agile-at-scale developer collaboration across globally distributed teams (onshore devs, offshore QAs, and clinical SMEs), the infrastructure **shall** provide Docker Compose or Tilt-compatible development environments pre-seeded with synthetic PHI (de-anonymized via HIPAA Safe Harbor rules), allowing every developer to spin up a functional replica of the production IT landscape—including 12 virtualized legacy EMRs running on emulated DEC Alpha servers under QEMU—without requiring VPN credentials or costly cloud sandbox accounts.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "The healthcare information system shall support full keyboard navigation for all administrative tasks, ensuring compliance with WCAG 2.1 AA standards to accommodate users with motor impairments, including tab order customization and shortcut mapping for high-frequency actions.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "The system shall support keyboard-only navigation for all clinical workflows (e.g., e-prescribing, lab result reviews) with a maximum of 3 keystrokes to complete high-frequency tasks, adhering to WCAG 2.1 AA standards for motor-impaired users.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "The system shall support accessibility features, ensuring compliance with Web Content Accessibility Guidelines (WCAG) 2.1 Level AA, to accommodate end users with disabilities, including visual, auditory, and motor impairments.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "The system shall provide a responsive and intuitive user interface that enables healthcare professionals to efficiently navigate through patient records and critical care functionalities on diverse devices, including desktops, tablets, and mobile phones.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "The system shall allow frontend developers to customize the patient dashboard layout via a drag-and-drop interface with real-time preview, supporting at least 3 pre-configured templates (e.g., cardiology, pediatrics, general practice) and enabling role-based widget visibility (e.g., hiding billing modules for nurses).",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "The system shall provide a modular architecture that allows developers to independently update, replace, or augment individual health data processing modules (e.g., patient intake, lab results interpretation, or AI-driven diagnostic assistance) without necessitating a full system redeployment or disrupting existing IT infrastructure.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "The system shall provide an intuitive navigation menu that adapts dynamically to the user's role, ensuring clinicians and administrative staff can access relevant modules within three clicks or fewer.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "The system shall offer context-sensitive tooltips and guided onboarding tutorials to aid new users in understanding core functionalities, reducing the time required for training and on-the-job learning.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "The system shall provide an intuitive onboarding flow for first-time clinicians, including guided tutorials for core workflows (e.g., patient record creation, prescription management) that adapt based on the user's role and prior system interactions, reducing initial training time by at least 40%.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "The system shall allow nurses to customize the layout of patient vitals dashboards within 3 clicks to reduce cognitive load during high-pressure shifts in the emergency department.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "The system shall provide developers with a **FHIR-compliant sandbox environment**, deployed via Docker containers, that simulates real-world EHR interactions and supports validation of RESTful API endpoints against the latest FHIR R4 specification, allowing for iterative debugging of patient data exchange workflows without requiring access to production systems or live PHI.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "The healthcare information system shall include interactive, role-specific tutorials that guide new users through core workflows, reducing initial training time by at least 40% compared to traditional onboarding methods.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "Developers shall be able to conduct **WCAG 2.2 AA compliance testing** through an embedded accessibility checker tool that evaluates all UI components (including form fields, navigation menus, and dynamic alerts) against screen reader compatibility, keyboard-only navigation, and color contrast ratios, with automated validation reports generated in JSON and PDF formats and integrated into the CI/CD pipeline.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "Patients with low digital literacy shall be able to schedule follow-up appointments using a guided, step-by-step voice-assisted interface with no more than 5 spoken commands, minimizing reliance on text input.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "Integration with existing hospital systems (EHR, lab, pharmacy, and radiology) shall be facilitated via HL7 FHIR-compliant APIs, with developer-accessible configuration tools that allow customization of data mappings, polling intervals, and error-handling logic to accommodate legacy HL7v2 messages in older systems.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "The patient-facing portal shall include an adaptive UI that adjusts font size, contrast, and layout based on user preferences or device capabilities, ensuring accessibility for elderly users or those with visual impairments without requiring manual configuration.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "As a **motor-impaired clinician** using a **voice-controlled EHR workstation** during sterile procedures (e.g., surgery), I want the system to **reliably ignore non-medical utterances** (e.g., background chatter, self-talk) **without false negatives** (e.g., missing critical commands like 'increase dopamine')",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "The healthcare information system must provide audio feedback and haptic alerts for visually impaired clinicians when critical lab results are updated in real-time during patient rounds.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "All developer-facing documentation, code samples, and API references shall be available in **three languages (English, Spanish, and Simplified Chinese)**, with each language variant maintained in a separate Git branch, synced via automated localization workflows using Crowdin or Lokalise, and exposed through a multi-language documentation portal accessible via a language selector menu in the developer hub.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "As a **visually impaired elderly patient** using a **wearable glucose monitor paired with a smartphone app**, I want the system to **deliver real-time glucose alerts through both auditory (customizable tones) and haptic (vibration patterns) channels**,",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "The system shall support offline functionality for clinical workflows in low-connectivity environments by automatically syncing encrypted patient records with central servers once network availability is restored, including conflict resolution for overlapping edits made offline by multiple users.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "The system shall provide a **virtualized patient monitor emulator** that simulates real-time vital sign streams (e.g., ECG, SpO₂, heart rate) using WebSocket connections, enabling developers to test alerting logic, alarm prioritization, and integration with EHR dashboards in a controlled sandbox environment without requiring physical medical devices in the development lab.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "As a **home healthcare aide** documenting care notes on a **ruggedized handheld tablet** in **areas with spotty cellular coverage**, I want the system to **allow offline data entry with conflict-free sync** (resolving merge conflicts via **temporal metadata or clinician priority flags**) when connectivity is restored,",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "The healthcare information system shall allow clinicians to navigate between patient records and diagnostic imaging results using a single-handed touch gesture on a tablet, ensuring seamless workflow during bedside consultations without requiring a stylus or keyboard input.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "The system shall allow developers to customize the patient dashboard UI using React hooks for dynamic theming, enabling real-time switching between light/dark modes and high-contrast accessibility profiles without requiring a page refresh, while ensuring compliance with WCAG 2.1 AA standards for color contrast ratios (minimum 4.5:1 for normal text).",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "The system must enable patients with motor impairments to authenticate using fingerprint or facial recognition on mobile devices, with fallback options to PIN or pattern unlock, while ensuring HIPAA-compliant biometric data storage and offline functionality for rural clinics.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "The system must allow cross-device continuity for radiologists, enabling them to start a diagnostic report on a desktop workstation and seamlessly resume it on a mobile tablet or kiosk without data loss, while synchronizing with PACS (Picture Archiving and Communication System) in real-time.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "The system must support voice-activated commands for nurses to update patient vitals hands-free while wearing gloves, integrating with a wearable microphone and ensuring compatibility with ambient noise cancellation in ICU environments.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "**DEV-HEALTH-001**: The Healthcare Information System (HIS) shall provide developers with an interactive debugger integration (e.g., IntelliJ IDEA, Visual Studio Code) supporting source-level breakpoints in HL7 FHIR server code, enabling step-through debugging of patient record parsing (STU3/R4) and validation against HIPAA audit rules within RESTful FHIR endpoints (e.g., Patient, Encounter, Observation).",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "The system **will** automatically switch to high-contrast themes and screen-reader-friendly layouts for users with visual impairments, triggered by keyboard shortcuts or system-level accessibility preferences, while preserving full functionality of all clinical and administrative modules.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "To accommodate telemedicine workflows, the system shall implement a drag-and-drop interface for clinicians to reorder lab results in the EHR, with backend validation to ensure no data loss during reordering (e.g., preserving LOINC codes and reference ranges), and support for offline mode via local storage synchronization upon reconnection, with conflict resolution prioritizing the most recent edit.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "The system shall provide a high-contrast, scalable UI for pharmacists with low vision, allowing font size adjustments up to 24pt and ensuring compatibility with screen readers (e.g., JAWS, NVDA) when accessing medication dispensing logs on dual-monitor workstations.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "The system shall support right-to-left (RTL) language input (e.g., Arabic, Hebrew) for clinicians in multilingual hospitals, ensuring bidirectional text alignment in progress notes and compatibility with third-party EHR APIs like Epic or Cerner.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "The system **shall** include **built-in, automated interoperability testing** that validates compliance with **HL7 FHIR R4** standards, producing **machine-readable test reports** (e.g., JSON or XML) that developers can use to **identify parsing errors** or schema mismatches before deploying to **Epic, Cerner, or Meditech EHRs**.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "When entering patient vitals or lab results, the system **must** detect potential outliers or improbable values and display an interactive visual confirmation overlay (heatmap of normative ranges) before submission, enabling nurses to verify data entries without disrupting workflow continuity.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "For clinical workflows involving multi-disciplinary teams (e.g., nurses, radiologists, and billing specialists), the system shall support role-based keyboard shortcuts (e.g., Ctrl+Shift+P for patient lookup, Ctrl+Alt+R for radiology report access) that adapt dynamically to the user’s assigned permissions, with a maximum 200ms response time for shortcut execution.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "The system shall provide an intuitive onboarding flow for first-time users, including role-specific tutorials (e.g., clinicians, administrators, patients) that adapt to the user's prior experience with similar healthcare systems, ensuring a maximum 15-minute completion time for 90% of users.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   },
+   {
+    "Text": "The system shall provide a **role-based UI customization dashboard** for developers to modify frontend components (e.g., EHR forms, telemedicine widgets) using React hooks, supporting dynamic theming (light/dark mode) and font scaling (12px–24px) without requiring redeployment, with changes logged in a JSON format for audit trails.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "The system shall allow nurses to customize the layout of patient vitals dashboards without requiring technical support, enabling them to prioritize frequently monitored parameters (e.g., blood pressure, heart rate) based on their workflow preferences in high-pressure environments like emergency rooms.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "End User",
+    "Context": "Usage",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "1. **Developer Tooling for Real-Time Debugging in FHIR Workflows**: The system must provide developers with an integrated debugging environment that supports breakpoints, variable inspection, and step-through execution for FHIR-based data transformations. This tooling shall be compatible with the system's microservices architected in Docker containers and expose RESTful APIs for remote debugging, including the ability to simulate patient data read/write operations from EHRs compliant with HIPAA security standards.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "DetailedLevel"
+   },
+   {
+    "Text": "The system must provide developer-accessible APIs with machine-readable documentation (e.g., OpenAPI/Swagger) and CLI tools to streamline integration with third-party healthcare registries, lab systems, and EHR platforms. The APIs should support OAuth2, FHIR R4, and HL7 v2, and include sandbox environments with synthetic patient data for rapid prototyping and testing without compliance risks.",
+    "Label": "Usability",
+    "Domain": "Healthcare Information System",
+    "StakeholderViewpoint": "Developer",
+    "Context": "ITSystem",
+    "DescriptionType": "ProseNL",
+    "Language": "English",
+    "AbstractionLevel": "HighLevel"
+   }
+  ],
+  "output_content": "Text,Label,Domain,StakeholderViewpoint,Context,DescriptionType,Language,AbstractionLevel\n\"The system shall fully comply with WCAG 2.2 AA standards, ensuring compatibility with screen readers, high-contrast themes, and keyboard-only navigation to accommodate users with visual, motor, or cognitive impairments without requiring third-party assistive tools.\",Usability,Healthcare Information System,End User,Usage,ProseNL,English,HighLevel\n\"End users shall have the ability to customize keyboard shortcuts and macro commands to automate repetitive tasks like generating standard reports or sending recurring care notifications, ensuring compatibility with existing IT hardware (e.g., specialty keyboards) used in clinical workstations.\",Usability,Healthcare Information System,End User,ITSystem,ProseNL,English,HighLevel\n\"The system shall provide an intuitive navigation menu with collapsible sections and breadcrumb trails to enable end users to locate healthcare records, diagnostic tools, and administrative functions within three clicks or fewer, regardless of their prior familiarity with the interface.\",Usability,Healthcare Information System,End User,Usage,ProseNL,English,HighLevel\n\"The healthcare information system shall offer voice-guided navigation and dictation capabilities to support users with visual impairments or motor skill limitations, adhering to WCAG 2.1 AA standards for accessibility.\",Usability,Healthcare Information System,End User,ITSystem,ProseNL,English,HighLevel\n\"The system shall provide an intuitive user interface that minimizes the number of steps required for clinicians to complete routine tasks, such as patient record access or prescription management, ensuring a maximum of three clicks or screen transitions for 80% of typical workflows.\",Usability,Healthcare Information System,End User,ITSystem,ProseNL,English,HighLevel\n\"The patient record search interface shall support keyboard-only navigation (e.g., tab/shift+tab, arrow keys) to comply with WCAG 2.1 AA, enabling clinicians to access all interactive elements (e.g., filters, dropdowns, submit buttons) within 3 keystrokes from any field.\",Usability,Healthcare Information System,Developer,Usage,ProseNL,English,DetailedLevel\n\"The interface shall be fully localizable, supporting bidirectional text, date/time formats, and medical terminology in at least five languages, with the ability to switch languages without requiring a system restart or losing unsaved data.\",Usability,Healthcare Information System,End User,Usage,ProseNL,English,HighLevel\n\"The healthcare information system must support fully keyboard-navigable interfaces for all administrative tasks, including appointment scheduling and billing, to accommodate users with motor disabilities, with no reliance on mouse-based interactions for critical functions.\",Usability,Healthcare Information System,Developer,Usage,ProseNL,English,HighLevel\n\"The system shall offer customizable font sizes, color contrast options, and screen reader compatibility to ensure full accessibility for healthcare professionals with visual impairments, adhering to WCAG 2.1 AA standards.\",Usability,Healthcare Information System,End User,Usage,ProseNL,English,DetailedLevel\n\"The system must offer built-in, contextual tooltips and inline help that provide concise guidance without diverting users to external documentation, ensuring users can resolve minor questions independently during high-pressure tasks like emergency care.\",Usability,Healthcare Information System,End User,ITSystem,ProseNL,English,HighLevel\n\"During network partitions or offline scenarios (e.g., rural clinics with unreliable satellite internet), the system’s Edge Sync Engine **shall** utilize Conflict-Free Replicated Data Type (CRDT) libraries, empowering developers to persist patient encounter data locally on ruggedized tablets with encrypted SQLite or IndexedDB, then re-sync seamlessly with FHIR R4-compliant datacenters upon reconnection, without compromising temporal audit trails mandated by HIPAA and GDPR for treatment continuity across international deployments.\",Usability,Healthcare Information System,Developer,ITSystem,ProseNL,English,HighLevel\n\"The system shall provide an interactive, step-by-step onboarding tutorial for first-time users, including nurses and administrative staff, that reduces the need for external training by 70% and can be completed in under 20 minutes.\",Usability,Healthcare Information System,End User,Usage,ProseNL,English,DetailedLevel\n\"Developers must have access to a shared workspace (e.g., VS Code Live Share or GitHub Codespaces) that integrates with the system’s version control (Git) and issue-tracking tools (Jira), enabling real-time collaboration on debugging tasks while maintaining traceability of changes to specific patient safety requirements (e.g., medication dosage calculations).\",Usability,Healthcare Information System,Developer,ITSystem,ProseNL,English,DetailedLevel\n\"Developers must be able to integrate the system with external APIs for lab results and imaging data, ensuring seamless data synchronization while maintaining HIPAA compliance and providing usage analytics to track API performance and error rates.\",Usability,Healthcare Information System,Developer,Usage,ProseNL,English,HighLevel\n\"All interactive elements within the system, such as buttons, dropdowns, and input fields, shall provide real-time visual feedback (e.g., color changes or micro-animations) to clearly indicate their status and confirm user actions, enhancing usability in fast-paced clinical environments.\",Usability,Healthcare Information System,End User,ITSystem,ProseNL,English,HighLevel\n\"The healthcare information system shall include interactive, role-specific onboarding tutorials that adapt to the user’s progress, offering contextual tooltips and guided walkthroughs for first-time users, reducing the need for external training to under two hours for basic proficiency.\",Usability,Healthcare Information System,End User,Usage,ProseNL,English,HighLevel\n\"The system shall include a self-service troubleshooting portal with AI-driven diagnostics, step-by-step resolution guides, and direct access to support tickets, empowering end users to resolve common issues (e.g., login errors, data sync failures) without relying on IT assistance.\",Usability,Healthcare Information System,End User,Usage,ProseNL,English,HighLevel\n\"The system must support localization for developer-facing error messages and documentation, including dynamic translation of log files and API responses into multiple languages (e.g., Spanish, Mandarin) with medical terminology accuracy verified by domain experts, to accommodate global development teams working on regional healthcare deployments.\",Usability,Healthcare Information System,Developer,ITSystem,ProseNL,English,DetailedLevel\n\"The system shall support drag-and-drop reordering of lab results in the patient summary view, with backend validation to ensure chronological integrity (e.g., preventing out-of-sequence timestamps) and visual feedback (e.g., green/red borders) for valid/invalid placements.\",Usability,Healthcare Information System,Developer,Usage,ProseNL,English,DetailedLevel\n\"The system shall allow clinicians to personalize their dashboard layouts, including widget placement, default views, and frequently accessed patient data, enabling seamless integration into existing workflows while minimizing cognitive load during high-pressure situations.\",Usability,Healthcare Information System,End User,Usage,ProseNL,English,HighLevel\n\"The healthcare information system shall support configurable, user-specific dashboards that allow clinicians to prioritize and organize critical information (e.g., patient vitals, lab results, or care plans) based on their unique clinical roles, reducing cognitive load during usage.\",Usability,Healthcare Information System,End User,ITSystem,ProseNL,English,HighLevel\n\"The system shall provide a stress-reducing interface for nurses working in high-cognitive-load environments, featuring minimalist design, prioritized task lists, and one-click access to critical patient vitals during emergencies.\",Usability,Healthcare Information System,End User,Usage,ProseNL,English,DetailedLevel\n\"The system must adapt its user interface based on device form factor (e.g., desktop, tablet, or mobile) without requiring users to switch between different applications or workflows, ensuring consistent experience across all IT infrastructure contexts.\",Usability,Healthcare Information System,End User,ITSystem,ProseNL,English,HighLevel\n\"The system’s embedded runtime SDK **shall** support on-device fine-tuning of privacy-preserving federated learning models (TensorFlow Lite with TFLite FlatBuffers serialization) directly on nurses’ mobile workstations (Windows 10 IoT Core or Ubuntu Core 24.04 with Intel SGX enclaves), empowering field developers to iteratively retrain AI triage classifiers using local patient data streams, while complying with GDPR’s “right to explain,” without ever transmitting raw images or audio beyond the air-gapped hospital network perimeter.\",Usability,Healthcare Information System,Developer,ITSystem,ProseNL,English,HighLevel\n\"The system shall provide an intuitive onboarding tutorial for first-time clinicians, guiding them through core workflows such as patient record creation and prescription management using interactive walkthroughs that adapt to the user's role and prior interactions with similar systems.\",Usability,Healthcare Information System,Developer,Usage,ProseNL,English,HighLevel\n\"Requirement 1: The Healthcare Information System (HIS) shall support **voice input** for clinicians and nurses to document patient notes, vital signs, and procedural details hands-free via a **wearable microphone** or mobile device, with a recognition accuracy of ≥95% for domain-specific medical terminology (e.g., anatomical terms, SNOMED CT codes) in **English and Spanish**, compliant with HL7 FHIR and HIPAA voice-to-text encoding standards. The system shall integrate with **third-party ambient scribe AI models** (e.g., Google Med-PaLM, Nuance DAX) to auto-suggest structured SOAP notes, requiring explicit user confirmation within a timeout period of 3 seconds to prevent unintended submissions, while supporting offline mode with **local noise-filtering preprocessing** for environments with intermittent network connectivity (e.g., rural clinics).\",Usability,Healthcare Information System,End User,ITSystem,ProseNL,English,DetailedLevel\n\"The system shall enable patients with low digital literacy to retrieve and understand their lab results through a simplified interface that uses plain language, visual icons, and optional audio explanations in multiple languages.\",Usability,Healthcare Information System,End User,Usage,ProseNL,English,DetailedLevel\n\"The localization framework **shall** externalize all UI strings, clinical code lookups, and accessibility (a11y) labels into resource bundles following ICU MessageFormat 2.0, enabling developers to hot-reload translated terms for 37 languages (including RTL scripts like Arabic and Hebrew) during runtime without container restarts, while respecting in-session user locale preferences set via browser, OS regional settings, or HL7 ADT A08 patient re-admission events.\",Usability,Healthcare Information System,Developer,ITSystem,ProseNL,English,HighLevel\n\"All developer-facing interfaces (e.g., CLI tools, SDKs, API documentation) must adhere to WCAG 2.1 AA standards, including support for screen readers, keyboard navigation, and high-contrast themes, to ensure accessibility for developers with disabilities during system configuration and troubleshooting tasks.\",Usability,Healthcare Information System,Developer,ITSystem,ProseNL,English,DetailedLevel\n\"The system shall allow developers to customize the UI theme for clinical dashboards (e.g., dark/light mode, high-contrast) using React hooks, with changes persisting across sessions via localStorage and syncing to a backend configuration API within 500ms of user input.\",Usability,Healthcare Information System,Developer,Usage,ProseNL,English,DetailedLevel\n\"The system shall allow caregivers to personalize dashboard layouts based on their specific roles (e.g., pediatric vs. geriatric care), with drag-and-drop functionality to prioritize frequently accessed patient information.\",Usability,Healthcare Information System,End User,Usage,ProseNL,English,DetailedLevel\n\"The system shall allow clinicians to complete patient admission forms in under 90 seconds using voice-to-text input during high-stress emergency room scenarios, with an accuracy rate of at least 95% for medical terminology recognition.\",Usability,Healthcare Information System,End User,Usage,ProseNL,English,DetailedLevel\n\"The system shall include an adaptive UI that automatically adjusts font sizes, color contrasts, and button spacing for elderly patients or users with visual impairments, based on predefined accessibility profiles or user-customized settings.\",Usability,Healthcare Information System,Developer,Usage,ProseNL,English,HighLevel\n\"The system shall enable real-time collaborative editing of patient care plans by multidisciplinary teams, with role-based permissions, live cursors, and a shared audit log to track changes, fostering coordinated decision-making without workflow disruptions.\",Usability,Healthcare Information System,End User,Usage,ProseNL,English,HighLevel\n\"When a user initiates an irreversible action (e.g., deleting a patient record or submitting a prescription), the system shall provide a two-step confirmation dialog with clear, jargon-free explanations of the consequences and an option to undo the action within a 30-second window.\",Usability,Healthcare Information System,End User,Usage,ProseNL,English,HighLevel\n\"The clinical decision support (CDS) module shall expose a debugging panel for developers to inspect rule evaluations (e.g., drug-drug interactions), displaying intermediate logic steps in a collapsible tree format and allowing export of logs in CSV for offline analysis.\",Usability,Healthcare Information System,Developer,Usage,ProseNL,English,DetailedLevel\n\"Developers must be able to integrate the system with legacy medical devices (e.g., patient monitors, infusion pumps) via a modular adapter layer that translates proprietary protocols (e.g., MLLP, IEEE 11073) into standardized FHIR resources, with built-in validation to ensure compliance with IHE profiles for device interoperability.\",Usability,Healthcare Information System,Developer,ITSystem,ProseNL,English,DetailedLevel\n\"To facilitate Agile-at-scale developer collaboration across globally distributed teams (onshore devs, offshore QAs, and clinical SMEs), the infrastructure **shall** provide Docker Compose or Tilt-compatible development environments pre-seeded with synthetic PHI (de-anonymized via HIPAA Safe Harbor rules), allowing every developer to spin up a functional replica of the production IT landscape—including 12 virtualized legacy EMRs running on emulated DEC Alpha servers under QEMU—without requiring VPN credentials or costly cloud sandbox accounts.\",Usability,Healthcare Information System,Developer,ITSystem,ProseNL,English,HighLevel\n\"The healthcare information system shall support full keyboard navigation for all administrative tasks, ensuring compliance with WCAG 2.1 AA standards to accommodate users with motor impairments, including tab order customization and shortcut mapping for high-frequency actions.\",Usability,Healthcare Information System,Developer,Usage,ProseNL,English,HighLevel\n\"The system shall support keyboard-only navigation for all clinical workflows (e.g., e-prescribing, lab result reviews) with a maximum of 3 keystrokes to complete high-frequency tasks, adhering to WCAG 2.1 AA standards for motor-impaired users.\",Usability,Healthcare Information System,Developer,Usage,ProseNL,English,DetailedLevel\n\"The system shall support accessibility features, ensuring compliance with Web Content Accessibility Guidelines (WCAG) 2.1 Level AA, to accommodate end users with disabilities, including visual, auditory, and motor impairments.\",Usability,Healthcare Information System,End User,ITSystem,ProseNL,English,HighLevel\n\"The system shall provide a responsive and intuitive user interface that enables healthcare professionals to efficiently navigate through patient records and critical care functionalities on diverse devices, including desktops, tablets, and mobile phones.\",Usability,Healthcare Information System,End User,ITSystem,ProseNL,English,HighLevel\n\"The system shall allow frontend developers to customize the patient dashboard layout via a drag-and-drop interface with real-time preview, supporting at least 3 pre-configured templates (e.g., cardiology, pediatrics, general practice) and enabling role-based widget visibility (e.g., hiding billing modules for nurses).\",Usability,Healthcare Information System,Developer,Usage,ProseNL,English,DetailedLevel\n\"The system shall provide a modular architecture that allows developers to independently update, replace, or augment individual health data processing modules (e.g., patient intake, lab results interpretation, or AI-driven diagnostic assistance) without necessitating a full system redeployment or disrupting existing IT infrastructure.\",Usability,Healthcare Information System,Developer,ITSystem,ProseNL,English,HighLevel\n\"The system shall provide an intuitive navigation menu that adapts dynamically to the user's role, ensuring clinicians and administrative staff can access relevant modules within three clicks or fewer.\",Usability,Healthcare Information System,End User,Usage,ProseNL,English,HighLevel\n\"The system shall offer context-sensitive tooltips and guided onboarding tutorials to aid new users in understanding core functionalities, reducing the time required for training and on-the-job learning.\",Usability,Healthcare Information System,End User,ITSystem,ProseNL,English,HighLevel\n\"The system shall provide an intuitive onboarding flow for first-time clinicians, including guided tutorials for core workflows (e.g., patient record creation, prescription management) that adapt based on the user's role and prior system interactions, reducing initial training time by at least 40%.\",Usability,Healthcare Information System,Developer,Usage,ProseNL,English,HighLevel\nThe system shall allow nurses to customize the layout of patient vitals dashboards within 3 clicks to reduce cognitive load during high-pressure shifts in the emergency department.,Usability,Healthcare Information System,End User,Usage,ProseNL,English,DetailedLevel\n\"The system shall provide developers with a **FHIR-compliant sandbox environment**, deployed via Docker containers, that simulates real-world EHR interactions and supports validation of RESTful API endpoints against the latest FHIR R4 specification, allowing for iterative debugging of patient data exchange workflows without requiring access to production systems or live PHI.\",Usability,Healthcare Information System,Developer,ITSystem,ProseNL,English,DetailedLevel\n\"The healthcare information system shall include interactive, role-specific tutorials that guide new users through core workflows, reducing initial training time by at least 40% compared to traditional onboarding methods.\",Usability,Healthcare Information System,End User,Usage,ProseNL,English,HighLevel\n\"Developers shall be able to conduct **WCAG 2.2 AA compliance testing** through an embedded accessibility checker tool that evaluates all UI components (including form fields, navigation menus, and dynamic alerts) against screen reader compatibility, keyboard-only navigation, and color contrast ratios, with automated validation reports generated in JSON and PDF formats and integrated into the CI/CD pipeline.\",Usability,Healthcare Information System,Developer,ITSystem,ProseNL,English,DetailedLevel\n\"Patients with low digital literacy shall be able to schedule follow-up appointments using a guided, step-by-step voice-assisted interface with no more than 5 spoken commands, minimizing reliance on text input.\",Usability,Healthcare Information System,End User,Usage,ProseNL,English,DetailedLevel\n\"Integration with existing hospital systems (EHR, lab, pharmacy, and radiology) shall be facilitated via HL7 FHIR-compliant APIs, with developer-accessible configuration tools that allow customization of data mappings, polling intervals, and error-handling logic to accommodate legacy HL7v2 messages in older systems.\",Usability,Healthcare Information System,Developer,ITSystem,ProseNL,English,HighLevel\n\"The patient-facing portal shall include an adaptive UI that adjusts font size, contrast, and layout based on user preferences or device capabilities, ensuring accessibility for elderly users or those with visual impairments without requiring manual configuration.\",Usability,Healthcare Information System,Developer,Usage,ProseNL,English,HighLevel\n\"As a **motor-impaired clinician** using a **voice-controlled EHR workstation** during sterile procedures (e.g., surgery), I want the system to **reliably ignore non-medical utterances** (e.g., background chatter, self-talk) **without false negatives** (e.g., missing critical commands like 'increase dopamine')\",Usability,Healthcare Information System,End User,ITSystem,ProseNL,English,DetailedLevel\nThe healthcare information system must provide audio feedback and haptic alerts for visually impaired clinicians when critical lab results are updated in real-time during patient rounds.,Usability,Healthcare Information System,End User,Usage,ProseNL,English,DetailedLevel\n\"All developer-facing documentation, code samples, and API references shall be available in **three languages (English, Spanish, and Simplified Chinese)**, with each language variant maintained in a separate Git branch, synced via automated localization workflows using Crowdin or Lokalise, and exposed through a multi-language documentation portal accessible via a language selector menu in the developer hub.\",Usability,Healthcare Information System,Developer,ITSystem,ProseNL,English,DetailedLevel\n\"As a **visually impaired elderly patient** using a **wearable glucose monitor paired with a smartphone app**, I want the system to **deliver real-time glucose alerts through both auditory (customizable tones) and haptic (vibration patterns) channels**,\",Usability,Healthcare Information System,End User,ITSystem,ProseNL,English,DetailedLevel\n\"The system shall support offline functionality for clinical workflows in low-connectivity environments by automatically syncing encrypted patient records with central servers once network availability is restored, including conflict resolution for overlapping edits made offline by multiple users.\",Usability,Healthcare Information System,Developer,ITSystem,ProseNL,English,HighLevel\n\"The system shall provide a **virtualized patient monitor emulator** that simulates real-time vital sign streams (e.g., ECG, SpO₂, heart rate) using WebSocket connections, enabling developers to test alerting logic, alarm prioritization, and integration with EHR dashboards in a controlled sandbox environment without requiring physical medical devices in the development lab.\",Usability,Healthcare Information System,Developer,ITSystem,ProseNL,English,DetailedLevel\n\"As a **home healthcare aide** documenting care notes on a **ruggedized handheld tablet** in **areas with spotty cellular coverage**, I want the system to **allow offline data entry with conflict-free sync** (resolving merge conflicts via **temporal metadata or clinician priority flags**) when connectivity is restored,\",Usability,Healthcare Information System,End User,ITSystem,ProseNL,English,DetailedLevel\n\"The healthcare information system shall allow clinicians to navigate between patient records and diagnostic imaging results using a single-handed touch gesture on a tablet, ensuring seamless workflow during bedside consultations without requiring a stylus or keyboard input.\",Usability,Healthcare Information System,End User,ITSystem,ProseNL,English,DetailedLevel\n\"The system shall allow developers to customize the patient dashboard UI using React hooks for dynamic theming, enabling real-time switching between light/dark modes and high-contrast accessibility profiles without requiring a page refresh, while ensuring compliance with WCAG 2.1 AA standards for color contrast ratios (minimum 4.5:1 for normal text).\",Usability,Healthcare Information System,Developer,Usage,ProseNL,English,DetailedLevel\n\"The system must enable patients with motor impairments to authenticate using fingerprint or facial recognition on mobile devices, with fallback options to PIN or pattern unlock, while ensuring HIPAA-compliant biometric data storage and offline functionality for rural clinics.\",Usability,Healthcare Information System,End User,ITSystem,ProseNL,English,DetailedLevel\n\"The system must allow cross-device continuity for radiologists, enabling them to start a diagnostic report on a desktop workstation and seamlessly resume it on a mobile tablet or kiosk without data loss, while synchronizing with PACS (Picture Archiving and Communication System) in real-time.\",Usability,Healthcare Information System,End User,ITSystem,ProseNL,English,DetailedLevel\n\"The system must support voice-activated commands for nurses to update patient vitals hands-free while wearing gloves, integrating with a wearable microphone and ensuring compatibility with ambient noise cancellation in ICU environments.\",Usability,Healthcare Information System,End User,ITSystem,ProseNL,English,DetailedLevel\n\"**DEV-HEALTH-001**: The Healthcare Information System (HIS) shall provide developers with an interactive debugger integration (e.g., IntelliJ IDEA, Visual Studio Code) supporting source-level breakpoints in HL7 FHIR server code, enabling step-through debugging of patient record parsing (STU3/R4) and validation against HIPAA audit rules within RESTful FHIR endpoints (e.g., Patient, Encounter, Observation).\",Usability,Healthcare Information System,Developer,ITSystem,ProseNL,English,DetailedLevel\n\"The system **will** automatically switch to high-contrast themes and screen-reader-friendly layouts for users with visual impairments, triggered by keyboard shortcuts or system-level accessibility preferences, while preserving full functionality of all clinical and administrative modules.\",Usability,Healthcare Information System,Developer,Usage,ProseNL,English,HighLevel\n\"To accommodate telemedicine workflows, the system shall implement a drag-and-drop interface for clinicians to reorder lab results in the EHR, with backend validation to ensure no data loss during reordering (e.g., preserving LOINC codes and reference ranges), and support for offline mode via local storage synchronization upon reconnection, with conflict resolution prioritizing the most recent edit.\",Usability,Healthcare Information System,Developer,Usage,ProseNL,English,DetailedLevel\n\"The system shall provide a high-contrast, scalable UI for pharmacists with low vision, allowing font size adjustments up to 24pt and ensuring compatibility with screen readers (e.g., JAWS, NVDA) when accessing medication dispensing logs on dual-monitor workstations.\",Usability,Healthcare Information System,End User,ITSystem,ProseNL,English,DetailedLevel\n\"The system shall support right-to-left (RTL) language input (e.g., Arabic, Hebrew) for clinicians in multilingual hospitals, ensuring bidirectional text alignment in progress notes and compatibility with third-party EHR APIs like Epic or Cerner.\",Usability,Healthcare Information System,End User,ITSystem,ProseNL,English,DetailedLevel\n\"The system **shall** include **built-in, automated interoperability testing** that validates compliance with **HL7 FHIR R4** standards, producing **machine-readable test reports** (e.g., JSON or XML) that developers can use to **identify parsing errors** or schema mismatches before deploying to **Epic, Cerner, or Meditech EHRs**.\",Usability,Healthcare Information System,Developer,ITSystem,ProseNL,English,HighLevel\n\"When entering patient vitals or lab results, the system **must** detect potential outliers or improbable values and display an interactive visual confirmation overlay (heatmap of normative ranges) before submission, enabling nurses to verify data entries without disrupting workflow continuity.\",Usability,Healthcare Information System,Developer,Usage,ProseNL,English,HighLevel\n\"For clinical workflows involving multi-disciplinary teams (e.g., nurses, radiologists, and billing specialists), the system shall support role-based keyboard shortcuts (e.g., Ctrl+Shift+P for patient lookup, Ctrl+Alt+R for radiology report access) that adapt dynamically to the user’s assigned permissions, with a maximum 200ms response time for shortcut execution.\",Usability,Healthcare Information System,Developer,Usage,ProseNL,English,DetailedLevel\n\"The system shall provide an intuitive onboarding flow for first-time users, including role-specific tutorials (e.g., clinicians, administrators, patients) that adapt to the user's prior experience with similar healthcare systems, ensuring a maximum 15-minute completion time for 90% of users.\",Usability,Healthcare Information System,Developer,Usage,ProseNL,English,HighLevel\n\"The system shall provide a **role-based UI customization dashboard** for developers to modify frontend components (e.g., EHR forms, telemedicine widgets) using React hooks, supporting dynamic theming (light/dark mode) and font scaling (12px–24px) without requiring redeployment, with changes logged in a JSON format for audit trails.\",Usability,Healthcare Information System,Developer,Usage,ProseNL,English,DetailedLevel\n\"The system shall allow nurses to customize the layout of patient vitals dashboards without requiring technical support, enabling them to prioritize frequently monitored parameters (e.g., blood pressure, heart rate) based on their workflow preferences in high-pressure environments like emergency rooms.\",Usability,Healthcare Information System,End User,Usage,ProseNL,English,DetailedLevel\n\"1. **Developer Tooling for Real-Time Debugging in FHIR Workflows**: The system must provide developers with an integrated debugging environment that supports breakpoints, variable inspection, and step-through execution for FHIR-based data transformations. This tooling shall be compatible with the system's microservices architected in Docker containers and expose RESTful APIs for remote debugging, including the ability to simulate patient data read/write operations from EHRs compliant with HIPAA security standards.\",Usability,Healthcare Information System,Developer,ITSystem,ProseNL,English,DetailedLevel\n\"The system must provide developer-accessible APIs with machine-readable documentation (e.g., OpenAPI/Swagger) and CLI tools to streamline integration with third-party healthcare registries, lab systems, and EHR platforms. The APIs should support OAuth2, FHIR R4, and HL7 v2, and include sandbox environments with synthetic patient data for rapid prototyping and testing without compliance risks.\",Usability,Healthcare Information System,Developer,ITSystem,ProseNL,English,HighLevel\n",
+  "metadata": {
+   "run_id": "db7722fa-1e09-442c-9539-2b2cea753900",
+   "timestamp_utc": "2026-12-25T15:58:28.367799+00:00",
+   "llm": "openrouter/mistralai/mistral-large-2512",
+   "temperature": 1.0,
+   "top_p": 1.0,
+   "texts_requested": 80,
+   "texts_retained": 79,
+   "samples_per_prompt": 10,
+   "verify": true,
+   "verify_threshold": 0.5,
+   "optimized": true,
+   "duration_seconds": 253.94,
+   "alignment_verification": {
+    "threshold": 0.5,
+    "retry_budget": 3,
+    "attempts_used": 4,
+    "texts_requested": 80,
+    "texts_accepted": 79,
+    "deficit": 1,
+    "termination_reason": "retry_budget_exhausted",
+    "scores": {
+     "accepted": {
+      "count": 79,
+      "min": 0.5049,
+      "mean": 0.7249,
+      "max": 0.9775
+     },
+     "rejected": {
+      "count": 68,
+      "min": 0.0249,
+      "mean": 0.2867,
+      "max": 0.4917
+     }
+    },
+    "texts_generated": 147,
+    "accepted_per_attempt": [
+     38,
+     23,
+     13,
+     5
+    ],
+    "attempt_trace": [
+     {
+      "attempt": 1,
+      "texts_verified": 80,
+      "accepted": 38,
+      "rejected": 42,
+      "accepted_added": 38,
+      "rejected_requests": 8,
+      "duration_ms": 13675
+     },
+     {
+      "attempt": 2,
+      "texts_verified": 42,
+      "accepted": 23,
+      "rejected": 19,
+      "accepted_added": 23,
+      "rejected_requests": 6,
+      "duration_ms": 5576
+     },
+     {
+      "attempt": 3,
+      "texts_verified": 19,
+      "accepted": 13,
+      "rejected": 6,
+      "accepted_added": 13,
+      "rejected_requests": 5,
+      "duration_ms": 3718
+     },
+     {
+      "attempt": 4,
+      "texts_verified": 6,
+      "accepted": 5,
+      "rejected": 1,
+      "accepted_added": 5,
+      "rejected_requests": 1,
+      "duration_ms": 1218
+     }
+    ]
+   },
+   "prompts": [
+    {
+     "prompt": "**Rewritten Instruction:**\n\n\"Generate 10 diverse requirements satisfying the following constraints:\n1. ClassificationLabel: Usability — Ease of use, learnability and accessibility.\n2. Domain: Healthcare Information System.\n3. StakeholderViewpoint: End User.\n4. Context: Usage (Focuses on aspects, characteristics, and context objects related to the usage of the system. Includes: usage patterns, people and other systems which directly or indirectly interact with the system.).\n5. DescriptionType: ProseNL.\n6. Language: English.\n7. AbstractionLevel: HighLevel.\n\nEnsure the requirements demonstrate strong semantic diversity by covering:\n- UI/UX design (e.g., navigation, responsiveness, customization)\n- Learnability (e.g., tutorials, contextual help, minimal training)\n- Accessibility (e.g., WCAG compliance, screen readers, keyboard navigation)\n- Workflow integration (e.g., seamless adoption, role-based personalization)\n- Error handling (e.g., actionable messages, undo functionality)\n- Device/platform support (e.g., mobile, desktop, offline access)\n- Collaborative usability (e.g., team-based workflows, shared views)\n- Localization/internationalization (e.g., multi-language support)\n- Security-usability tradeoffs (e.g., data protection without hindering access)\n- User autonomy (e.g., independent issue resolution, self-optimization)\n\nAvoid redundancy and balance functional/non-functional aspects of usability.\"",
+     "configuration": {
+      "Domain": "Healthcare Information System",
+      "StakeholderViewpoint": "End User",
+      "Context": "Usage",
+      "DescriptionType": "ProseNL",
+      "Language": "English",
+      "AbstractionLevel": "HighLevel"
+     },
+     "texts_retained": 10,
+     "optimized": true,
+     "pace_score": 0.5852,
+     "pace": {
+      "iterations": 0,
+      "actor_critic_calls": 0,
+      "candidates": 0,
+      "alpha": 0.5
+     }
+    },
+    {
+     "prompt": "**Generate 10 diverse requirements satisfying the following constraints:**\n\n1. **ClassificationLabel:** Usability — Ease of use, learnability and accessibility.\n2. **Domain:** Healthcare Information System.\n3. **StakeholderViewpoint:** End User.\n4. **Context:** ITSystem (Focuses on aspects, characteristics, and context objects of the IT infrastructure the system is going to be deployed and is going to operate in. Includes: hardware, communications platforms, other software systems, peripheral devices.).\n5. **DescriptionType:** ProseNL.\n6. **Language:** English.\n7. **AbstractionLevel:** HighLevel.",
+     "configuration": {
+      "Domain": "Healthcare Information System",
+      "StakeholderViewpoint": "End User",
+      "Context": "ITSystem",
+      "DescriptionType": "ProseNL",
+      "Language": "English",
+      "AbstractionLevel": "HighLevel"
+     },
+     "texts_retained": 10,
+     "optimized": true,
+     "pace_score": 0.5749,
+     "pace": {
+      "iterations": 0,
+      "actor_critic_calls": 0,
+      "candidates": 0,
+      "alpha": 0.5
+     }
+    },
+    {
+     "prompt": "**Rewritten Instruction:**\n\n\"Generate 10 diverse requirements satisfying the following constraints:\n1. ClassificationLabel: Usability — Ease of use, learnability and accessibility.\n2. Domain: Healthcare Information System.\n3. StakeholderViewpoint: Developer.\n4. Context: Usage (Focuses on aspects, characteristics, and context objects related to the usage of the system. Includes: usage patterns, people and other systems which directly or indirectly interact with the system.).\n5. DescriptionType: ProseNL.\n6. Language: English.\n7. AbstractionLevel: DetailedLevel.\n\nEnsure the requirements:\n- Explicitly tie to healthcare workflows (e.g., patient records, clinical roles, FHIR/HL7 integrations, billing codes, or telemedicine).\n- Cover **both frontend and backend** developer concerns (e.g., UI customization, API testing, debugging, compliance tools).\n- Address **multiple interaction modalities** (e.g., keyboard, touch, voice, drag-and-drop, or event-driven workflows).\n- Include **edge-case considerations** (e.g., legacy systems, high patient loads, offline usage, localization, or accessibility standards like WCAG).\n- Avoid redundancy (e.g., no duplicate focus on tooltips, error messages, or sandbox environments).\n- Provide **quantitative or technical specifics** (e.g., \"3-step navigation,\" \"JSON/CSV logging format,\" \"React hooks for dynamic theming\").\n- Demonstrate **semantic diversity** across usability subcategories (learnability, ease of use, accessibility, debugging, testing, and customization).\"",
+     "configuration": {
+      "Domain": "Healthcare Information System",
+      "StakeholderViewpoint": "Developer",
+      "Context": "Usage",
+      "DescriptionType": "ProseNL",
+      "Language": "English",
+      "AbstractionLevel": "DetailedLevel"
+     },
+     "texts_retained": 10,
+     "optimized": true,
+     "pace_score": 0.5449,
+     "pace": {
+      "iterations": 0,
+      "actor_critic_calls": 0,
+      "candidates": 0,
+      "alpha": 0.5
+     }
+    },
+    {
+     "prompt": "**Rewritten Instruction:**\n\nGenerate 10 diverse requirements satisfying the following constraints:\n\n1. **ClassificationLabel:** Usability — Ease of use, learnability and accessibility.\n2. **Domain:** Healthcare Information System.\n3. **StakeholderViewpoint:** Developer.\n4. **Context:** Usage (Focuses on aspects, characteristics, and context objects related to the usage of the system. Includes: usage patterns, people and other systems which directly or indirectly interact with the system.).\n5. **DescriptionType:** ProseNL.\n6. **Language:** English.\n7. **AbstractionLevel:** HighLevel.\n\n**Additional Guidance for Diversity:**\nEnsure the requirements cover:\n- Varied **usability subcategories** (e.g., navigation, error handling, onboarding, accessibility, customization, multilingual support, offline usage, and adaptive UI).\n- Multiple **healthcare-specific workflows** (e.g., clinical vs. administrative tasks, patient-facing vs. provider-facing interactions, role-based dashboards).\n- Diverse **interaction modalities** (e.g., keyboard navigation, voice control, touchscreens, real-time collaboration, external integrations).\n- Different **user roles and contexts** (e.g., clinicians, nurses, administrators, patients, developers, remote/low-connectivity environments).\n- **Temporal and dynamic aspects** (e.g., first-time use, ongoing usage, error recovery, offline access, real-time adaptations).\n- **Developer-specific implementation hooks** (e.g., accessibility standards, usage analytics, API integrations, responsive design).\n\nAim for **semantic uniqueness** across all requirements to support classifier generalization.",
+     "configuration": {
+      "Domain": "Healthcare Information System",
+      "StakeholderViewpoint": "Developer",
+      "Context": "Usage",
+      "DescriptionType": "ProseNL",
+      "Language": "English",
+      "AbstractionLevel": "HighLevel"
+     },
+     "texts_retained": 10,
+     "optimized": true,
+     "pace_score": 0.53,
+     "pace": {
+      "iterations": 0,
+      "actor_critic_calls": 0,
+      "candidates": 0,
+      "alpha": 0.5
+     }
+    },
+    {
+     "prompt": "**Rewritten Instruction:**\n\nGenerate **10 diverse requirements** satisfying the following constraints:\n1. **ClassificationLabel:** Usability — Ease of use, learnability and accessibility.\n2. **Domain:** Healthcare Information System.\n3. **StakeholderViewpoint:** End User.\n4. **Context:** Usage (Focuses on aspects, characteristics, and context objects related to the usage of the system. Includes: usage patterns, people and other systems which directly or indirectly interact with the system.).\n5. **DescriptionType:** ProseNL.\n6. **Language:** English.\n7. **AbstractionLevel:** DetailedLevel.\n\n**Additional Guidance for Enhanced Diversity:**\n- Cover **multiple user groups** (e.g., clinicians, nurses, patients, administrative staff, caregivers, users with disabilities).\n- Address **distinct usability subcategories** (efficiency, learnability, accessibility, feedback loops, personalization).\n- Include **varied interaction types** (data entry, information retrieval, alerts, customization, collaborative workflows).\n- Reflect **diverse environmental contexts** (emergency rooms, remote settings, high-cognitive-load scenarios, low-literacy users).\n- Incorporate **technical and emotional usability factors** (e.g., stress, urgency, interoperability, offline capabilities).\n- Ensure **no redundancy** while maximizing semantic breadth for downstream classifier generalization.",
+     "configuration": {
+      "Domain": "Healthcare Information System",
+      "StakeholderViewpoint": "End User",
+      "Context": "Usage",
+      "DescriptionType": "ProseNL",
+      "Language": "English",
+      "AbstractionLevel": "DetailedLevel"
+     },
+     "texts_retained": 10,
+     "optimized": true,
+     "pace_score": 0.5786,
+     "pace": {
+      "iterations": 0,
+      "actor_critic_calls": 0,
+      "candidates": 0,
+      "alpha": 0.5
+     }
+    },
+    {
+     "prompt": "**Revised Instruction:**\n\nGenerate 10 diverse requirements satisfying the following constraints:\n\n1. **ClassificationLabel:** Usability — Ease of use, learnability, and accessibility.\n2. **Domain:** Healthcare Information System.\n3. **StakeholderViewpoint:** Developer.\n4. **Context:** ITSystem (Focuses on aspects, characteristics, and context objects of the IT infrastructure the system is going to be deployed and operate in. Includes: hardware, communications platforms, other software systems, peripheral devices.).\n5. **DescriptionType:** ProseNL.\n6. **Language:** English.\n7. **AbstractionLevel:** HighLevel.\n\n**Additional Guidance:**\n- Ensure semantic diversity by covering distinct IT infrastructure concerns (e.g., interoperability, modularity, hardware compatibility, security usability, performance, monitoring, localization, and developer collaboration).\n- Avoid redundancy (e.g., multiple requirements on UI design or accessibility without unique angles).\n- Frame all requirements from the developer’s perspective, explicitly addressing technical implementation, integration, or deployment challenges.\n- Include edge cases where applicable (e.g., offline functionality, legacy system support, or AI-assisted development).",
+     "configuration": {
+      "Domain": "Healthcare Information System",
+      "StakeholderViewpoint": "Developer",
+      "Context": "ITSystem",
+      "DescriptionType": "ProseNL",
+      "Language": "English",
+      "AbstractionLevel": "HighLevel"
+     },
+     "texts_retained": 9,
+     "optimized": true,
+     "pace_score": 0.5031,
+     "pace": {
+      "iterations": 0,
+      "actor_critic_calls": 0,
+      "candidates": 0,
+      "alpha": 0.5
+     }
+    },
+    {
+     "prompt": "**Rewritten Instruction:**\n\n\"Generate 10 diverse requirements satisfying the following constraints:\n1. ClassificationLabel: Usability — Ease of use, learnability and accessibility.\n2. Domain: Healthcare Information System.\n3. StakeholderViewpoint: Developer.\n4. Context: ITSystem (Focuses on aspects, characteristics, and context objects of the IT infrastructure the system is going to be deployed and is going to operate in. Includes: hardware, communications platforms, other software systems, peripheral devices.).\n5. DescriptionType: ProseNL.\n6. Language: English.\n7. AbstractionLevel: DetailedLevel.\n\nEnsure the requirements demonstrate strong semantic diversity by covering distinct themes such as:\n- Developer tooling (debugging, monitoring, validation)\n- Integration with hardware/software systems (EHRs, medical devices, APIs)\n- Deployment and infrastructure considerations (cloud/on-premise, scalability)\n- Accessibility and compliance (WCAG, HIPAA, localization)\n- Testing environments (sandboxes, emulation, CI/CD)\n- Collaboration and workflow tools (version control, shared workspaces)\n- Performance and observability (metrics, logs, latency thresholds)\n\nEach requirement must explicitly reference healthcare IT components (e.g., FHIR, HL7, patient monitors) and IT infrastructure elements (e.g., Docker, Kubernetes, network bandwidth). Avoid redundancy while maintaining specificity and actionability.\"",
+     "configuration": {
+      "Domain": "Healthcare Information System",
+      "StakeholderViewpoint": "Developer",
+      "Context": "ITSystem",
+      "DescriptionType": "ProseNL",
+      "Language": "English",
+      "AbstractionLevel": "DetailedLevel"
+     },
+     "texts_retained": 10,
+     "optimized": true,
+     "pace_score": 0.5006,
+     "pace": {
+      "iterations": 0,
+      "actor_critic_calls": 0,
+      "candidates": 0,
+      "alpha": 0.5
+     }
+    },
+    {
+     "prompt": "**Revised Instruction:**\n\nGenerate **10 diverse requirements** satisfying the following constraints:\n\n1. **ClassificationLabel:** Usability — Ease of use, learnability and accessibility.\n2. **Domain:** Healthcare Information System.\n3. **StakeholderViewpoint:** End User.\n4. **Context:** ITSystem (Focuses on aspects, characteristics, and context objects of the IT infrastructure the system is going to be deployed and is going to operate in. Includes: hardware, communications platforms, other software systems, peripheral devices.).\n5. **DescriptionType:** ProseNL.\n6. **Language:** English.\n7. **AbstractionLevel:** DetailedLevel.\n\n**Enhancements for Diversity (Optional but Recommended):**\n- Ensure coverage of **input modalities** (touch, voice, keyboard, biometrics), **user personas** (clinicians, nurses, patients, pharmacists), **hardware variability** (mobile, kiosks, wearables, dual monitors), and **accessibility needs** (motor, visual, cognitive impairments).\n- Include **IT system contexts** such as offline functionality, cross-device continuity, multilingual support, and integration with third-party software/hardware (e.g., EHR APIs, voice assistants, barcode scanners).\n- Address **global usability** (RTL language support, culturally adapted UIs) and **emerging tech** (AI-assisted workflows, ambient scribe systems).\n- Balance **security-usability trade-offs** (e.g., MFA latency, biometric login) and **regulatory compliance** (WCAG, HIPAA, HL7 FHIR).",
+     "configuration": {
+      "Domain": "Healthcare Information System",
+      "StakeholderViewpoint": "End User",
+      "Context": "ITSystem",
+      "DescriptionType": "ProseNL",
+      "Language": "English",
+      "AbstractionLevel": "DetailedLevel"
+     },
+     "texts_retained": 10,
+     "optimized": true,
+     "pace_score": 0.6017,
+     "pace": {
+      "iterations": 0,
+      "actor_critic_calls": 0,
+      "candidates": 0,
+      "alpha": 0.5
+     }
+    }
+   ],
+   "warnings": [
+    "verification_deficit"
+   ]
+  }
+ }
+}

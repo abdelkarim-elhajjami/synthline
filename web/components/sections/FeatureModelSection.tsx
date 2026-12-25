@@ -1,182 +1,104 @@
 "use client"
 
-import { useEffect, useState } from "react";
-import { CircleCheck } from "lucide-react";
-import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
-import { useSynthline } from '@/context/SynthlineContext';
-import { RequiredLabel } from "@/components/RequiredLabel";
+import Link from "next/link";
+import { useState } from "react";
+import { useSynthline } from "@/context/SynthlineContext";
+import { readable } from "@/lib/readable";
 
-const fileInputClass =
-    "block w-full text-sm text-[var(--ink-muted)] file:mr-4 file:py-2 file:px-4 file:rounded-md file:border file:border-[var(--line)] file:bg-[var(--pale)] file:text-[var(--ink)] file:font-medium hover:file:border-[var(--navy)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] rounded-md";
+interface UploadProps {
+    id: string;
+    title: string;
+    help: string;
+    accept: string;
+    disabled: boolean;
+    /** Send the file and return the message to show. */
+    upload: (file: File) => Promise<string>;
+}
 
-export function FeatureModelSection() {
-    const { uploadFeatureModel, uploadGlossary, fm, root, loadingFM, isGenerating, isOptimizingPrompts } = useSynthline();
-    const [fmFile, setFmFile] = useState<File | null>(null);
-    const [glossaryFile, setGlossaryFile] = useState<File | null>(null);
-    const [uploadingFM, setUploadingFM] = useState(false);
-    const [uploadingGlossary, setUploadingGlossary] = useState(false);
-    const [fmStatus, setFmStatus] = useState<string | null>(null);
-    const [fmError, setFmError] = useState<string | null>(null);
-    const [glossaryStatus, setGlossaryStatus] = useState<string | null>(null);
-    const [glossaryError, setGlossaryError] = useState<string | null>(null);
+function UploadField({ id, title, help, accept, disabled, upload }: UploadProps) {
+    const [uploading, setUploading] = useState(false);
+    const [message, setMessage] = useState("");
+    const [error, setError] = useState("");
 
-    const isDisabled = loadingFM || uploadingFM || uploadingGlossary || isGenerating || isOptimizingPrompts;
-    const featureCount = fm ? Object.keys(fm.index).length : 0;
-    const constraintCount = fm?.constraints.length ?? 0;
-
-    useEffect(() => {
-        if (!fmStatus) return;
-        const timeoutId = window.setTimeout(() => setFmStatus(null), 4000);
-        return () => window.clearTimeout(timeoutId);
-    }, [fmStatus]);
-
-    useEffect(() => {
-        if (!glossaryStatus) return;
-        const timeoutId = window.setTimeout(() => setGlossaryStatus(null), 4000);
-        return () => window.clearTimeout(timeoutId);
-    }, [glossaryStatus]);
-
-    const handleFMUpload = async () => {
-        if (!fmFile || isDisabled) return;
-        setUploadingFM(true);
-        setFmError(null);
-        setFmStatus(null);
-
+    const handleFile = async (file: File | undefined) => {
+        if (!file) return;
+        setUploading(true);
+        setMessage("");
+        setError("");
         try {
-            await uploadFeatureModel(fmFile);
-            setFmStatus(root ? "Feature model replaced." : "Feature model uploaded.");
-            setFmFile(null);
+            setMessage(await upload(file));
         } catch (e) {
-            const message = e instanceof Error ? e.message : "Failed to upload the feature model.";
-            setFmError(message);
+            setError(e instanceof Error ? e.message : "The file could not be uploaded.");
         } finally {
-            setUploadingFM(false);
-        }
-    };
-
-    const handleGlossaryUpload = async () => {
-        if (!glossaryFile || isDisabled) return;
-        setUploadingGlossary(true);
-        setGlossaryError(null);
-        setGlossaryStatus(null);
-
-        try {
-            const result = await uploadGlossary(glossaryFile);
-            setGlossaryStatus(result.replaced ? "Contextual glossary replaced." : "Contextual glossary uploaded.");
-            setGlossaryFile(null);
-        } catch (e) {
-            const message = e instanceof Error ? e.message : "Failed to upload the contextual glossary.";
-            setGlossaryError(message);
-        } finally {
-            setUploadingGlossary(false);
+            setUploading(false);
         }
     };
 
     return (
-        <section className="space-y-3">
-            <h2 className="section-heading">Feature model</h2>
-            <p className="section-lead">
-                Output of Phase 1 (Domain Constraint Specification): the FM and, optionally, a contextual glossary that maps feature values to their definitions.
-            </p>
-            <div className="elegant-card p-4 md:p-5 space-y-4">
-                {fm && root && (
-                    <div className="flex items-start gap-2.5 rounded-md border border-[var(--line)] bg-[var(--pale)] px-3 py-2.5 text-sm">
-                        <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--navy)]" aria-hidden="true" />
-                        <p className="text-[var(--ink)]">
-                            <span className="font-semibold">Active feature model</span>
-                            <span className="text-[var(--ink-muted)]">
-                                {" "}· target data type {fm.data_type} · {featureCount} features · {constraintCount} cross-tree constraint{constraintCount === 1 ? "" : "s"}
-                            </span>
-                        </p>
-                    </div>
-                )}
+        <div>
+            <label htmlFor={id} className="field-label">{title}</label>
+            <p className="field-help mt-1">{help}</p>
+            <input
+                id={id}
+                type="file"
+                accept={accept}
+                disabled={disabled || uploading}
+                onChange={(e) => {
+                    void handleFile(e.target.files?.[0]);
+                    e.target.value = "";
+                }}
+                className="file-input mt-3"
+            />
+            <p className="mt-2 text-sm text-[var(--navy)]" role="status">{uploading ? "Uploading…" : message}</p>
+            {error && <p className="notice-error mt-2 p-3 text-sm" role="alert">{error}</p>}
+        </div>
+    );
+}
 
-                <div className="space-y-2">
-                    <Label htmlFor="fm-file" className="text-[var(--ink)] text-sm font-semibold">
-                        <RequiredLabel required>Feature model (.xml)</RequiredLabel>
-                    </Label>
-                    <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] gap-3 items-center">
-                        <input
-                            id="fm-file"
-                            type="file"
-                            accept=".xml"
-                            disabled={isDisabled}
-                            onChange={(e) => {
-                                setFmStatus(null);
-                                setFmError(null);
-                                setFmFile(e.target.files?.[0] || null);
-                            }}
-                            className={fileInputClass}
-                        />
-                        <Button
-                            onClick={handleFMUpload}
-                            disabled={isDisabled || !fmFile}
-                            className="elegant-button w-44 justify-center"
-                        >
-                            {uploadingFM ? "Uploading…" : root ? "Replace FM" : "Upload FM"}
-                        </Button>
-                    </div>
-                </div>
+/** The active domain model, and the files that replace it. */
+export function FeatureModelSection() {
+    const { fm, usesExampleModel, uploadFeatureModel, uploadGlossary, loadingFM, isGenerating, isOptimizingPrompts } = useSynthline();
+    const disabled = loadingFM || isGenerating || isOptimizingPrompts;
 
-                {fmStatus && (
-                    <div className="notice text-sm p-3" role="status">
-                        {fmStatus}
-                    </div>
-                )}
-
-                {fmError && (
-                    <div className="notice-error text-sm p-3" role="alert">
-                        {fmError}
-                    </div>
-                )}
-
-                <div className="h-px bg-[var(--line)] my-2" />
-
-                <div className="space-y-2 pt-1">
-                    <Label htmlFor="glossary-file" className="text-[var(--ink)] text-sm font-semibold">
-                        Contextual glossary (.yaml)
-                    </Label>
-                    <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] gap-3 items-center">
-                        <input
-                            id="glossary-file"
-                            type="file"
-                            accept=".yaml,.yml"
-                            disabled={isDisabled}
-                            onChange={(e) => {
-                                setGlossaryStatus(null);
-                                setGlossaryError(null);
-                                setGlossaryFile(e.target.files?.[0] || null);
-                            }}
-                            className={fileInputClass}
-                        />
-                        <Button
-                            onClick={handleGlossaryUpload}
-                            disabled={isDisabled || !glossaryFile}
-                            className="elegant-button w-44 justify-center"
-                        >
-                            {uploadingGlossary ? "Uploading…" : "Add glossary"}
-                        </Button>
-                    </div>
-                </div>
-
-                {glossaryStatus && (
-                    <div className="notice text-sm p-3" role="status">
-                        {glossaryStatus}
-                    </div>
-                )}
-
-                {glossaryError && (
-                    <div className="notice-error text-sm p-3" role="alert">
-                        {glossaryError}
-                    </div>
-                )}
+    return (
+        <section className="border-b border-[var(--line)] px-6 py-5 md:px-9" aria-label="Domain model">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="field-help">Domain model</span>
+                <span className="font-serif text-xl text-[var(--navy)]">
+                    {usesExampleModel ? "Requirements Engineering" : readable(fm?.data_type ?? "—")}
+                </span>
+                {usesExampleModel && <Link href="/#model-heading" className="text-link text-sm">Explore it</Link>}
             </div>
-            {!root && (
-                <div className="text-center text-[var(--ink-muted)] pt-1">
-                    {loadingFM ? "Loading the feature model…" : "Upload a feature model to select the values to cover."}
+            <details className="fold mt-3">
+                <summary>Use your own domain</summary>
+                <p className="section-lead text-sm">
+                    A feature model lists the attributes of the data, their values and the rules between them. Yours replaces the model above.
+                </p>
+                <div className="grid gap-x-12 gap-y-6 pb-3 pt-5 md:grid-cols-2">
+                    <UploadField
+                        id="fm-file"
+                        title="Feature model"
+                        help="An XML file in the FeatureIDE format."
+                        accept=".xml"
+                        disabled={disabled}
+                        upload={async (file) => {
+                            await uploadFeatureModel(file);
+                            return "Feature model loaded. Choose the values to cover below.";
+                        }}
+                    />
+                    <UploadField
+                        id="glossary-file"
+                        title="Glossary (optional)"
+                        help="A YAML file that defines the values. The definitions are added to the prompts."
+                        accept=".yaml,.yml"
+                        disabled={disabled}
+                        upload={async (file) => {
+                            const { entries } = await uploadGlossary(file);
+                            return `Glossary loaded, ${entries} definitions.`;
+                        }}
+                    />
                 </div>
-            )}
+            </details>
         </section>
     );
 }

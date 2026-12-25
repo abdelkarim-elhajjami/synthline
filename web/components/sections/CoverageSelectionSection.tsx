@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { SelectableTagGroup } from "@/components/SelectableTagGroup";
 import { RequiredLabel } from "@/components/RequiredLabel";
 import { CoverageSelection, FMNode, OrGroupMode } from "@/app/types";
+import { readable } from "@/lib/readable";
 import { useSynthline } from '@/context/SynthlineContext';
 
 export function CoverageSelectionSection() {
@@ -21,6 +22,7 @@ export function CoverageSelectionSection() {
         getNode,
         initialPrompts,
         checkParameters,
+        exampleSelection,
     } = useSynthline();
 
     const constraints = useMemo(() => fm?.constraints ?? [], [fm]);
@@ -271,7 +273,7 @@ export function CoverageSelectionSection() {
 
         if (node.node_type === 'alt' || node.node_type === 'or') {
             const selected = coverageSelection.selected_values[node.id] || [];
-            const options = node.children.map(child => ({ value: child.id, label: child.name }));
+            const options = node.children.map(child => ({ value: child.id, label: readable(child.name) }));
             const required = node.mandatory;
             const mode = coverageSelection.or_group_mode[node.id] || 'split';
             const isMissing = required && selected.length === 0 && !(impliedSelections.get(node.id)?.size);
@@ -280,8 +282,8 @@ export function CoverageSelectionSection() {
 
             return (
                 <div key={node.id} className={`space-y-3 ${indentClass} ${isMissing ? 'bg-[var(--gold-tint)] rounded-r-md py-2 pr-2' : ''}`}>
-                    <Label className="text-[var(--ink)] text-sm font-semibold">
-                        <RequiredLabel required={required}>{node.name}</RequiredLabel>
+                    <Label className="field-label">
+                        <RequiredLabel required={required}>{readable(node.name)}</RequiredLabel>
                     </Label>
 
                     <SelectableTagGroup
@@ -343,8 +345,8 @@ export function CoverageSelectionSection() {
 
             return (
                 <div key={node.id} className={`space-y-3 ${indentClass} ${isMissing ? 'bg-[var(--gold-tint)] rounded-r-md py-2 pr-2' : ''}`}>
-                    <Label htmlFor={inputId} className="text-[var(--ink)] text-sm font-semibold">
-                        <RequiredLabel required={required}>{node.name}</RequiredLabel>
+                    <Label htmlFor={inputId} className="field-label">
+                        <RequiredLabel required={required}>{readable(node.name)}</RequiredLabel>
                     </Label>
                     <div className="flex gap-2">
                         <Input
@@ -358,7 +360,7 @@ export function CoverageSelectionSection() {
                                     addFreeEntryValue(node.id);
                                 }
                             }}
-                            placeholder={`${node.name} values, separated by commas`}
+                            placeholder="Add values, separated by commas"
                             className="elegant-input"
                             disabled={isDisabled}
                         />
@@ -376,7 +378,7 @@ export function CoverageSelectionSection() {
                             {values.map((value, idx) => (
                                 <div
                                     key={`${node.id}-${value}-${idx}`}
-                                    className={`bg-[var(--navy)] text-white rounded-md px-3 py-1.5 flex items-center gap-2 text-sm ${isDisabled ? 'opacity-50 pointer-events-none' : ''}`}
+                                    className={`elegant-tag selected px-3 py-1.5 flex items-center gap-2 text-sm ${isDisabled ? 'opacity-50 pointer-events-none' : ''}`}
                                 >
                                     <span>{value}</span>
                                     <button
@@ -400,9 +402,9 @@ export function CoverageSelectionSection() {
             const selected = coverageSelection.selected_features.includes(node.id);
             return (
                 <div key={node.id} className={`space-y-2 ${indentClass}`}>
-                    <Label className="text-[var(--ink)] text-sm font-semibold">{node.name}</Label>
+                    <Label className="field-label">{readable(node.name)}</Label>
                     <SelectableTagGroup
-                        options={[{ value: node.id, label: node.name }]}
+                        options={[{ value: node.id, label: readable(node.name) }]}
                         selected={selected ? [node.id] : []}
                         onToggle={() => toggleOptionalFeature(node)}
                         disabled={isDisabled}
@@ -419,15 +421,13 @@ export function CoverageSelectionSection() {
                 !child.attributes.some(attr => attr.type.toLowerCase() === 'string')
             )) {
             const selected = coverageSelection.selected_values[node.id] || [];
-            const options = node.children.map(child => ({ value: child.id, label: child.name }));
+            const options = node.children.map(child => ({ value: child.id, label: readable(child.name) }));
             const locked = impliedSelections.get(node.id);
             const lockedArray = locked ? Array.from(locked) : [];
 
             return (
                 <div key={node.id} className={`space-y-3 ${indentClass}`}>
-                    <Label className="text-[var(--ink)] text-sm font-semibold">
-                        {node.name}
-                    </Label>
+                    <Label className="field-label">{readable(node.name)}</Label>
                     <SelectableTagGroup
                         options={options}
                         selected={selected}
@@ -452,63 +452,51 @@ export function CoverageSelectionSection() {
         );
     };
 
-    if (loadingFM) {
-        return <div className="p-6 text-center text-sm text-[var(--ink-muted)]">Loading the feature model…</div>;
-    }
-
-    if (!root) {
-        return (
-            <div className="p-6 text-center text-sm text-[var(--error)]">
-                No feature model loaded. Upload one above.
-            </div>
-        );
-    }
-
     // The first child of the root names the target data type; its children are the FM-derived attributes.
-    const dataTypeNode = root.children[0];
-    const displayNode = dataTypeNode || root;
+    const attributes = useMemo(() => (root?.children[0] ?? root)?.children ?? [], [root]);
+
+    // The attributes the example does not use are folded.
+    const usedByExample = useMemo(() => {
+        if (!exampleSelection) return null;
+        const { selected_values, free_entry_values, selected_features } = exampleSelection;
+        return [...Object.keys(selected_values), ...Object.keys(free_entry_values), ...selected_features];
+    }, [exampleSelection]);
+
+    if (!root) return null;
+
+    const isMain = (node: FMNode) =>
+        node.mandatory || !usedByExample || usedByExample.some(id => id === node.id || id.startsWith(`${node.id}.`));
+    const mainAttributes = attributes.filter(isMain);
+    const otherAttributes = attributes.filter(node => !isMain(node));
 
     // One initial prompt per generation request, hence per valid configuration.
     const configurationCount = initialPrompts.length;
 
     return (
-        <section className="space-y-3">
-            <h2 className="section-heading">Coverage selection</h2>
-            <p className="section-lead">
-                Several values per group are allowed; the resolver derives the valid configurations.
-            </p>
-            <div className="elegant-card p-6">
-                <fieldset
-                    disabled={isDisabled}
-                    className="space-y-6"
-                    aria-label={`Values to cover for each feature of ${displayNode.name}`}
-                >
-                    {displayNode.children.map(child => renderNode(child))}
-                </fieldset>
+        <fieldset disabled={isDisabled} className="space-y-5" aria-label="Values to cover">
+            {mainAttributes.map(node => renderNode(node))}
 
-                <div
-                    className="sticky bottom-0 z-10 -mx-6 -mb-6 mt-6 flex flex-wrap items-baseline gap-x-2 gap-y-1 rounded-b-[var(--radius)] border-t border-[var(--line)] bg-white px-6 py-3"
-                    aria-live="polite"
-                >
-                    {configurationCount > 0 ? (
-                        <>
-                            <span className="font-serif text-2xl font-semibold leading-none text-[var(--navy)] tabular-nums">
-                                {configurationCount.toLocaleString("en-US")}
-                            </span>
-                            <span className="text-sm font-medium text-[var(--ink)]">
-                                valid configuration{configurationCount === 1 ? "" : "s"}
-                            </span>
-                            <span className="field-help">
-                                · one generation request each
-                            </span>
-                        </>
-                    ) : (
-                        <span className="field-help">
-                            {checkParameters() || "Select the values to cover; the valid configurations appear here."}
-                        </span>
-                    )}
-                </div>
-            </div>
-        </section>
+            {otherAttributes.length > 0 && (
+                <details className="fold">
+                    <summary>More attributes ({otherAttributes.length})</summary>
+                    <div className="space-y-5 pt-4">
+                        {otherAttributes.map(node => renderNode(node))}
+                    </div>
+                </details>
+            )}
+
+            <p className="border-t border-[var(--line)] pt-4 text-sm text-[var(--ink-muted)]" aria-live="polite">
+                {configurationCount > 0 ? (
+                    <>
+                        <strong className="font-semibold text-[var(--navy)] tabular-nums">
+                            {configurationCount.toLocaleString("en-US")} valid configuration{configurationCount === 1 ? "" : "s"}
+                        </strong>
+                        , one prompt each
+                    </>
+                ) : (
+                    checkParameters() || "Choose the values to cover."
+                )}
+            </p>
+        </fieldset>
     );
 }

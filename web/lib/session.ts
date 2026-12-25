@@ -13,3 +13,8 @@ export function getSessionId(): string {
     }
     return sessionId;
 }
+
+/** Forget the session, and with it the uploaded feature model and glossary. */
+export function resetSession(): void {
+    localStorage.removeItem(SESSION_KEY);
+}

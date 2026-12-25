@@ -4,8 +4,9 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TextRow } from "@/app/types";
+import { readable } from "@/lib/readable";
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 6;
 
 function formatValue(value: unknown): string {
     if (Array.isArray(value)) return value.join(", ");
@@ -30,7 +31,13 @@ export function DatasetTexts({ texts }: { texts: TextRow[] }) {
     const currentPage = Math.min(page, pageCount - 1);
     const first = currentPage * PAGE_SIZE;
     const visible = matches.slice(first, first + PAGE_SIZE);
-    const label = texts.length > 0 ? formatValue(texts[0].Label) : "";
+    // Values shared by all the texts say nothing about one of them.
+    const columns = React.useMemo(
+        () => Object.keys(texts[0] ?? {}).filter((key) =>
+            key !== "Text" && key !== "Label" && new Set(texts.map((row) => formatValue(row[key]))).size > 1
+        ),
+        [texts]
+    );
     const filtering = query.trim().length > 0;
 
     const count = (value: number) => value.toLocaleString("en-US");
@@ -40,47 +47,29 @@ export function DatasetTexts({ texts }: { texts: TextRow[] }) {
         : `Texts ${shown} of ${count(texts.length)}`;
 
     return (
-        <div className="border-t border-[var(--line)] pt-5 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-baseline gap-3">
-                    <h4 className="text-[var(--ink)] text-base font-semibold">Texts</h4>
-                    {label && <span className="chip-label">Label: {label}</span>}
-                </div>
-                {texts.length > 0 && (
-                    <Input
-                        type="search"
-                        value={query}
-                        onChange={(e) => {
-                            setQuery(e.target.value);
-                            setPage(0);
-                        }}
-                        placeholder="Filter by text or value"
-                        aria-label="Filter the texts by text or value"
-                        className="elegant-input h-9 w-full sm:w-72"
-                    />
-                )}
-            </div>
+        <div className="space-y-3">
+            {texts.length > 0 && (
+                <Input
+                    type="search"
+                    value={query}
+                    onChange={(e) => {
+                        setQuery(e.target.value);
+                        setPage(0);
+                    }}
+                    placeholder="Filter by text or value"
+                    aria-label="Filter the texts by text or value"
+                    className="elegant-input h-9"
+                />
+            )}
 
             {visible.length > 0 ? (
                 <ul className="divide-y divide-[var(--line)]">
                     {visible.map(({ row, index }) => (
-                        <li key={index} className="flex gap-3 py-3">
-                            <span className="w-10 shrink-0 pt-0.5 text-right text-xs tabular-nums text-[var(--ink-muted)]">
-                                {index + 1}
-                            </span>
-                            <div className="min-w-0 space-y-2">
-                                <p className="text-[15px] leading-relaxed text-[var(--ink)] break-words">{formatValue(row.Text)}</p>
-                                <div className="flex flex-wrap gap-x-4 gap-y-0.5 text-xs leading-relaxed">
-                                    {Object.entries(row)
-                                        .filter(([key]) => key !== "Text" && key !== "Label")
-                                        .map(([key, value]) => (
-                                            <span key={key} className="max-w-full break-words">
-                                                <span className="text-[var(--ink-muted)]">{key}:</span>{" "}
-                                                <span className="font-medium text-[var(--ink)]">{formatValue(value)}</span>
-                                            </span>
-                                        ))}
-                                </div>
-                            </div>
+                        <li key={index} className="py-4">
+                            <p className="break-words text-[15px] leading-relaxed text-[var(--ink)]">{formatValue(row.Text)}</p>
+                            <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-muted)]">
+                                {columns.map((key) => readable(formatValue(row[key]))).join(" · ")}
+                            </p>
                         </li>
                     ))}
                 </ul>
@@ -102,16 +91,16 @@ export function DatasetTexts({ texts }: { texts: TextRow[] }) {
                                 size="sm"
                                 onClick={() => setPage(Math.max(0, currentPage - 1))}
                                 disabled={currentPage === 0}
-                                className="h-8 px-3 elegant-input text-[var(--ink)] hover:bg-[var(--pale)] hover:border-[var(--navy)]"
+                                className="elegant-outline"
                             >
-                                Prev
+                                Previous
                             </Button>
                             <Button
                                 variant="outline"
                                 size="sm"
                                 onClick={() => setPage(Math.min(pageCount - 1, currentPage + 1))}
                                 disabled={currentPage === pageCount - 1}
-                                className="h-8 px-3 elegant-input text-[var(--ink)] hover:bg-[var(--pale)] hover:border-[var(--navy)]"
+                                className="elegant-outline"
                             >
                                 Next
                             </Button>

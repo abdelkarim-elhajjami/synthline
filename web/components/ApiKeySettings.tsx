@@ -43,7 +43,7 @@ export function ApiKeySettings() {
                     title="Set API keys"
                 >
                     <Key className="h-4 w-4" />
-                    <span className="hidden sm:inline">API keys</span>
+                    API keys
                 </Button>
             </DialogTrigger>
             <DialogContent className="bg-white border-[var(--line)] sm:max-w-[425px]">

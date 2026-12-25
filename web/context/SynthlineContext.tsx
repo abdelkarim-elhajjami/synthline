@@ -1,12 +1,18 @@
 "use client"
 
-import { createContext, useContext, ReactNode, useState, useCallback, useMemo } from 'react';
+import { createContext, useContext, ReactNode, useState, useCallback, useEffect, useMemo } from 'react';
 import { useRunParameters } from '@/hooks/useRunParameters';
 import { useSynthlineWebSocket } from '@/hooks/useSynthlineWebSocket';
 import { useModelFetcher, GroupedModels } from '@/hooks/useModelFetcher';
-import { RunParameters, GenerationResult, RequestPrompt, FMDocument, FMNode } from '@/app/types';
+import { CoverageSelection, RunParameters, GenerationResult, RequestPrompt, FMDocument, FMNode } from '@/app/types';
 import { OperationError } from '@/hooks/synthline-websocket/types';
 import { useFM } from '@/hooks/useFM';
+import { example } from '@/lib/example';
+import { sameParameters } from '@/lib/same-parameters';
+import { resetSession } from '@/lib/session';
+
+// Default feature model of the server (FM_XML_PATH): the one of the example.
+const EXAMPLE_FM = 'example/fm.xml';
 
 export interface ApiKeys {
     openai?: string;
@@ -26,6 +32,13 @@ interface SynthlineContextType {
     getNode: (nodeId: string) => FMNode | null;
     uploadFeatureModel: (file: File) => Promise<void>;
     uploadGlossary: (file: File) => Promise<{ replaced: boolean; entries: number }>;
+
+    usesExampleModel: boolean;
+    /** The coverage selection of the example, or null with another feature model. */
+    exampleSelection: CoverageSelection | null;
+    /** The choices, the feature model or the glossary differ from the example. */
+    canReset: boolean;
+    resetToExample: () => void;
 
     wsReady: boolean;
     progress: number;
@@ -58,7 +71,7 @@ interface SynthlineContextType {
 const SynthlineContext = createContext<SynthlineContextType | undefined>(undefined);
 
 export function SynthlineProvider({ children }: { children: ReactNode }) {
-    const { parameters, setParameter } = useRunParameters();
+    const { parameters, setParameter, setParameters } = useRunParameters();
     const { fm, root, index, loadingFM, getNode, uploadFM, uploadGlossary: uploadGlossaryFile } = useFM();
     const [apiKeys, setApiKeys] = useState<ApiKeys>({});
     const [fmVersion, setFmVersion] = useState(0);
@@ -150,6 +163,8 @@ export function SynthlineProvider({ children }: { children: ReactNode }) {
             selected_features: [],
             or_group_mode: {},
         });
+        setParameter('classification_label', '');
+        setParameter('classification_label_def', '');
         wsState.resetRuntimeState();
         setFmVersion(v => v + 1);
     }, [setParameter, uploadFM, wsState]);
@@ -159,6 +174,29 @@ export function SynthlineProvider({ children }: { children: ReactNode }) {
         setFmVersion(v => v + 1);
         return result;
     }, [uploadGlossaryFile]);
+
+    const usesExampleModel = !!fm?.source_path.endsWith(EXAMPLE_FM);
+
+    // Start from the choices of the example.
+    useEffect(() => {
+        if (usesExampleModel) setParameters(example.parameters);
+    }, [usesExampleModel, setParameters]);
+
+    const canReset = useMemo(
+        () => !!fm && (!usesExampleModel || fmVersion > 0 || !sameParameters(parameters, example.parameters)),
+        [fm, usesExampleModel, fmVersion, parameters]
+    );
+
+    const resetToExample = useCallback(() => {
+        if (usesExampleModel && fmVersion === 0) {
+            wsState.resetRuntimeState();
+            setParameters(example.parameters);
+        } else {
+            // Another feature model or glossary was uploaded: start a new session.
+            resetSession();
+            window.location.reload();
+        }
+    }, [usesExampleModel, fmVersion, setParameters, wsState]);
 
     const value = {
         parameters,
@@ -176,7 +214,11 @@ export function SynthlineProvider({ children }: { children: ReactNode }) {
         availableModels,
         loadingModels,
         refreshModels,
-        ...wsState
+        ...wsState,
+        usesExampleModel,
+        exampleSelection: usesExampleModel ? example.parameters.coverage_selection : null,
+        canReset,
+        resetToExample,
     };
 
     return (
