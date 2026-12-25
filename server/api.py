@@ -7,11 +7,11 @@ from typing import Dict
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from fastapi.staticfiles import StaticFiles
 
 from settings import settings
 from dependencies import dependencies
 from routes import feature_model, generation, optimization, models, glossary
+from utils.web_files import WebFiles
 
 API_TITLE = "Synthline API"
 
@@ -90,4 +90,4 @@ async def health_check() -> Dict[str, str]:
 
 # Mount static files (Frontend)
 if os.path.exists("static"):
-    app.mount("/", StaticFiles(directory="static", html=True), name="static")
+    app.mount("/", WebFiles(directory="static", html=True), name="static")
