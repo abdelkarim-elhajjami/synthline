@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 500" role="img" aria-label="Feature model of a requirement. DescriptionType, mandatory, is ProseNL or ControlledNL. QualityProfile, optional, is WellFormed or Defective. ControlledNL requires WellFormed." font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
+<path d="M210 58L105 149" stroke="#00386E" stroke-width="1.5"/>
+<path d="M105 193L52 299" stroke="#00386E" stroke-width="1.5"/>
+<path d="M105 193L158 299" stroke="#00386E" stroke-width="1.5"/>
+<path d="M88 227Q105 241 122 227" fill="none" stroke="#00386E" stroke-width="1.5"/>
+<rect x="37.0" y="155" width="136" height="38" rx="5" fill="#FFFFFF" stroke="#00386E" stroke-width="1.5"/><text x="105" y="179" text-anchor="middle" fill="#1F2328" font-size="14" font-weight="400">DescriptionType</text>
+<circle cx="105" cy="154" r="5" fill="#00386E" stroke="#00386E" stroke-width="1.5"/>
+<rect x="3.0" y="299" width="98" height="38" rx="5" fill="#FFFFFF" stroke="#00386E" stroke-width="1.5"/><text x="52" y="323" text-anchor="middle" fill="#1F2328" font-size="14" font-weight="400">ProseNL</text>
+<rect x="109.0" y="299" width="98" height="38" rx="5" fill="#FFFFFF" stroke="#00386E" stroke-width="1.5"/><text x="158" y="323" text-anchor="middle" fill="#1F2328" font-size="14" font-weight="400">ControlledNL</text>
+<path d="M210 58L315 149" stroke="#00386E" stroke-width="1.5"/>
+<path d="M315 193L262 299" stroke="#00386E" stroke-width="1.5"/>
+<path d="M315 193L368 299" stroke="#00386E" stroke-width="1.5"/>
+<path d="M298 227Q315 241 332 227" fill="none" stroke="#00386E" stroke-width="1.5"/>
+<rect x="247.0" y="155" width="136" height="38" rx="5" fill="#FFFFFF" stroke="#00386E" stroke-width="1.5"/><text x="315" y="179" text-anchor="middle" fill="#1F2328" font-size="14" font-weight="400">QualityProfile</text>
+<circle cx="315" cy="154" r="5" fill="#FFFFFF" stroke="#00386E" stroke-width="1.5"/>
+<rect x="213.0" y="299" width="98" height="38" rx="5" fill="#FFFFFF" stroke="#00386E" stroke-width="1.5"/><text x="262" y="323" text-anchor="middle" fill="#1F2328" font-size="14" font-weight="400">WellFormed</text>
+<rect x="319.0" y="299" width="98" height="38" rx="5" fill="#FFFFFF" stroke="#00386E" stroke-width="1.5"/><text x="368" y="323" text-anchor="middle" fill="#1F2328" font-size="14" font-weight="400">Defective</text>
+<rect x="142.0" y="20" width="136" height="38" rx="5" fill="#00386E" stroke="#00386E" stroke-width="1.5"/><text x="210" y="44" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="600">Requirement</text>
+<path d="M158 339C158 393 262 393 262 348" fill="none" stroke="#ED9B27" stroke-width="2.5" stroke-dasharray="6 4"/><path d="M256 349L262 338L268 349Z" fill="#ED9B27"/><text x="210" y="404" text-anchor="middle" fill="#9A5B00" font-size="14" font-weight="600">requires</text>
+<g font-size="12.5" fill="#59636E"><circle cx="24" cy="466" r="4.5" fill="#00386E" stroke="#00386E" stroke-width="1.5"/><text x="36" y="470">mandatory</text><circle cx="124" cy="466" r="4.5" fill="#FFFFFF" stroke="#00386E" stroke-width="1.5"/><text x="136" y="470">optional</text><path d="M212 462Q224 473 236 462" fill="none" stroke="#00386E" stroke-width="1.5"/><text x="244" y="470">choose exactly one</text></g>
+</svg>
